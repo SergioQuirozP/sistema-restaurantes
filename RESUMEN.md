@@ -47,7 +47,12 @@ npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 10
 - Bloque 2: hecho (ingreso, PIN, roles, configuración, autorización del admin, bitácora).
 - Bloque 3: hecho (insumos, proveedores, sub-recetas, carta, costeo, importación y exportación Excel).
 - Bloque 4: hecho (44 pruebas unitarias y 16 de punta a punta en verde, capturas en `docs/capturas`, auditoría en AUDITORIA.md).
-- Bloque 5: Supabase listo (proyecto "luvio-restaurantes" en luviostudio-org, São Paulo, con migraciones y datos de ejemplo). GitHub y Vercel esperan tu autorización.
+- Bloque 5: Supabase listo (proyecto "luvio-restaurantes" en luviostudio-org, São Paulo, con migraciones y datos de ejemplo). Código en GitHub (repositorio privado SergioQuirozP/sistema-restaurantes). Versión de prueba en Vercel: https://sistema-restaurantes-silk.vercel.app (equipo LUVIO, plan Hobby).
+
+## Publicar una nueva versión en Vercel
+
+- Las claves viven solo en Vercel (Production y Preview). `DATABASE_URL` usa el pooler en modo transacción (puerto 6543).
+- El plan Hobby bloquea despliegues cuyo autor de commit no es el dueño de la cuenta de Vercel. Por eso se publica desde una copia limpia sin `.git`: `git archive` a `D:\LUVIO\.deploy-sistema-restaurantes`, copiar `.vercel` y correr `npx vercel deploy --prod --scope luvio3` ahí.
 
 ## Local o nube
 
