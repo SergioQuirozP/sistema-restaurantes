@@ -22,6 +22,25 @@ export interface Motor {
   cerrar(): Promise<void>;
 }
 
+/**
+ * Medición opcional (solo diagnóstico local): con SR_MEDIR_SQL=ruta, anota cada ida y vuelta
+ * a la base (inicio de transacción, consultas y cierre) en ese archivo. Nunca anota parámetros.
+ */
+const ARCHIVO_MEDICION = process.env.SR_MEDIR_SQL;
+function anotar(tipo: string, ms: number, texto = "") {
+  if (!ARCHIVO_MEDICION) return;
+  fs.appendFileSync(ARCHIVO_MEDICION, `${Date.now()}\t${tipo}\t${ms.toFixed(1)}\t${texto.replace(/\s+/g, " ").slice(0, 90)}\n`);
+}
+async function medido<T>(tipo: string, texto: string, fn: () => Promise<T>): Promise<T> {
+  if (!ARCHIVO_MEDICION) return fn();
+  const t = performance.now();
+  try {
+    return await fn();
+  } finally {
+    anotar(tipo, performance.now() - t, texto);
+  }
+}
+
 const OID_NUMERIC = 1700;
 const OID_DATE = 1082;
 const OID_INT8 = 20;
@@ -43,16 +62,18 @@ export async function crearMotorPGlite(dir?: string): Promise<Motor> {
   return {
     tipo: "pglite",
     async transaccion(fn) {
-      return db.transaction(async (tx) =>
-        fn({
-          async q(texto, params) {
-            const r = await tx.query(texto, params as unknown[]);
-            return r.rows as never[];
-          },
-          async exec(texto) {
-            await tx.exec(texto);
-          },
-        }),
+      return medido("tx", "", () =>
+        db.transaction(async (tx) =>
+          fn({
+            async q(texto, params) {
+              const r = await medido("q", texto, () => tx.query(texto, params as unknown[]));
+              return r.rows as never[];
+            },
+            async exec(texto) {
+              await medido("q", texto, () => tx.exec(texto));
+            },
+          }),
+        ),
       );
     },
     async exec(texto) {
@@ -78,17 +99,19 @@ export async function crearMotorPostgres(url: string): Promise<Motor> {
   return {
     tipo: "postgres",
     async transaccion(fn) {
-      return (await sql.begin(async (tx) =>
-        fn({
-          async q(texto, params) {
-            const r = await tx.unsafe(texto, (params ?? []) as never[]);
-            return [...r] as never[];
-          },
-          async exec(texto) {
-            await tx.unsafe(texto);
-          },
-        }),
-      )) as never;
+      return medido("tx", "", async () =>
+        (await sql.begin(async (tx) =>
+          fn({
+            async q(texto, params) {
+              const r = await medido("q", texto, () => tx.unsafe(texto, (params ?? []) as never[]));
+              return [...r] as never[];
+            },
+            async exec(texto) {
+              await medido("q", texto, () => tx.unsafe(texto));
+            },
+          }),
+        )) as never,
+      );
     },
     async exec(texto) {
       await sql.unsafe(texto);

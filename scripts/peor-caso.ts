@@ -33,6 +33,21 @@ async function main() {
        values ($1, $2, 'Verduras', 'kg', 1000, 0.10, 'g', 1000, 100) returning id`,
       [R1, sinEspacios],
     );
+    // Hasta 300 insumos, para medir el scroll de la lista con carga real.
+    const unidadesCompra = [
+      ["kg", 1, "g", 1000],
+      ["l", 1, "ml", 1000],
+      ["und", 12, "und", 1],
+      ["kg", 25, "g", 1000],
+    ] as const;
+    for (let i = 1; i <= 268; i++) {
+      const [uc, cant, uu, factor] = unidadesCompra[i % unidadesCompra.length];
+      await c.q(
+        `insert into insumos (restaurante_id, nombre, categoria, unidad_compra, cantidad_compra, precio_compra, unidad_uso, factor_conversion, rendimiento_pct, stock_minimo)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [R1, `Insumo de prueba ${String(i).padStart(3, "0")}`, `Categoría de prueba ${i % 9}`, uc, cant, (3 + (i % 47) * 1.37).toFixed(2), uu, factor, 70 + (i % 30), i % 5 ? 0 : 500],
+      );
+    }
     const canales = await c.q<{ id: string }>("select id from canales where restaurante_id = $1 order by orden", [R1]);
     const cats = await c.q<{ id: string }>("select id from categorias_carta where restaurante_id = $1 order by orden", [R1]);
     await c.q("insert into categorias_carta (restaurante_id, nombre, orden) values ($1, 'Categoría vacía sin productos todavía', 99)", [R1]);

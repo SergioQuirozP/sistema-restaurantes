@@ -54,3 +54,39 @@ Alcance revisado: Bloque A (ingreso, PIN, roles, configuración, bitácora) y Bl
 - Los costos por gramo menores a S/ 0.000001 se muestran como tales y no como S/ 0.
 - El editor de receta en el celular ocupa 2 filas por ingrediente en vez de 5.
 - El texto de Carta para cajero y mozo ya no menciona recetas que no pueden ver.
+
+## Rendimiento – antes (Correcciones 01, 10 dic 2026)
+
+Medido con `scripts/medir.ts` (clic en el menú lateral, cronómetro dentro del navegador, mediana de 3 rondas, 1440 px) y `scripts/medir-fluidez.ts` (CPU 4 veces más lenta, base de peor caso con 300 productos y 300 insumos). "Idas a la base" cuenta inicio y cierre de cada transacción más cada consulta (contadas con `SR_MEDIR_SQL`).
+
+### Cambiar de sección (clic → contenido completo)
+
+| Sección | Vercel publicado | Producción local (`next start`) | Desarrollo (`next dev`) | Consultas | Idas a la base (en cascada) |
+|---|---|---|---|---|---|
+| Inicio | 3,039 ms | 171 ms | 213 ms | 7 | 13 |
+| Costeo | 3,402 ms | 278 ms | 775 ms | 7 | 13 |
+| Carta | 3,707 ms | 203 ms | 333 ms | 10 | 16 |
+| Insumos | 2,712 ms | 39 ms | 116 ms | 8 | 14 |
+| Sub-recetas | 3,400 ms | 32 ms | 84 ms | 16 | 22 |
+| Configuración | 2,360 ms | 18 ms | 58 ms | 7 | 13 |
+
+Carga directa (escribir la dirección o recargar) en Vercel: 2.5 a 4.6 s. Ninguna sección tenía `loading.tsx`, así que durante esos 3 s la pantalla anterior se quedaba quieta, sin ninguna señal de que el clic funcionó.
+
+**Causa principal: región.** Las funciones de Vercel corren en Washington (`iad1`, encabezado `x-vercel-id: gru1::iad1::…`) y la base de Supabase está en São Paulo. Cada ida y vuelta Washington ↔ São Paulo cuesta ~130 ms, y cada página hace 13 a 22 idas una detrás de otra: 3 transacciones seguidas (restaurantes del dispositivo, operador y la página), cada una con inicio, `set_config`, `set role`, consultas y cierre. 13 × 130 ms ≈ 1.7 s solo de viaje, más el arranque en frío de la función. En local la base está en la misma PC y por eso la lentitud casi no se nota: **la lentitud de navegación no es del modo desarrollo, es de la versión publicada.** Desde esta PC (Perú) a São Paulo la ida y vuelta mide ~94 ms.
+
+Base en la nube: `v_costeo` tarda ~19 ms en caliente (143 ms la primera vez de cada conexión) con 26 productos; el resumen del Inicio ~19 ms. El cálculo se hace en la base, no en el navegador. decimal.js solo corre en el navegador en el formulario de insumo (cálculo en vivo) — bien. Sub-recetas sí recalcula en el servidor toda la carta con 9 consultas para mostrar el costo de cada sub-receta.
+
+### Scroll e interacción (300 productos, CPU 4x)
+
+| Pantalla | Fotogramas por segundo | Peor cuadro | Tareas largas al hacer scroll | INP | Elementos con vidrio (backdrop-filter) | Elementos en la página |
+|---|---|---|---|---|---|---|
+| Costeo | 27 | 183 ms | 18 (la peor de 131 ms) | 632 ms | 1,809 | 60,957 |
+| Insumos | 27 | 67 ms | 0 | 80 ms | 314 | 3,187 |
+| Carta | 23 | 67 ms | 0 | 88 ms | 304 | 7,761 |
+
+Qué repinta en cada scroll:
+- `backdrop-filter: blur(20px) saturate(1.4)` en **cada** tarjeta y fila (`.vidrio`): 300 a 1,800 capas que el navegador vuelve a desenfocar mientras se mueven.
+- Sombra grande y difuminada (`0 12px 32px -16px`) en cada una de esas piezas.
+- Fondo `body::before` fijo con tres degradados grandes, sin capa propia: se repinta detrás de todo lo que pasa encima.
+- Costeo dibuja dos veces la misma lista (la versión celular oculta con `md:hidden` sigue en la página) y las 1,800 filas a la vez: 61 mil elementos.
+- Buscadores y filtros de Costeo, Insumos y Bitácora recargan la página entera con un formulario; no hay búsqueda en vivo que pueda trabarse, pero cada filtro es una navegación completa.
