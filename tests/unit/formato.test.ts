@@ -89,6 +89,30 @@ describe("Mostrar más claro no cambia ningún cálculo", () => {
     expect(rapido).toEqual(vista);
   });
 
+  it("resumen_inicio: antes de vender, lo que te queda por plato es precio sin impuestos − insumos − comisiones", async () => {
+    const [r] = await bd.como("admin", (c) =>
+      c.q<{ r: { hay_ventas: boolean; platos: { producto: string; ganancia: number; mejor_canal: string; canales: { canal: string; precio_neto: number; costo: number; comision: number; ganancia: number }[] }[]; alertas: { productos: number } } }>(
+        "select public.resumen_inicio($1, current_date, current_date) as r",
+        [RESTAURANTE_DEMO],
+      ),
+    );
+    expect(r.r.hay_ventas).toBe(false);
+    expect(r.r.platos.length).toBeGreaterThan(10);
+    expect(r.r.alertas.productos).toBeGreaterThan(10);
+    for (const p of r.r.platos) {
+      expect(p.ganancia).toBe(Math.max(...p.canales.map((x) => x.ganancia)));
+      expect(p.canales[0].canal).toBe(p.mejor_canal);
+      for (const x of p.canales) expect(Math.abs(x.precio_neto - x.costo - x.comision - x.ganancia)).toBeLessThan(0.000002);
+    }
+    const ordenado = r.r.platos.map((p) => p.ganancia);
+    expect(ordenado).toEqual([...ordenado].sort((a, b) => b - a));
+  });
+
+  it("resumen_inicio no muestra plata a quien no ve el costeo", async () => {
+    const [r] = await bd.como("mozo1", (c) => c.q<{ r: { platos: unknown[] } }>("select public.resumen_inicio($1, current_date, current_date) as r", [RESTAURANTE_DEMO]));
+    expect(r.r.platos).toHaveLength(0);
+  });
+
   it("costeo() no entrega nada a quien no es admin ni soporte", async () => {
     const filas = await bd.como("mozo1", (c) => c.q("select * from public.costeo($1)", [RESTAURANTE_DEMO]));
     expect(filas).toHaveLength(0);
