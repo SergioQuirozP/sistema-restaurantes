@@ -1,0 +1,177 @@
+/**
+ * Convierte una fila de la bitácora en frases que cualquiera entiende.
+ * Ej.: "Precio de Hamburguesa clásica en Rappi: S/ 18.90 → S/ 19.90".
+ * Función pura: se prueba en tests/unit/bitacora.test.ts.
+ */
+import { sol } from "@/lib/formato";
+
+export interface FilaBitacora {
+  accion: string;
+  tabla: string | null;
+  antes: Record<string, unknown> | null;
+  despues: Record<string, unknown> | null;
+}
+
+export const NOMBRE_TABLA: Record<string, string> = {
+  restaurantes: "Datos del local",
+  usuarios_restaurante: "Persona",
+  tasas_impuesto: "Tasa de impuesto",
+  medios_pago: "Medio de pago",
+  canales: "Canal",
+  estaciones: "Estación",
+  zonas: "Zona",
+  mesas: "Mesa",
+  motivos: "Motivo",
+  umbrales: "Umbrales",
+  cargos_adicionales: "Cargo adicional",
+  insumos: "Insumo",
+  proveedores: "Proveedor",
+  subrecetas: "Sub-receta",
+  subreceta_items: "Ingrediente de sub-receta",
+  categorias: "Categoría",
+  productos: "Producto",
+  producto_items: "Receta",
+  producto_precios: "Precio",
+  modificadores: "Extra",
+  grupos_modificadores: "Grupo de extras",
+  combo_items: "Combo",
+  combo_componentes: "Componente de combo",
+  producto_modificadores: "Extras del producto",
+  historial_costos: "Historial de costos",
+};
+
+const ETIQUETA_CAMPO: Record<string, string> = {
+  nombre: "Nombre",
+  nombre_visible: "Nombre",
+  texto: "Texto",
+  numero: "Número",
+  rol: "Rol",
+  avatar: "Foto",
+  activo: "Activo",
+  precio: "Precio",
+  precio_defecto: "Precio",
+  precio_compra: "Precio de compra",
+  costo_unitario: "Costo por unidad",
+  rendimiento_pct: "Rendimiento",
+  comision_pct: "Comisión",
+  comision_fija: "Comisión fija",
+  tasa_igv: "IGV",
+  tasa_ipm: "IPM",
+  tasa_igv_compras: "IGV de compras",
+  food_cost_max_pct: "Food cost máximo",
+  cocina_alerta_ambar_min: "Alerta ámbar de cocina",
+  cocina_alerta_rojo_min: "Alerta roja de cocina",
+  dias_sin_rotacion: "Días sin movimiento",
+  subida_costo_insumo_pct: "Subida de costo que avisa",
+  capacidad: "Personas",
+  pos_x: "Posición",
+  pos_y: "Posición",
+  forma: "Forma",
+  zona_id: "Zona",
+  vigente_desde: "Rige desde",
+  vigente_hasta: "Rige hasta",
+  por_confirmar: "Por confirmar",
+  entra_a_caja_fisica: "Entra a la caja del local",
+  requiere_codigo_operacion: "Pide código de operación",
+  regimen_tributario: "Régimen tributario",
+  usa_credito_fiscal: "Usa crédito fiscal",
+  modos_atencion: "Cómo atiendes",
+  modo_por_defecto_caja: "La caja abre en",
+  dias_operacion_mes: "Días que abres al mes",
+  hora_cierre_dia: "Hora de cierre del día",
+  stock_minimo: "Stock mínimo",
+  cantidad: "Cantidad",
+  unidad: "Unidad",
+  agotado: "Agotado",
+  ruc: "RUC",
+  razon_social: "Razón social",
+  ciudad: "Ciudad",
+  tipo: "Tipo",
+  orden: "Orden",
+  editable: "Monto editable",
+  ticketera_nombre: "Ticketera",
+  ticketera_conexion: "Conexión",
+  ticketera_ip: "Dirección IP",
+  telefono: "Teléfono",
+  contacto: "Contacto",
+};
+
+const IGNORAR = new Set(["id", "restaurante_id", "es_ejemplo", "user_id", "medio_pago_referencia_id", "insumo_id", "proveedor_id", "categoria_id", "estacion_id"]);
+const DINERO = new Set(["precio", "precio_defecto", "precio_compra", "comision_fija"]);
+const PCT = new Set(["comision_pct", "tasa_igv", "tasa_ipm", "tasa_igv_compras", "food_cost_max_pct", "subida_costo_insumo_pct", "rendimiento_pct"]);
+
+function valor(campo: string, v: unknown): string {
+  if (v === null || v === undefined || v === "") return "vacío";
+  if (typeof v === "boolean") return v ? "sí" : "no";
+  if (DINERO.has(campo)) return sol(String(v));
+  if (PCT.has(campo)) return `${Number(v).toLocaleString("es-PE", { maximumFractionDigits: 2 })} %`;
+  if (campo === "costo_unitario") return `S/ ${Number(v).toLocaleString("es-PE", { maximumFractionDigits: 6 })}`;
+  if (campo.endsWith("_min")) return `${v} min`;
+  if (campo === "hora_cierre_dia") return String(v).slice(0, 5);
+  return String(v);
+}
+
+export function nombreDe(f: FilaBitacora): string | null {
+  const d = { ...(f.antes ?? {}), ...(f.despues ?? {}) };
+  for (const k of ["nombre", "nombre_visible", "texto", "producto"]) {
+    if (typeof d[k] === "string" && d[k]) return d[k] as string;
+  }
+  if (d.numero) return `Mesa ${d.numero}`;
+  return null;
+}
+
+/** Título corto y lista de cambios legibles. */
+export function describir(f: FilaBitacora): { titulo: string; cambios: string[] } {
+  const que = f.tabla ? (NOMBRE_TABLA[f.tabla] ?? f.tabla) : "";
+  const nombre = nombreDe(f);
+  const sujeto = nombre ? (que && !nombre.startsWith(que) ? `${que.toLowerCase()} "${nombre}"` : nombre) : (que || "registro").toLowerCase();
+  const a = f.antes ?? {};
+  const d = f.despues ?? {};
+
+  switch (f.accion) {
+    case "cambio_precio":
+      return {
+        titulo: `Precio de ${d.producto} en ${d.canal}: ${sol(String(a.precio))} → ${sol(String(d.precio))}`,
+        cambios: d.vigente_desde ? [`Rige desde ${d.vigente_desde}`] : [],
+      };
+    case "crear_precio":
+      return { titulo: `Precio de ${d.producto} en ${d.canal}: ${sol(String(d.precio))}`, cambios: [] };
+    case "autorizacion_admin":
+      return { titulo: `${d.autorizado_por} autorizó con su PIN: ${d.accion}`, cambios: [] };
+    case "autorizacion_rechazada":
+      return { titulo: `PIN de admin incorrecto al pedir autorización: ${d.accion}`, cambios: [] };
+    case "cambiar_pin":
+      return { titulo: `Se cambió el PIN de ${d.nombre_visible}`, cambios: [] };
+    case "pin_bloqueado":
+      return { titulo: `PIN de ${d.nombre_visible} bloqueado 5 minutos por 5 intentos fallidos`, cambios: [] };
+    case "crear":
+      return { titulo: `Se creó ${sujeto}`, cambios: [] };
+    case "desactivar":
+      return { titulo: `Se desactivó ${sujeto}`, cambios: [] };
+    case "reactivar":
+      return { titulo: `Se reactivó ${sujeto}`, cambios: [] };
+    case "editar": {
+      const cambios: string[] = [];
+      const vistos = new Set<string>();
+      for (const k of Object.keys(d)) {
+        if (IGNORAR.has(k) || vistos.has(k)) continue;
+        if (JSON.stringify(a[k]) === JSON.stringify(d[k])) continue;
+        if (k === "pos_x" || k === "pos_y") {
+          if (vistos.has("pos")) continue;
+          vistos.add("pos");
+          cambios.push("Se movió en el plano");
+          continue;
+        }
+        vistos.add(k);
+        const et = ETIQUETA_CAMPO[k] ?? k.replaceAll("_", " ");
+        cambios.push(`${et}: ${valor(k, a[k])} → ${valor(k, d[k])}`);
+      }
+      if (cambios.length === 1 && !cambios[0].startsWith("Se movió")) {
+        return { titulo: `${nombre ?? que}: ${cambios[0].replace(/^([^:]+): /, (m, et) => `${et.toLowerCase()} `)}`, cambios: [] };
+      }
+      return { titulo: `Se editó ${sujeto}`, cambios };
+    }
+    default:
+      return { titulo: `${f.accion.replaceAll("_", " ")}${nombre ? ` · ${nombre}` : ""}`, cambios: [] };
+  }
+}

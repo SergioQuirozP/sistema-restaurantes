@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Avatar de arcilla 04">
+  <defs>
+    <radialGradient id="fondo-04" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#c7d2fe"/></radialGradient>
+    <radialGradient id="piel-04" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#a8704a"/><stop offset="1" stop-color="#7c4c2c"/></radialGradient>
+    <radialGradient id="pelo-04" cx="35%" cy="25%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#141010"/><stop offset="1" stop-color="#000000"/></radialGradient>
+    <radialGradient id="ropa-04" cx="35%" cy="20%" r="90%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></radialGradient>
+    <filter id="sombra-04" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0b1f3a" flood-opacity=".22"/></filter>
+    <clipPath id="marco-04"><circle cx="100" cy="100" r="100"/></clipPath>
+  </defs>
+  <g clip-path="url(#marco-04)">
+    <rect width="200" height="200" fill="url(#fondo-04)"/>
+    <g filter="url(#sombra-04)">
+      <path d="M30 210c0-44 30-70 70-70s70 26 70 70z" fill="url(#ropa-04)"/>
+      <rect x="86" y="118" width="28" height="30" rx="12" fill="url(#piel-04)"/>
+      <ellipse cx="100" cy="86" rx="38" ry="42" fill="url(#piel-04)"/>
+      <ellipse cx="62" cy="90" rx="7" ry="10" fill="url(#piel-04)"/>
+      <ellipse cx="138" cy="90" rx="7" ry="10" fill="url(#piel-04)"/>
+      <circle cx="70" cy="56" r="15" fill="url(#pelo-04)"/><circle cx="84" cy="42" r="15" fill="url(#pelo-04)"/><circle cx="100" cy="38" r="15" fill="url(#pelo-04)"/><circle cx="116" cy="42" r="15" fill="url(#pelo-04)"/><circle cx="130" cy="56" r="15" fill="url(#pelo-04)"/><circle cx="64" cy="74" r="15" fill="url(#pelo-04)"/><circle cx="136" cy="74" r="15" fill="url(#pelo-04)"/>
+    </g>
+    <ellipse cx="86" cy="90" rx="4.5" ry="5.5" fill="#1b1410"/>
+    <ellipse cx="114" cy="90" rx="4.5" ry="5.5" fill="#1b1410"/>
+    <circle cx="87.5" cy="88" r="1.4" fill="#fff"/>
+    <circle cx="115.5" cy="88" r="1.4" fill="#fff"/>
+    <ellipse cx="78" cy="104" rx="7" ry="4" fill="#e8796a" opacity=".28"/>
+    <ellipse cx="122" cy="104" rx="7" ry="4" fill="#e8796a" opacity=".28"/>
+    <path d="M90 108q10 9 20 0" stroke="#6b3a2a" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
