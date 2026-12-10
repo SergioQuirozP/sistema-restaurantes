@@ -22,7 +22,29 @@ Las claves de los usuarios de ejemplo quedan en `CREDENCIALES-TEMPORALES.txt` (n
 - Cada consulta corre con el rol `authenticated` y el usuario en `request.jwt.claims`, igual que la API de Supabase: las políticas RLS son la barrera real.
 - Los cálculos de costeo existen en SQL (`v_costeo`) y en TypeScript (`lib/calculos/costeo.ts`); las pruebas verifican que den lo mismo en todos los productos y canales.
 
+## Pantallas
+
+- **Ingreso y PIN:** correo y contraseña una vez por equipo; luego cada persona entra con su PIN en "¿Quién eres?".
+- **Inicio:** resumen según el rol.
+- **Costeo** (admin y soporte): ganancia y food cost por plato y canal, con semáforo, filtros y desglose de costo.
+- **Carta:** categorías, productos, receta con costo en vivo, combos, extras y precios por canal. Cajero y mozo solo ven precios y marcan agotados.
+- **Insumos, Sub-recetas y Proveedores:** lo que se compra, cuánto rinde y cuánto cuesta cada gramo, con historial.
+- **Importar Excel:** plantilla, revisión fila por fila, vista previa con costo y exportación en el mismo formato.
+- **Configuración y Bitácora:** datos del restaurante, canales, impuestos, umbrales, usuarios; y quién cambió qué.
+
+## Comandos útiles
+
+```powershell
+npm run fixtures                     # regenera fixtures/carta-correcta.xlsx y carta-con-errores.xlsx
+npx playwright test                  # pruebas de punta a punta (con npm run dev corriendo)
+npx tsx scripts/peor-caso.ts         # base aparte con datos extremos en .cache/pglite-peor
+npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 1024 y 390
+```
+
 ## Estado
 
 - Bloque 1: hecho (estructura, migraciones, datos de ejemplo, pruebas de base).
-- Bloque 2 y 3: en curso.
+- Bloque 2: hecho (ingreso, PIN, roles, configuración, autorización del admin, bitácora).
+- Bloque 3: hecho (insumos, proveedores, sub-recetas, carta, costeo, importación y exportación Excel).
+- Bloque 4: hecho (44 pruebas unitarias y 16 de punta a punta en verde, capturas en `docs/capturas`, auditoría en AUDITORIA.md).
+- Bloque 5: espera tu autorización (Supabase, GitHub y Vercel).

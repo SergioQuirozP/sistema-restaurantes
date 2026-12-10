@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
-import { pct, sol } from "@/lib/formato";
+import { pct, pctCorto, sol } from "@/lib/formato";
 import { BotonEnlace, Campo, DatoEjemplo, Encabezado, Selector, Semaforo, Tarjeta, Vacio, claseBoton, cx } from "@/components/ui";
 
 export const metadata = { title: "Costeo" };
@@ -107,7 +107,7 @@ export default async function Costeo({ searchParams }: PageProps<"/costeo">) {
       />
 
       <section aria-label="Resumen" className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Indicador titulo="Food cost promedio" valor={promedio === null ? "—" : pct(promedio)} nota={`Tu límite: ${pct(umbral, 0)}`} tono={promedio !== null && promedio > Number(umbral) ? "mal" : "normal"} />
+        <Indicador titulo="Food cost promedio" valor={promedio === null ? "—" : pctCorto(promedio)} nota={`Tu límite: ${pct(umbral, 0)}`} tono={promedio !== null && promedio > Number(umbral) ? "mal" : "normal"} />
         <Indicador
           titulo="Platos sobre el límite"
           valor={`${enRojo}`}
@@ -115,8 +115,8 @@ export default async function Costeo({ searchParams }: PageProps<"/costeo">) {
           tono={enRojo > 0 ? "mal" : "bien"}
           href={enRojo > 0 ? enlace({ rojo: "1", orden: "food_cost", dir: "desc" }) : undefined}
         />
-        <Indicador titulo="Mejor margen" valor={mejor ? pct(mejor.margen_pct!) : "—"} nota={mejor ? `${mejor.producto} · ${mejor.canal}` : ""} />
-        <Indicador titulo="Peor margen" valor={peor ? pct(peor.margen_pct!) : "—"} nota={peor ? `${peor.producto} · ${peor.canal}` : ""} tono={peor && Number(peor.margen_pct) < 0 ? "mal" : "normal"} />
+        <Indicador titulo="Mejor margen" valor={mejor ? pctCorto(mejor.margen_pct!) : "—"} nota={mejor ? `${mejor.producto} · ${mejor.canal}` : ""} />
+        <Indicador titulo="Peor margen" valor={peor ? pctCorto(peor.margen_pct!) : "—"} nota={peor ? `${peor.producto} · ${peor.canal}` : ""} tono={peor && Number(peor.margen_pct) < 0 ? "mal" : "normal"} />
       </section>
 
       <Tarjeta className="mb-5 !p-4 sm:!p-5">
@@ -231,7 +231,7 @@ export default async function Costeo({ searchParams }: PageProps<"/costeo">) {
                     <td className="num text-right">{f.precio === null ? <span className="text-tinta-3">Sin precio</span> : sol(f.precio)}</td>
                     <td className="num text-right">{sol(f.costo)}</td>
                     <td className={cx("num text-right font-semibold", f.margen !== null && Number(f.margen) < 0 && "text-mal")}>{f.margen === null ? "—" : sol(f.margen)}</td>
-                    <td className="num text-right">{f.margen_pct === null ? "—" : pct(f.margen_pct)}</td>
+                    <td className="num text-right">{f.margen_pct === null ? "—" : pctCorto(f.margen_pct)}</td>
                     <td className="text-right">
                       <Semaforo valor={f.food_cost_pct} umbral={f.food_cost_max_pct} />
                     </td>
@@ -255,7 +255,7 @@ function Indicador({ titulo, valor, nota, tono = "normal", href }: { titulo: str
   const cuerpo = (
     <>
       <p className="text-[15px] font-semibold text-tinta-2">{titulo}</p>
-      <p className={cx("num mt-1 font-[family-name:var(--font-titulo)] text-[34px] leading-none font-bold tracking-[-0.03em] sm:text-[40px]", tono === "mal" ? "text-mal" : tono === "bien" ? "text-bien" : "text-tinta")}>
+      <p className={cx("num mt-1 font-[family-name:var(--font-titulo)] text-[30px] leading-[1.05] font-bold tracking-[-0.03em] whitespace-normal sm:text-[36px] xl:text-[40px]", tono === "mal" ? "text-mal" : tono === "bien" ? "text-bien" : "text-tinta")}>
         {valor}
       </p>
       <p className="mt-2 text-[14px] leading-snug text-tinta-2 [overflow-wrap:anywhere]">{nota}</p>

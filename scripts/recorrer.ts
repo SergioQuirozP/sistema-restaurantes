@@ -26,7 +26,7 @@ const anchos = (args.anchos || "1440,1024,390").split(",").map(Number);
 const salida = path.resolve(args.salida || "docs/capturas");
 
 function credencial(clave: string) {
-  const txt = fs.readFileSync(path.resolve("CREDENCIALES-TEMPORALES.txt"), "utf8");
+  const txt = fs.readFileSync(path.resolve(args.credenciales || "CREDENCIALES-TEMPORALES.txt"), "utf8");
   const linea = txt.split(/\r?\n/).find((l) => l.startsWith(clave + " ") || l.startsWith(clave + "\t"));
   if (!linea) throw new Error(`No encontré la clave ${clave} en CREDENCIALES-TEMPORALES.txt`);
   const correo = /correo:\s*(\S+)/.exec(linea)![1];

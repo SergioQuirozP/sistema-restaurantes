@@ -52,7 +52,11 @@ export default async function Carta({ searchParams }: PageProps<"/carta">) {
     <div>
       <Encabezado
         titulo="Carta"
-        proposito="Aquí están {clave}: su receta, sus precios por canal, extras y combos. Ej.: la Hamburguesa clásica a S/ 15.00 en salón y S/ 18.90 en Rappi."
+        proposito={
+          editar
+            ? "Aquí están {clave}: su receta, sus precios por canal, extras y combos. Ej.: la Hamburguesa clásica a S/ 15.00 en salón y S/ 18.90 en Rappi."
+            : "Aquí están {clave} con su precio en cada canal y lo que está agotado hoy. Ej.: la Hamburguesa clásica a S/ 15.00 en salón y S/ 18.90 en Rappi."
+        }
         clave="tus platos y bebidas"
         acciones={
           editar ? (

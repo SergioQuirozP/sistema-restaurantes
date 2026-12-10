@@ -15,6 +15,7 @@ export function solUnitario(v: string | number | null | undefined): string {
   const n = Number(v);
   if (!Number.isFinite(n)) return "—";
   if (Math.abs(n) >= 0.1) return sol(n);
+  if (n > 0 && n < 0.000001) return "menos de S/ 0.000001";
   const txt = n.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
   return `S/ ${txt}`;
 }
@@ -24,6 +25,16 @@ export function pct(v: string | number | null | undefined, decimales = 1): strin
   const n = Number(v);
   if (!Number.isFinite(n)) return "—";
   return `${n.toLocaleString("en-US", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} %`;
+}
+
+/** Porcentaje para pantallas: los valores absurdos (por datos mal cargados) se acotan a ±999 % para no romper el diseño. */
+export function pctCorto(v: string | number | null | undefined, decimales = 1): string {
+  if (v === null || v === undefined || v === "") return "—";
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "—";
+  if (n > 999) return "más de 999 %";
+  if (n < -999) return "menos de −999 %";
+  return pct(n, decimales);
 }
 
 export function cantidad(v: string | number | null | undefined): string {

@@ -88,8 +88,12 @@ h3 {
   font-optical-sizing: auto;
 }
 
-.num {
-  font-variant-numeric: tabular-nums;
+/* En capa para que las utilidades (whitespace-normal, etc.) puedan cambiarlo. */
+@layer components {
+  .num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 }
 
 /* Material de vidrio: superficie de cada pieza. */

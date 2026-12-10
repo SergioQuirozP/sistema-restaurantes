@@ -22,4 +22,8 @@ Lo que depende de ti o de una decisión tuya. Todo lo demás quedó funcionando 
 
 ## Para prompts siguientes
 
+- Decidir cómo se imprimen las comandas: ticketera con ePOS por HTTP, agente local en la PC de caja o QZ Tray (el navegador no puede hablar directo con la IP de la ticketera). Detalle en AUDITORIA.md.
+- Definir si los extras (ej.: extra queso) descuentan insumos.
+- Definir qué hace el mostrador si se cae el internet.
+
 - El cargo "Empaque para llevar" se aplica por pedido: se conecta cuando exista el módulo de ventas.

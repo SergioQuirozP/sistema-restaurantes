@@ -1,6 +1,7 @@
 /** Piezas base del sistema de diseño (DESIGN.md). Sirven en servidor y cliente. */
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
+import { pctCorto } from "@/lib/formato";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -68,7 +69,7 @@ export function Encabezado({
             <span aria-hidden>←</span> {volver.texto}
           </Link>
         )}
-        <h1 className="text-[40px] leading-[1.02] font-bold tracking-[-0.035em] text-tinta sm:text-[52px]">{titulo}</h1>
+        <h1 className="text-[34px] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-tinta [overflow-wrap:anywhere] sm:text-[52px]">{titulo}</h1>
         <p className="mt-4 text-[18px] leading-relaxed text-tinta-2 sm:text-[19px]">
           {antes}
           <span className="resaltado font-semibold">{clave}</span>
@@ -187,7 +188,7 @@ export function Semaforo({ valor, umbral }: { valor: string | number | null; umb
         aria-hidden
         className={cx("size-3 rounded-full", tono === "mal" ? "bg-mal" : tono === "atento" ? "bg-atento" : "bg-bien")}
       />
-      <span className="num font-semibold">{v.toFixed(1)} %</span>
+      <span className="num font-semibold">{pctCorto(v)}</span>
       <span className="sr-only">({texto})</span>
     </span>
   );
