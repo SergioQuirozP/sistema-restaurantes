@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerCosteo, puedeVerInsumos } from "@/lib/auth/permisos";
-import { fecha } from "@/lib/formato";
+import { aUnidadGrande, fecha, pct, unidadGrande } from "@/lib/formato";
 import { DatoEjemplo, Encabezado, Pildora, Seccion } from "@/components/ui";
 import { GraficoLinea } from "@/components/grafico-linea";
 import { FormInsumo } from "../form-insumo";
@@ -47,7 +47,7 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
       <Encabezado
         titulo={String(i.nombre)}
         proposito={`Aquí ves {clave} y en qué platos se usa. Ej.: si sube su precio, sabes al toque qué platos revisar.`}
-        clave={`cuánto te cuesta cada ${uso}`}
+        clave={`cuánto te cuesta cada ${unidadGrande(uso)}`}
         volver={{ href: "/insumos", texto: "Volver a insumos" }}
         acciones={puedeEditar ? <BotonActivo tabla="insumos" id={id} activo={i.activo === true} /> : undefined}
       />
@@ -85,18 +85,18 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
             titulo="Historial de costo"
             descripcion={
               cambio === null
-                ? `Costo por ${uso} en cada cambio.`
-                : `Desde ${fecha(primero.fecha)} ${cambio > 0 ? "subió" : cambio < 0 ? "bajó" : "no cambió"}${cambio !== 0 ? ` ${Math.abs(cambio).toFixed(1)} %` : ""}.`
+                ? `Costo por ${unidadGrande(uso)} en cada cambio.`
+                : `Desde ${fecha(primero.fecha)} ${cambio > 0 ? "subió" : cambio < 0 ? "bajó" : "no cambió"}${cambio !== 0 ? ` ${pct(Math.abs(cambio))}` : ""}.`
             }
           >
             <GraficoLinea
-              titulo={`Costo por ${uso} de ${i.nombre}`}
+              titulo={`Costo por ${unidadGrande(uso)} de ${i.nombre}`}
               puntos={historial.map((h) => ({
                 fecha: new Date(h.fecha).toISOString(),
-                valor: Number(h.costo_uso),
+                valor: aUnidadGrande(h.costo_uso, uso),
                 etiqueta: `${fecha(h.fecha)} · ${ORIGEN[h.origen] ?? h.origen}`,
               }))}
-              decimales={6}
+              decimales={historial.some((h) => aUnidadGrande(h.costo_uso, uso) < 0.1) ? 3 : 2}
             />
           </Seccion>
 

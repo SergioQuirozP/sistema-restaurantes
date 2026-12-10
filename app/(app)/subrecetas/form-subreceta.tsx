@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { guardarSubreceta, type SubrecetaForm } from "@/app/acciones/carta";
 import { EditorReceta, costoLinea, type Componente, type UnidadSimple } from "@/components/editor-receta";
 import { Aviso, Boton, Campo, Entrada, Selector } from "@/components/ui";
+import { costoPorUnidadGrande, exacto } from "@/lib/formato";
+import { ConExacto } from "@/components/numero";
 
 export function FormSubreceta({
   id,
@@ -66,7 +68,7 @@ export function FormSubreceta({
         <EditorReceta items={f.items} onCambio={(items) => setF({ ...f, items })} componentes={componentes} unidades={unidades} deshabilitado={!puedeEditar} excluir={id ?? undefined} />
         <p className="mt-3 text-right text-[16px] text-tinta-2" aria-live="polite">
           Cada <strong className="text-tinta">1 {f.rendimiento_unidad}</strong> cuesta{" "}
-          <span className="num font-bold text-tinta">{porUnidad === null ? "—" : `S/ ${porUnidad.toLocaleString("es-PE", { maximumFractionDigits: 6 })}`}</span>
+          <span className="num font-bold text-tinta">{porUnidad === null ? "—" : <ConExacto exacto={exacto(porUnidad, f.rendimiento_unidad)}>{costoPorUnidadGrande(porUnidad, f.rendimiento_unidad)}</ConExacto>}</span>
         </p>
       </div>
 

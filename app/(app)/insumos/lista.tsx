@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { cantidad, sol, solUnitario } from "@/lib/formato";
+import { cantidadLegible, costoPorUnidadGrande, exacto, pct, sol } from "@/lib/formato";
+import { ConExacto } from "@/components/numero";
 import { ListaAgrupada, normalizar, ponerEnDireccion, useBusqueda, type Grupo } from "@/components/lista-virtual";
 import { BotonEnlace, Campo, DatoEjemplo, Entrada, Pildora, Selector, Vacio, cx } from "@/components/ui";
 
@@ -132,18 +133,17 @@ function Insumo({ f }: { f: FilaInsumo }) {
         <div className="flex items-start justify-between gap-3">
           <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{f.nombre}</p>
           <p className="num shrink-0 text-right font-semibold">
-            {solUnitario(f.costo_actual)}
-            <span className="font-normal text-tinta-2"> / {f.unidad_uso}</span>
+            <ConExacto exacto={exacto(f.costo_actual, f.unidad_uso)}>{costoPorUnidadGrande(f.costo_actual, f.unidad_uso)}</ConExacto>
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-tinta-2">
           <span className="num">
-            Compras {sol(f.precio_compra)} por {cantidad(f.cantidad_compra)} {f.unidad_compra}
+            Compras {sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}
           </span>
-          <span className="num">Rinde {Number(f.rendimiento_pct).toLocaleString("es-PE")} %</span>
+          <span className="num">Rinde {pct(f.rendimiento_pct)}</span>
           {Number(f.stock_minimo) > 0 && (
             <span className="num">
-              Mínimo {cantidad(f.stock_minimo)} {f.unidad_uso}
+              Mínimo {cantidadLegible(f.stock_minimo, f.unidad_uso)}
             </span>
           )}
           {f.proveedor && <span className="[overflow-wrap:anywhere]">{f.proveedor}</span>}

@@ -3,7 +3,7 @@
  * Ej.: "Precio de Hamburguesa clásica en Rappi: S/ 18.90 → S/ 19.90".
  * Función pura: se prueba en tests/unit/bitacora.test.ts.
  */
-import { sol } from "@/lib/formato";
+import { exacto, sol } from "@/lib/formato";
 
 export interface FilaBitacora {
   accion: string;
@@ -105,7 +105,7 @@ function valor(campo: string, v: unknown): string {
   if (typeof v === "boolean") return v ? "sí" : "no";
   if (DINERO.has(campo)) return sol(String(v));
   if (PCT.has(campo)) return `${Number(v).toLocaleString("es-PE", { maximumFractionDigits: 2 })} %`;
-  if (campo === "costo_unitario") return `S/ ${Number(v).toLocaleString("es-PE", { maximumFractionDigits: 6 })}`;
+  if (campo === "costo_unitario") return exacto(v as string | number);
   if (campo.endsWith("_min")) return `${v} min`;
   if (campo === "hora_cierre_dia") return String(v).slice(0, 5);
   return String(v);

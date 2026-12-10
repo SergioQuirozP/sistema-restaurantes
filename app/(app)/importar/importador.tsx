@@ -4,8 +4,9 @@ import { useRef, useState, useTransition } from "react";
 import { confirmarImportacion, previsualizarImportacion } from "@/app/acciones/importar";
 import type { ResultadoImportacion } from "@/lib/excel/importar";
 import { Aviso, Boton, Tarjeta, cx } from "@/components/ui";
+import { pct, sol } from "@/lib/formato";
 
-const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 
 function textoError(e: { hoja: string; fila: number | null; mensaje: string }) {
   return e.fila ? `Hoja ${e.hoja}, fila ${e.fila}: ${e.mensaje}` : `${e.hoja}: ${e.mensaje}`;
@@ -131,12 +132,12 @@ export function Importador() {
                         <span className="font-semibold">{v.producto}</span>
                         {v.nuevo && <span className="ml-2 rounded-full bg-luvio-suave px-2 py-0.5 text-[13px] font-semibold text-luvio">Nuevo</span>}
                       </td>
-                      <td className="num text-right">{soles(v.costo)}</td>
+                      <td className="num text-right">{sol(v.costo)}</td>
                       <td className="num text-right">
-                        {v.precio_min === null ? <span className="text-atento">Sin precio</span> : v.precio_min === v.precio_max ? soles(v.precio_min) : `${soles(v.precio_min)} a ${soles(v.precio_max!)}`}
+                        {v.precio_min === null ? <span className="text-atento">Sin precio</span> : v.precio_min === v.precio_max ? sol(v.precio_min) : `${sol(v.precio_min)} a ${sol(v.precio_max!)}`}
                       </td>
                       <td className={cx("num text-right font-semibold", v.food_cost_max === null ? "text-tinta-3" : v.sobre_umbral ? "text-mal" : v.food_cost_max > ok.umbral - 5 ? "text-atento" : "text-bien")}>
-                        {v.food_cost_max === null ? "—" : `${v.food_cost_max.toFixed(1)} %`}
+                        {v.food_cost_max === null ? "—" : pct(v.food_cost_max)}
                         {v.sobre_umbral && <span className="block text-[13px] font-normal">pasa tu límite de {ok.umbral} %</span>}
                       </td>
                     </tr>

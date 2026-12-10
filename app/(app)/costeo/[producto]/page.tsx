@@ -3,7 +3,8 @@ import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerCosteo } from "@/lib/auth/permisos";
 import { cargarDatosCosteo } from "@/lib/calculos/cargar";
 import { costoProducto, desgloseProducto } from "@/lib/calculos/costeo";
-import { cantidad, pct, sol, solUnitario } from "@/lib/formato";
+import { cantidadLegible, exacto, pct, sol } from "@/lib/formato";
+import { ConExacto } from "@/components/numero";
 import { BotonEnlace, DatoEjemplo, Encabezado, Pildora, Seccion, Semaforo } from "@/components/ui";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -56,7 +57,7 @@ export default async function DetalleCosteo({ params }: PageProps<"/costeo/[prod
     return {
       ...d,
       nombre: it?.nombre ?? "—",
-      detalle: d.producto_id ? `${cantidad((it as { cantidad: string })?.cantidad ?? "1")} und` : it && "unidad" in it ? `${cantidad(it.cantidad)} ${it.unidad}` : "",
+      detalle: d.producto_id ? cantidadLegible((it as { cantidad: string })?.cantidad ?? "1", "und") : it && "unidad" in it ? cantidadLegible(it.cantidad, it.unidad) : "",
       tipo: d.producto_id ? "Producto del combo" : d.subreceta_id ? "Sub-receta" : "Insumo",
       peso: total.gt(0) ? Number(d.costo.div(total).times(100)) : 0,
     };
@@ -78,7 +79,7 @@ export default async function DetalleCosteo({ params }: PageProps<"/costeo/[prod
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
-        <Seccion titulo={`Costo de la receta: ${sol(total.toString())}`} descripcion={pesado ? `Lo que más pesa es ${pesado.nombre}: ${pesado.peso.toFixed(0)} % del costo.` : "Este producto todavía no tiene receta."}>
+        <Seccion titulo={`Costo de la receta: ${sol(total.toString())}`} descripcion={pesado ? `Lo que más pesa es ${pesado.nombre}: ${pct(pesado.peso)} del costo.` : "Este producto todavía no tiene receta."}>
           {desglose.length === 0 ? (
             <p className="text-tinta-2">Agrega ingredientes en la Carta para calcular su costo.</p>
           ) : (
@@ -87,18 +88,20 @@ export default async function DetalleCosteo({ params }: PageProps<"/costeo/[prod
                 <li key={i} className="rounded-[20px] bg-white/75 px-4 py-3">
                   <div className="flex items-baseline justify-between gap-4">
                     <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">
-                      {d.nombre} {i === 0 && <span className="resaltado ml-1 text-[14px]">el más pesado</span>}
+                      {d.detalle ? `${d.detalle} de ${d.nombre}` : d.nombre} {i === 0 && <span className="resaltado ml-1 text-[14px]">el más pesado</span>}
                     </p>
-                    <p className="num shrink-0 font-semibold">{solUnitario(d.costo.toString())}</p>
+                    <p className="num shrink-0 font-semibold">
+                      <ConExacto exacto={exacto(d.costo.toString())}>{sol(d.costo.toString())}</ConExacto>
+                    </p>
                   </div>
                   <div className="mt-2 flex items-center gap-3">
                     <div className="h-2 flex-1 overflow-hidden rounded-full bg-cielo" aria-hidden>
                       <div className="h-full rounded-full bg-luvio" style={{ width: `${Math.max(2, d.peso)}%` }} />
                     </div>
-                    <span className="num w-14 text-right text-[14px] text-tinta-2">{d.peso.toFixed(1)} %</span>
+                    <span className="num w-16 text-right text-[14px] text-tinta-2">{pct(d.peso)}</span>
                   </div>
                   <p className="mt-1 text-[14px] text-tinta-2">
-                    {d.tipo} · {d.detalle}
+                    {d.tipo}
                   </p>
                 </li>
               ))}

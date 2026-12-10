@@ -1,7 +1,9 @@
 "use client";
 
+const formatos = new Map<number, Intl.NumberFormat>();
 function soles(v: number, d: number) {
-  return `S/ ${v.toLocaleString("es-PE", { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d })}`;
+  if (!formatos.has(d)) formatos.set(d, new Intl.NumberFormat("en-US", { minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }));
+  return `S/ ${formatos.get(d)!.format(v)}`;
 }
 
 import { useId, useMemo, useRef, useState } from "react";

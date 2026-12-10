@@ -91,7 +91,15 @@ export async function datosExportacion(c: Consultor, rid: string): Promise<Datos
 /** Hoja extra con el costeo, solo para leer (la importación la ignora). */
 export async function filasCosteo(c: Consultor, rid: string) {
   return c.q<{ producto: string; canal: string; precio: string | null; costo: string; margen: string | null; food_cost_pct: string | null }>(
-    "select producto, canal, precio, costo, margen, food_cost_pct from v_costeo where restaurante_id = $1 order by producto, canal",
+    "select producto, canal, precio, costo, margen, food_cost_pct from public.costeo($1) order by producto, canal",
+    [rid],
+  );
+}
+
+/** Hoja extra con el costo de cada insumo en su unidad natural, solo para leer. Ej.: "S/ 2.80 por kg". */
+export async function filasInsumosClaros(c: Consultor, rid: string) {
+  return c.q<{ nombre: string; categoria: string; precio_compra: string; cantidad_compra: string; unidad_compra: string; costo_actual: string; unidad_uso: string }>(
+    "select nombre, categoria, precio_compra, cantidad_compra, unidad_compra, costo_actual, unidad_uso from insumos where restaurante_id = $1 and activo order by categoria, nombre",
     [rid],
   );
 }

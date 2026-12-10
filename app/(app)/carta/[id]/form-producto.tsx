@@ -6,6 +6,7 @@ import { Plus, X } from "lucide-react";
 import { guardarPrecios, guardarProducto, type ProductoForm } from "@/app/acciones/carta";
 import { EditorReceta, costoLinea, type Componente, type UnidadSimple } from "@/components/editor-receta";
 import { Aviso, Boton, Campo, Entrada, Selector, Tarjeta, cx } from "@/components/ui";
+import { pct, sol } from "@/lib/formato";
 
 export interface CanalPrecio {
   canal_id: string;
@@ -15,7 +16,7 @@ export interface CanalPrecio {
   comision: number; // % del canal
 }
 
-const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 
 export function FormProducto({
   id,
@@ -162,7 +163,7 @@ export function FormProducto({
                       disabled={dis}
                       onChange={(e) => setF({ ...f, combo: f.combo.map((x, k) => (k === i ? { ...x, cantidad: e.target.value } : x)) })}
                     />
-                    <p className="num px-2 text-right font-semibold">{soles((costosProducto[c.producto_id] ?? 0) * (Number(c.cantidad) || 0))}</p>
+                    <p className="num px-2 text-right font-semibold">{sol((costosProducto[c.producto_id] ?? 0) * (Number(c.cantidad) || 0))}</p>
                     {!dis && (
                       <button
                         type="button"
@@ -184,7 +185,7 @@ export function FormProducto({
             </div>
           )}
           <p className="mt-5 rounded-[20px] bg-cielo/70 px-5 py-4 text-[18px]" aria-live="polite">
-            Costo de una porción: <span className="num resaltado font-bold">{soles(costo)}</span>
+            Costo de una porción: <span className="num resaltado font-bold">{sol(costo)}</span>
           </p>
         </Tarjeta>
 
@@ -261,7 +262,7 @@ export function FormProducto({
                   <li key={c.canal_id} className="grid items-center gap-3 rounded-[22px] bg-white/80 p-3 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1.2fr)]">
                     <label htmlFor={`precio-${c.canal_id}`} className="font-semibold">
                       {c.canal}
-                      {c.comision > 0 && <span className="block text-[14px] font-normal text-tinta-2">Comisión {c.comision.toLocaleString("es-PE")} %</span>}
+                      {c.comision > 0 && <span className="block text-[14px] font-normal text-tinta-2">Comisión {pct(c.comision)}</span>}
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 font-semibold text-tinta-2">S/</span>
@@ -281,10 +282,10 @@ export function FormProducto({
                       ) : (
                         <>
                           <span>
-                            Ganas <strong className={cx("text-tinta", ganas < 0 && "text-mal")}>{soles(ganas)}</strong>
+                            Ganas <strong className={cx("text-tinta", ganas < 0 && "text-mal")}>{sol(ganas)}</strong>
                           </span>
                           <span className={cx("font-semibold", fc !== null && fc > umbral ? "text-mal" : fc !== null && fc > umbral - 5 ? "text-atento" : "text-bien")}>
-                            Food cost {fc === null ? "—" : `${fc.toFixed(1)} %`}
+                            Food cost {fc === null ? "—" : pct(fc)}
                             {fc !== null && fc > umbral ? " · pasa tu límite" : ""}
                           </span>
                         </>

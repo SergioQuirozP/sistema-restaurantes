@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerInsumos } from "@/lib/auth/permisos";
-import { cantidad, solUnitario } from "@/lib/formato";
+import { cantidadLegible, costoPorUnidadGrande, exacto } from "@/lib/formato";
+import { ConExacto } from "@/components/numero";
 import { BotonEnlace, DatoEjemplo, Encabezado, Vacio } from "@/components/ui";
 
 export const metadata = { title: "Sub-recetas" };
@@ -45,15 +46,14 @@ export default async function Subrecetas() {
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {lista.map((s) => (
             <li key={s.id}>
-              <Link href={`/subrecetas/${s.id}`} className="vidrio presionable flex h-full flex-col gap-3 rounded-[24px] p-5 hover:bg-white">
+              <Link href={`/subrecetas/${s.id}`} className="fila presionable flex h-full flex-col gap-3 rounded-[24px] p-5">
                 <p className="text-[19px] font-bold [overflow-wrap:anywhere]">{s.nombre}</p>
                 <p className="num text-[28px] leading-none font-bold tracking-[-0.02em]">
-                  {solUnitario(s.costo)}
-                  <span className="text-[16px] font-medium text-tinta-2"> / {s.rendimiento_unidad}</span>
+                  <ConExacto exacto={exacto(s.costo, s.rendimiento_unidad)}>{costoPorUnidadGrande(s.costo, s.rendimiento_unidad)}</ConExacto>
                 </p>
                 <p className="num mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-tinta-2">
                   <span>
-                    Rinde {cantidad(s.rendimiento_cantidad)} {s.rendimiento_unidad}
+                    Rinde {cantidadLegible(s.rendimiento_cantidad, s.rendimiento_unidad)}
                   </span>
                   <span>{s.ingredientes} ingredientes</span>
                   <span>{s.usos === 0 ? "Sin usar" : `Se usa en ${s.usos}`}</span>

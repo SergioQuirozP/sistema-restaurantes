@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { guardarInsumo, type InsumoForm } from "@/app/acciones/carta";
 import { costoUso, factorUnidad, type Unidad } from "@/lib/calculos/costeo";
 import { Aviso, Boton, Campo, Entrada, Selector, cx } from "@/components/ui";
+import { cantidadLegible, costoPorUnidadGrande, exacto, sol } from "@/lib/formato";
+import { ConExacto } from "@/components/numero";
 
-const NOMBRE_UNIDAD: Record<string, string> = { g: "g", kg: "kg", oz: "oz", ml: "ml", l: "l", und: "und" };
+const NOMBRE_UNIDAD: Record<string, string> = { g: "g (gramos)", kg: "kg (kilos)", oz: "oz (onzas)", ml: "ml (mililitros)", l: "litros", und: "unidades" };
 
 export function FormInsumo({
   id,
@@ -107,6 +109,11 @@ export function FormInsumo({
             </Selector>
           </Campo>
         </div>
+        {Number(f.cantidad_compra) > 0 && Number(f.precio_compra) >= 0 && f.precio_compra !== "" && (
+          <p className="num mt-3 px-1 text-[15px] text-tinta-2" aria-live="polite">
+            Lo compras a <strong className="text-tinta">{sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}</strong>
+          </p>
+        )}
         <label className={cx("mt-4 flex min-h-12 cursor-pointer items-start gap-3 rounded-[20px] bg-white/70 px-4 py-3", dis && "opacity-60")}>
           <input type="checkbox" checked={f.precio_incluye_igv} onChange={set("precio_incluye_igv")} disabled={dis} className="mt-0.5 size-6 shrink-0 accent-[var(--color-luvio)]" />
           <span>
@@ -145,8 +152,8 @@ export function FormInsumo({
           </Campo>
         </div>
         <p className="mt-5 rounded-[20px] bg-white/80 px-5 py-4 text-[17px]" aria-live="polite">
-          Cada <strong>1 {f.unidad_uso}</strong> que usas te cuesta{" "}
-          <span className="num resaltado font-bold">{vista === null ? "—" : `S/ ${Number(vista).toLocaleString("es-PE", { maximumFractionDigits: 6 })}`}</span>
+          Después de limpiar, te cuesta{" "}
+          <span className="num resaltado font-bold">{vista === null ? "—" : <ConExacto exacto={exacto(vista, f.unidad_uso)}>{costoPorUnidadGrande(vista, f.unidad_uso)}</ConExacto>}</span>
         </p>
       </fieldset>
 

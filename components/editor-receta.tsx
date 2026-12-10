@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { Plus, X } from "lucide-react";
 import type { ItemForm } from "@/app/acciones/carta";
 import { Boton, Entrada, Selector, cx } from "./ui";
+import { exacto, sol } from "@/lib/formato";
+import { ConExacto } from "./numero";
 
 export interface Componente {
   tipo: "insumo" | "subreceta";
@@ -27,7 +29,7 @@ export function costoLinea(it: ItemForm, comp: Componente | undefined, unidades:
   return (cant * Number(d.factor_base)) / Number(h.factor_base) * Number(comp.costoUnidad);
 }
 
-const soles = (n: number) => `S/ ${n.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 4 : 2 })}`;
+
 
 /** Editor de ingredientes con costo en vivo por línea y total. */
 export function EditorReceta({
@@ -117,7 +119,7 @@ export function EditorReceta({
                 {incompatible && <option value={it.unidad}>{it.unidad}</option>}
               </Selector>
               <p className="num text-right text-[15px] font-semibold whitespace-nowrap sm:text-[16px]" aria-label="Costo de esta línea">
-                {costo === null ? <span className="text-tinta-3">—</span> : soles(costo)}
+                {costo === null ? <span className="text-tinta-3">—</span> : <ConExacto exacto={exacto(costo)}>{sol(costo)}</ConExacto>}
               </p>
               {!deshabilitado && (
                 <button
@@ -147,7 +149,7 @@ export function EditorReceta({
           <span />
         )}
         <p className="text-[18px]" aria-live="polite">
-          Costo total: <span className="num resaltado font-bold">{soles(total)}</span>
+          Costo total: <span className="num resaltado font-bold">{sol(total)}</span>
         </p>
       </div>
     </div>
