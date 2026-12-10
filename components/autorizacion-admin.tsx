@@ -66,8 +66,8 @@ function DialogoAutorizacion({ accion, onFin }: { accion: string; onFin: (a: Aut
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="titulo-autorizacion">
-      <div className="absolute inset-0 bg-tinta/30" onClick={() => onFin(null)} />
-      <div className="entrada vidrio-fuerte relative flex w-full max-w-md flex-col items-center gap-5 rounded-[32px] p-6 sm:p-8">
+      <div className="velo absolute inset-0 bg-tinta/30" onClick={() => onFin(null)} />
+      <div className="hoja vidrio-fuerte relative flex w-full max-w-md flex-col items-center gap-5 rounded-[32px] p-6 sm:p-8">
         <div className="text-center">
           <h2 id="titulo-autorizacion" className="text-[26px] font-bold tracking-[-0.02em]">
             Necesita autorización del admin

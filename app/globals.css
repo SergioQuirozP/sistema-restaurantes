@@ -32,6 +32,8 @@
   --vidrio-borde: rgba(255, 255, 255, 0.85);
   --sombra-vidrio: 0 12px 32px -16px rgba(16, 58, 99, 0.28), 0 2px 6px -2px rgba(16, 58, 99, 0.08);
   --sombra-flotante: 0 24px 48px -20px rgba(16, 58, 99, 0.35), 0 4px 10px -4px rgba(16, 58, 99, 0.1);
+  /* Sombra corta y suave: casi no cuesta pintarla. */
+  --sombra-corta: 0 1px 2px rgba(16, 58, 99, 0.06), 0 4px 12px -6px rgba(16, 58, 99, 0.16);
 }
 
 html {
@@ -53,6 +55,9 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* Capa propia en la GPU: el fondo se pinta una vez y no se repinta al hacer scroll. */
+  transform: translateZ(0);
+  will-change: transform;
   background:
     radial-gradient(1200px 700px at 85% -10%, #d6ebfc 0%, transparent 60%),
     radial-gradient(900px 600px at -10% 110%, #e1f0fd 0%, transparent 55%),
@@ -96,13 +101,41 @@ h3 {
   }
 }
 
-/* Material de vidrio: superficie de cada pieza. */
+/*
+ * Material de vidrio: superficie de cada pieza.
+ * Rendimiento (Correcciones 01): el desenfoque (backdrop-filter) es lo más caro de pintar y se
+ * recalculaba en cada tarjeta y fila al hacer scroll. Las piezas que se mueven con el scroll usan
+ * blanco semitransparente sin desenfoque (sobre el fondo claro se ve casi igual) y una sombra corta.
+ * El desenfoque queda solo en lo fijo: el menú lateral (.vidrio-fijo) y las hojas que se abren (.vidrio-fuerte).
+ */
 .vidrio {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--vidrio-borde);
+  box-shadow: var(--sombra-corta);
+}
+.vidrio-fijo {
   background: var(--vidrio);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   border: 1px solid var(--vidrio-borde);
-  box-shadow: var(--sombra-vidrio);
+  box-shadow: var(--sombra-corta);
+}
+/* Filas de listas largas: sin sombra en reposo (sombra solo al pasar el cursor) y sin dibujar lo que no se ve. */
+.fila {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--vidrio-borde);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
+  transition:
+    transform 140ms var(--ease-salida),
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fila:hover {
+    background: #fff;
+    box-shadow: var(--sombra-corta);
+  }
 }
 .vidrio-fuerte {
   background: rgba(255, 255, 255, 0.88);
@@ -205,8 +238,33 @@ h3 {
   }
 }
 
+/* Hojas y paneles que se abren: solo opacidad y transform, en menos de 200 ms. */
+@keyframes abrir-hoja {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hoja {
+  animation: abrir-hoja 180ms var(--ease-salida) both;
+}
+@keyframes aparecer-velo {
+  from {
+    opacity: 0;
+  }
+}
+.velo {
+  animation: aparecer-velo 160ms ease-out both;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .vidrio,
+  .vidrio-fijo,
+  .fila,
   .vidrio-fuerte {
     background: #fff;
     -webkit-backdrop-filter: none;
@@ -232,6 +290,37 @@ h3 {
 @media (hover: hover) {
   .tabla tbody tr:hover {
     background: rgba(232, 243, 253, 0.6);
+  }
+}
+
+/* Costeo: tarjetas en el celular; en pantallas medianas, una sola tabla (mismo HTML, otro dibujo). */
+@media (min-width: 768px) {
+  .tabla-costeo {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--vidrio-borde);
+    border-radius: var(--radius-tarjeta);
+    box-shadow: var(--sombra-corta);
+    overflow: clip;
+  }
+  .tabla-costeo [role="rowgroup"] {
+    gap: 0;
+    padding-bottom: 0;
+  }
+  .tabla-costeo .fila {
+    background: transparent;
+    border-width: 1px 0 0;
+    border-color: var(--color-cielo-2);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .tabla-costeo .encabezado-costeo {
+    background: rgba(255, 255, 255, 0.96);
+  }
+}
+@media (min-width: 768px) and (hover: hover) {
+  .tabla-costeo .fila:hover {
+    background: rgba(232, 243, 253, 0.6);
+    box-shadow: none;
   }
 }
 

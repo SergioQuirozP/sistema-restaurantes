@@ -177,7 +177,7 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
                 {lista.map((f) => {
                   const d = describir(f);
                   return (
-                    <li key={f.id} className="vidrio rounded-[22px] px-4 py-4 sm:px-6">
+                    <li key={f.id} className="fila rounded-[22px] px-4 py-4 sm:px-6">
                       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                         <div className="min-w-0">
                           <p className="font-semibold [overflow-wrap:anywhere]">{d.titulo}</p>

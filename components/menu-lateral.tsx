@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BookOpenText,
   ChartNoAxesColumn,
@@ -89,14 +89,13 @@ function TarjetaOperador({ operador }: { operador: Props["operador"] }) {
 }
 
 export function MenuLateral({ items, restaurante, esEjemplo, operador }: Props) {
+  // Se cierra al tocar un enlace (alNavegar), no con un efecto al cambiar de ruta.
   const [abierto, setAbierto] = useState(false);
-  const ruta = usePathname();
-  useEffect(() => setAbierto(false), [ruta]);
 
   return (
     <>
       {/* Escritorio y tablet */}
-      <aside className="vidrio sticky top-4 hidden h-[calc(100dvh-2rem)] w-[248px] shrink-0 flex-col justify-between gap-6 rounded-[30px] p-4 lg:flex">
+      <aside className="vidrio-fijo sticky top-4 hidden h-[calc(100dvh-2rem)] w-[248px] shrink-0 flex-col justify-between gap-6 rounded-[30px] p-4 lg:flex">
         <div className="flex min-h-0 flex-col gap-6">
           <div className="px-2 pt-2">
             <p className="text-[14px] font-semibold text-tinta-2">Sistema Restaurantes</p>
@@ -113,7 +112,7 @@ export function MenuLateral({ items, restaurante, esEjemplo, operador }: Props) 
       </aside>
 
       {/* Celular */}
-      <div className="vidrio sticky top-3 z-30 flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-3 lg:hidden">
+      <div className="vidrio-fijo sticky top-3 z-30 flex items-center justify-between gap-3 rounded-full py-2 pr-2 pl-3 lg:hidden">
         <div className="flex min-w-0 items-center gap-3">
           <Avatar avatar={operador.avatar} nombre={operador.nombre} tam={40} />
           <div className="min-w-0 leading-tight">
@@ -133,10 +132,10 @@ export function MenuLateral({ items, restaurante, esEjemplo, operador }: Props) 
       </div>
       {abierto && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menú">
-          <button type="button" aria-label="Cerrar menú" className="absolute inset-0 bg-tinta/25" onClick={() => setAbierto(false)} />
+          <button type="button" aria-label="Cerrar menú" className="velo absolute inset-0 bg-tinta/25" onClick={() => setAbierto(false)} />
           <div
             id="menu-movil"
-            className="vidrio-fuerte entrada absolute inset-x-3 top-3 flex max-h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[30px] p-4"
+            className="vidrio-fuerte hoja absolute inset-x-3 top-3 flex max-h-[calc(100dvh-1.5rem)] flex-col gap-4 overflow-y-auto rounded-[30px] p-4"
           >
             <div className="flex items-center justify-between gap-3 px-2">
               <p className="line-clamp-2 font-[family-name:var(--font-titulo)] text-[20px] font-bold tracking-[-0.02em]">{restaurante}</p>

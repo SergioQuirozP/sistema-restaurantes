@@ -44,7 +44,7 @@ export default function ElegirPersona({ personas }: { personas: Persona[] }) {
 
   if (elegida) {
     return (
-      <div className="entrada vidrio-fuerte mx-auto flex w-full max-w-md flex-col items-center gap-6 rounded-[32px] p-6 sm:p-8">
+      <div className="hoja vidrio-fuerte mx-auto flex w-full max-w-md flex-col items-center gap-6 rounded-[32px] p-6 sm:p-8">
         <div className="flex flex-col items-center gap-3 text-center">
           <Avatar avatar={elegida.avatar} nombre={elegida.nombre} tam={96} />
           <div>

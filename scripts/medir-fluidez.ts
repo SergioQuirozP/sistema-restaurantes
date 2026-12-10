@@ -87,12 +87,20 @@ const LEER_FPS = `(() => {
 
 async function medirPantalla(page: Page, ruta: string, interaccion: (p: Page) => Promise<void>) {
   await page.goto(`${BASE}${ruta}`, { waitUntil: "networkidle" });
+  // --css "<reglas>": para experimentos (ej.: apagar el desenfoque y ver cuánto cambia).
+  if (args.css) await page.addStyleTag({ content: args.css });
   await page.waitForTimeout(800);
   const vidrio = await page.evaluate(CONTAR_VIDRIO);
   await page.evaluate(OBSERVADORES);
   // Scroll con rueda: 40 pasos de 100 px cada 40 ms, bajando y luego subiendo.
   await page.mouse.move(900, 500);
   await page.evaluate(INICIAR_FPS);
+  // --perfil 1: perfil de CPU del scroll (funciones que más tiempo toman), para buscar la causa de cuadros lentos.
+  const cdpPerfil = args.perfil ? await page.context().newCDPSession(page) : null;
+  if (cdpPerfil) {
+    await cdpPerfil.send("Profiler.enable");
+    await cdpPerfil.send("Profiler.start");
+  }
   for (let i = 0; i < 40; i++) {
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(40);
@@ -102,7 +110,19 @@ async function medirPantalla(page: Page, ruta: string, interaccion: (p: Page) =>
     await page.waitForTimeout(40);
   }
   await page.waitForTimeout(300);
-  const fps = (await page.evaluate(LEER_FPS)) as Record<string, number>;
+  if (cdpPerfil) {
+    const { profile } = (await cdpPerfil.send("Profiler.stop")) as { profile: { nodes: { id: number; callFrame: { functionName: string; url: string; lineNumber: number } }[]; samples: number[]; timeDeltas: number[] } };
+    const propio = new Map<number, number>();
+    profile.samples.forEach((id, i) => propio.set(id, (propio.get(id) ?? 0) + (profile.timeDeltas[i] ?? 0)));
+    const porFuncion = new Map<string, number>();
+    for (const n of profile.nodes) {
+      const k = `${n.callFrame.functionName || "(anónima)"} ${n.callFrame.url.split("/").pop()}:${n.callFrame.lineNumber}`;
+      porFuncion.set(k, (porFuncion.get(k) ?? 0) + (propio.get(n.id) ?? 0) / 1000);
+    }
+    console.log(`Perfil ${ruta}:`);
+    console.table([...porFuncion.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18).map(([f, ms]) => ({ f: f.slice(0, 90), ms: Math.round(ms) })));
+  }
+  const fps =(await page.evaluate(LEER_FPS)) as Record<string, number>;
   const largasScroll = (await page.evaluate("window.__largas.splice(0)")) as number[];
   await page.evaluate("window.scrollTo(0, 0)");
   await interaccion(page);
@@ -123,12 +143,13 @@ async function medirPantalla(page: Page, ruta: string, interaccion: (p: Page) =>
 }
 
 async function main() {
-  const navegador = await chromium.launch();
+  // --gpu 1: usa la tarjeta de video real (como un navegador normal) en vez del dibujo por software del modo sin ventana.
+  const navegador = await chromium.launch(args.gpu ? { args: ["--use-angle=d3d11", "--enable-gpu-rasterization", "--ignore-gpu-blocklist", "--enable-zero-copy"] } : {});
   const ctx = await navegador.newContext({ viewport: { width: 1440, height: 900 }, locale: "es-PE", timezoneId: "America/Lima" });
   const page = await ctx.newPage();
   await entrar(page);
   const cdp = await ctx.newCDPSession(page);
-  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(args.cpu || 4) });
 
   const filas = [];
   filas.push(

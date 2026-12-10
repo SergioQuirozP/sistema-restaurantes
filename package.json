@@ -23,6 +23,7 @@
     "@fontsource-variable/bricolage-grotesque": "5.3.1",
     "@fontsource-variable/instrument-sans": "5.3.1",
     "@supabase/supabase-js": "2.120.0",
+    "@tanstack/react-virtual": "3.14.34",
     "decimal.js": "10.6.0",
     "exceljs": "4.4.0",
     "lucide-react": "1.89.0",

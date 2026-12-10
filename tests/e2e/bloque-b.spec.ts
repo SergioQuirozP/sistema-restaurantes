@@ -9,7 +9,7 @@ test.describe("Bloque B: carta, costeo e importación", () => {
     for (const t of ["Food cost promedio", "Platos sobre el límite", "Mejor margen", "Peor margen"]) await expect(page.getByText(t)).toBeVisible();
     await page.getByRole("link", { name: /Food cost/ }).first().click();
     await expect(page).toHaveURL(/orden=food_cost/);
-    await page.locator("table tbody a").first().click();
+    await page.getByRole("table", { name: "Costeo por plato y canal" }).getByRole("rowheader").getByRole("link").first().click();
     await expect(page).toHaveURL(/\/costeo\/[0-9a-f-]{36}/);
     await expect(page.getByText("el más pesado")).toBeVisible();
   });

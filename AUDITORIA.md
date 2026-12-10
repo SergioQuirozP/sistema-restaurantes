@@ -90,3 +90,40 @@ Qué repinta en cada scroll:
 - Fondo `body::before` fijo con tres degradados grandes, sin capa propia: se repinta detrás de todo lo que pasa encima.
 - Costeo dibuja dos veces la misma lista (la versión celular oculta con `md:hidden` sigue en la página) y las 1,800 filas a la vez: 61 mil elementos.
 - Buscadores y filtros de Costeo, Insumos y Bitácora recargan la página entera con un formulario; no hay búsqueda en vivo que pueda trabarse, pero cada filtro es una navegación completa.
+
+
+## Rendimiento – después del Bloque 3 (medido en esta PC, 10 dic 2026)
+
+Mismas herramientas y misma base de peor caso. Las cifras de Vercel publicado van en la sección final, después de publicar.
+
+### Cambiar de sección (producción local)
+
+| Sección | Antes: consultas / idas | Después: consultas / idas | Esqueleto en pantalla |
+|---|---|---|---|
+| Inicio | 7 / 13 | 3 / 5 | 16 ms |
+| Costeo | 7 / 13 | 1 / 1 (caché) | 12 ms |
+| Carta | 10 / 16 | 5 / 7 | 14 ms |
+| Insumos | 8 / 14 | 4 / 6 | 12 ms |
+| Sub-recetas | 16 / 22 | 3 / 5 | 11 ms |
+| Configuración | 7 / 13 | 3 / 5 | 17 ms |
+
+Qué cambió: la sesión se lee con **una** consulta (antes 3 transacciones), `set_config` va en la misma ida que la primera consulta, cada página pide todo en paralelo, la función `costeo()` corre ~10 veces más rápido en la base (de ~630 ms a ~60 ms en el servidor de la nube, resultados idénticos al céntimo) y su resultado se guarda en caché hasta que alguien cambia un precio o una receta. Con `loading.tsx` en cada sección el esqueleto aparece en 11–17 ms después del clic.
+
+### Scroll e interacción (300 productos, CPU 4x)
+
+| Pantalla | FPS antes → después | Tareas largas al hacer scroll | INP antes → después | Vidrio (backdrop-filter) | Elementos en la página |
+|---|---|---|---|---|---|
+| Costeo | 27 → 43–50 | 18 → 0–2 | 632 → 32–56 ms | 1,809 → 2 | 60,957 → ~400 |
+| Insumos | 27 → 53–58 | 0 → 0 | 80 → 24 ms | 314 → 2 | 3,187 → ~400 |
+| Carta | 23 → 49–56 | 0 → 0 | 88 → 16 ms | 304 → 2 | 7,761 → ~600 |
+
+Qué cambió:
+- Sin desenfoque en tarjetas, listas y filas: blanco al 80 % con sombra corta (se ve casi igual sobre el fondo claro). El desenfoque queda solo en el menú lateral fijo y en las hojas que se abren.
+- Fondo fijo en su propia capa (`translateZ(0)`), sin `background-attachment: fixed`.
+- Filas de listas largas sin sombra en reposo (solo al pasar el cursor) y con `content-visibility: auto`.
+- Con más de 100 elementos (Costeo, Insumos, Carta) la lista se virtualiza: solo existen las filas visibles. Bitácora pagina de 40 en 40, así que no lo necesita.
+- Costeo dibuja una sola lista que se ve como tarjetas en el celular y como tabla en pantallas medianas (antes, dos listas completas).
+- Buscar, filtrar y ordenar pasan en la pantalla, sin volver al servidor: la letra aparece al instante y la lista se filtra tras 150 ms sin teclear, como transición de baja prioridad. La dirección se actualiza para poder compartir el enlace.
+- Hojas y paneles animan solo `transform` y `opacity`, en 160–180 ms; con "reducir movimiento" no se mueven.
+
+**Lo que falta:** la meta de 60 FPS no se alcanza siempre en esta medición. El hilo principal queda libre (0 tareas largas en Insumos y Carta, el JavaScript del scroll suma menos de medio segundo en 6 s), y el resto del tiempo es dibujo de píxeles del navegador sin ventana. El resultado varía 5–8 FPS entre corridas en esta PC, y con la CPU sin frenar sale igual, así que el límite está en el dibujo y no en la app. Queda anotado en PENDIENTES para medirlo en un celular real.
