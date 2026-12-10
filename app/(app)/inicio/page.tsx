@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, Receipt, TrendingDown } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { menuPara } from "@/lib/navegacion";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
-import { hoyLima, pct, sol } from "@/lib/formato";
+import { hoyLima, pctCorto as pct, sol } from "@/lib/formato";
 import { BotonEnlace, Tarjeta, cx } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -189,9 +189,9 @@ function Numero({
   const cambio = previo > 0 ? ((actual - previo) / previo) * 100 : null;
   const bueno = cambio === null || cambio === 0 ? null : cambio > 0 !== Boolean(subirEsMalo);
   return (
-    <div className={cx("vidrio flex flex-col rounded-[24px] p-4 sm:p-5", destacado && "ring-2 ring-luvio/30")}>
+    <div className={cx("vidrio flex min-w-0 flex-col rounded-[24px] p-4 sm:p-5", destacado && "ring-2 ring-luvio/30")}>
       <p className="text-[15px] font-semibold text-tinta-2">{titulo}</p>
-      <p className="num mt-1 font-[family-name:var(--font-titulo)] text-[30px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[36px]">{valor}</p>
+      <p className="num mt-1 font-[family-name:var(--font-titulo)] text-[30px] leading-[1.05] font-bold tracking-[-0.03em] whitespace-normal [overflow-wrap:anywhere] sm:text-[36px]">{valor}</p>
       {detalle && <p className="mt-1 text-[14px] text-tinta-2">{detalle}</p>}
       <p className={cx("num mt-2 text-[14px] font-semibold", bueno === null ? "text-tinta-2" : bueno ? "text-bien" : "text-mal")}>
         {cambio === null ? `Sin datos de ${anterior}` : `${cambio > 0 ? "▲ +" : cambio < 0 ? "▼ −" : ""}${pct(Math.abs(cambio))} vs. ${anterior}`}
@@ -202,9 +202,9 @@ function Numero({
 
 function Dato({ titulo, valor, nota, ancho }: { titulo: string; valor: string; nota?: string; ancho?: boolean }) {
   return (
-    <div className={cx("vidrio flex flex-col rounded-[24px] p-4 sm:p-5", ancho && "col-span-2 sm:col-span-1")}>
+    <div className={cx("vidrio flex min-w-0 flex-col rounded-[24px] p-4 sm:p-5", ancho && "col-span-2 sm:col-span-1")}>
       <p className="text-[15px] font-semibold text-tinta-2">{titulo}</p>
-      <p className="num mt-1 font-[family-name:var(--font-titulo)] text-[28px] leading-[1.05] font-bold tracking-[-0.03em] sm:text-[32px]">{valor}</p>
+      <p className="num mt-1 font-[family-name:var(--font-titulo)] text-[28px] leading-[1.05] font-bold tracking-[-0.03em] whitespace-normal [overflow-wrap:anywhere] sm:text-[32px]">{valor}</p>
       {nota && <p className="mt-1.5 text-[14px] leading-snug text-tinta-2">{nota}</p>}
     </div>
   );
