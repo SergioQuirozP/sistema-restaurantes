@@ -34,3 +34,4 @@ CREDENCIALES-TEMPORALES.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+CREDENCIALES-TEMPORALES-NUBE.txt

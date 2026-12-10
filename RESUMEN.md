@@ -47,4 +47,9 @@ npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 10
 - Bloque 2: hecho (ingreso, PIN, roles, configuración, autorización del admin, bitácora).
 - Bloque 3: hecho (insumos, proveedores, sub-recetas, carta, costeo, importación y exportación Excel).
 - Bloque 4: hecho (44 pruebas unitarias y 16 de punta a punta en verde, capturas en `docs/capturas`, auditoría en AUDITORIA.md).
-- Bloque 5: espera tu autorización (Supabase, GitHub y Vercel).
+- Bloque 5: Supabase listo (proyecto "luvio-restaurantes" en luviostudio-org, São Paulo, con migraciones y datos de ejemplo). GitHub y Vercel esperan tu autorización.
+
+## Local o nube
+
+- Con `.env.local` presente, `npm run dev` usa Supabase. Sus usuarios de ejemplo están en `CREDENCIALES-TEMPORALES-NUBE.txt` (no se sube).
+- Para trabajar y correr las pruebas con la base local, renombra `.env.local` a `.env.local.off` y reinicia `npm run dev`. Las pruebas usan `CREDENCIALES-TEMPORALES.txt`.
