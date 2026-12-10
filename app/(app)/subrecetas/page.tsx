@@ -3,8 +3,6 @@ import { redirect } from "next/navigation";
 import { Plus } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerInsumos } from "@/lib/auth/permisos";
-import { cargarDatosCosteo } from "@/lib/calculos/cargar";
-import { costoSubreceta } from "@/lib/calculos/costeo";
 import { cantidad, solUnitario } from "@/lib/formato";
 import { BotonEnlace, DatoEjemplo, Encabezado, Vacio } from "@/components/ui";
 
@@ -14,18 +12,18 @@ export default async function Subrecetas() {
   const ctx = await requerirOperador();
   if (!puedeVerInsumos(ctx.operador.rol)) redirect("/inicio");
   const puedeEditar = puede(ctx.operador.rol, "cambiar_carta");
-  const lista = await consultar(async (c, x) => {
-    const datos = await cargarDatosCosteo(c, x.restaurante.id);
-    const subs = await c.q<{ id: string; nombre: string; rendimiento_cantidad: string; rendimiento_unidad: string; es_ejemplo: boolean; ingredientes: number; usos: number }>(
+  // Una consulta: la base calcula el costo de cada sub-receta (antes se recalculaba toda la carta con 9 consultas).
+  const lista = await consultar((c, x) =>
+    c.q<{ id: string; nombre: string; rendimiento_cantidad: string; rendimiento_unidad: string; es_ejemplo: boolean; ingredientes: number; usos: number; costo: string }>(
       `select s.id, s.nombre, s.rendimiento_cantidad, s.rendimiento_unidad, s.es_ejemplo,
+              coalesce(public.costo_subreceta(s.id), 0)::text as costo,
               (select count(*) from subreceta_items si where si.subreceta_id = s.id and si.activo)::int as ingredientes,
               ((select count(*) from producto_items pi where pi.subreceta_id = s.id and pi.activo) +
                (select count(*) from subreceta_items si where si.subreceta_hija_id = s.id and si.activo))::int as usos
          from subrecetas s where s.restaurante_id = $1 and s.activo order by s.nombre`,
       [x.restaurante.id],
-    );
-    return subs.map((s) => ({ ...s, costo: costoSubreceta(datos, s.id)?.toString() ?? "0" }));
-  });
+    ),
+  );
 
   return (
     <div>

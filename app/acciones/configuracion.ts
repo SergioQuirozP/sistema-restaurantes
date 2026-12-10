@@ -1,7 +1,7 @@
 "use server";
 
 import crypto from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { invalidarDatos } from "@/lib/datos/cache";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { obtenerMotor } from "@/lib/db/servidor";
 import { buscarUsuarioAuthPorEmail, crearUsuarioAuth } from "@/lib/auth/proveedor-auth";
@@ -88,7 +88,7 @@ export async function guardarRegistro(tabla: string, id: string | null, valores:
         await c.q(`insert into ${def.tabla} (${cols.join(", ")}) values (${marcadores})`, [ctx.restaurante.id, ...datos]);
       }
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: id ? "Cambios guardados." : `Listo, ${def.singular} agregado.` };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -104,7 +104,7 @@ export async function cambiarActivo(tabla: string, id: string, activo: boolean):
       const filas = await c.q(`update ${tabla} set activo = $1 where id = $2 and restaurante_id = $3 returning id`, [activo, id, ctx.restaurante.id]);
       if (!filas.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: activo ? "Reactivado." : "Desactivado. Ya no aparece en las listas, pero su historia se mantiene." };
   } catch (e) {
     return fallo(e);
@@ -128,7 +128,7 @@ export async function guardarRestaurante(valores: Record<string, Valor>): Promis
       const filas = await c.q(`update restaurantes set ${sets} where id = $${cols.length + 1} returning id`, [...datos, ctx.restaurante.id]);
       if (!filas.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: "Datos del local guardados." };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -150,7 +150,7 @@ export async function guardarUmbrales(valores: Record<string, Valor>): Promise<R
       const filas = await c.q(`update umbrales set ${sets} where restaurante_id = $${cols.length + 1} returning id`, [...datos, ctx.restaurante.id]);
       if (!filas.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: "Umbrales guardados." };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -186,7 +186,7 @@ export async function guardarMesa(
       );
       return f[0].id;
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, datos: { id: nuevoId }, mensaje: id ? "Mesa actualizada." : "Mesa agregada." };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -255,7 +255,7 @@ export async function crearPersona(v: {
       );
       await c.q("select establecer_pin($1, $2)", [ur.id, v.pin]);
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: `${nombre} ya puede entrar con su PIN.` };
   } catch (e) {
     if ((e as { code?: string }).code === "23505") return { ok: false, error: "Esa persona ya está en este restaurante." };
@@ -279,7 +279,7 @@ export async function editarPersona(id: string, v: { nombre: string; rol: Rol; a
       ]);
       if (!f.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/", "layout");
+    invalidarDatos();
     return { ok: true, mensaje: "Cambios guardados." };
   } catch (e) {
     return fallo(e);

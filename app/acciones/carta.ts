@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidarDatos } from "@/lib/datos/cache";
 import { consultar } from "@/lib/auth/contexto";
 import { fallo, type Resultado } from "@/lib/errores";
 import { reemplazarItems } from "@/lib/carta/items";
@@ -51,7 +51,7 @@ function manejar(e: unknown): { ok: false; error: string } {
 }
 
 function refrescar() {
-  revalidatePath("/", "layout");
+  invalidarDatos();
 }
 
 // ---------------- Insumos ----------------

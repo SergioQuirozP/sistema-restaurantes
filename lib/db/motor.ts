@@ -18,6 +18,8 @@ export interface Consultor {
 export interface Motor {
   tipo: "pglite" | "postgres";
   transaccion<T>(fn: (c: Consultor) => Promise<T>): Promise<T>;
+  /** Una sola consulta sin transacción ni RLS (una ida y vuelta). Solo para lecturas del sistema. */
+  consulta<T = Fila>(texto: string, params?: unknown[]): Promise<T[]>;
   exec(texto: string): Promise<void>;
   cerrar(): Promise<void>;
 }
@@ -76,6 +78,10 @@ export async function crearMotorPGlite(dir?: string): Promise<Motor> {
         ),
       );
     },
+    async consulta(texto, params) {
+      const r = await medido("q1", texto, () => db.query(texto, params as unknown[]));
+      return r.rows as never[];
+    },
     async exec(texto) {
       await db.exec(texto);
     },
@@ -113,6 +119,10 @@ export async function crearMotorPostgres(url: string): Promise<Motor> {
         )) as never,
       );
     },
+    async consulta(texto, params) {
+      const r = await medido("q1", texto, () => sql.unsafe(texto, (params ?? []) as never[]));
+      return [...r] as never[];
+    },
     async exec(texto) {
       await sql.unsafe(texto);
     },
@@ -132,11 +142,13 @@ export interface ContextoUsuario {
 /** Ejecuta fn como el usuario indicado: rol authenticated + claims, igual que la API de Supabase. */
 export function comoUsuario<T>(motor: Motor, ctx: ContextoUsuario, fn: (c: Consultor) => Promise<T>): Promise<T> {
   return motor.transaccion(async (c) => {
-    await c.q(
+    // Un solo comando fija claims y rol (set_config('role') equivale a SET LOCAL ROLE).
+    const preparar = c.q(
       `select set_config('request.jwt.claims', $1, true),
               set_config('app.motivo', $2, true),
               set_config('app.dispositivo', $3, true),
-              set_config('app.origen_costo', $4, true)`,
+              set_config('app.origen_costo', $4, true),
+              set_config('role', 'authenticated', true)`,
       [
         JSON.stringify({ sub: ctx.userId, role: "authenticated" }),
         ctx.motivo ?? "",
@@ -144,8 +156,14 @@ export function comoUsuario<T>(motor: Motor, ctx: ContextoUsuario, fn: (c: Consu
         ctx.origenCosto ?? "manual",
       ],
     );
-    await c.exec("set local role authenticated");
-    return fn(c);
+    if (motor.tipo === "pglite") {
+      await preparar;
+      return fn(c);
+    }
+    // Postgres: la conexión de la transacción ejecuta en orden; se envía todo junto (pipeline)
+    // y la preparación siempre corre antes que la primera consulta de fn.
+    const [, r] = await Promise.all([preparar, fn(c)]);
+    return r;
   });
 }
 

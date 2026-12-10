@@ -130,7 +130,7 @@ async function main() {
       await new Promise((x) => setTimeout(x, 300));
       const nuevas = lineasSql().slice(antes);
       const tx = nuevas.filter((l) => l.split("\t")[1] === "tx");
-      const q = nuevas.filter((l) => l.split("\t")[1] === "q");
+      const q = nuevas.filter((l) => l.split("\t")[1] === "q" || l.split("\t")[1] === "q1");
       const msBase = tx.reduce((acc, l) => acc + Number(l.split("\t")[2]), 0);
       const res = resultados[s.href];
       res.respuesta.push(t.respuesta);

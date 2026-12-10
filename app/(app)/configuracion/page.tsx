@@ -73,22 +73,24 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
       </Seccion>
     );
   } else if (seccion === "canales") {
-    const medios = await opciones("medios_pago");
+    const [medios, filasCanales, filasMedios] = await Promise.all([opciones("medios_pago"), filas("canales"), filas("medios_pago")]);
     contenido = (
       <div className="flex flex-col gap-6">
         <Seccion titulo={TABLAS.canales.titulo} descripcion={TABLAS.canales.descripcion}>
-          <EditorTabla def={TABLAS.canales} filas={await filas("canales")} refs={{ medio_pago_referencia_id: medios }} puedeEditar={editar} />
+          <EditorTabla def={TABLAS.canales} filas={filasCanales} refs={{ medio_pago_referencia_id: medios }} puedeEditar={editar} />
         </Seccion>
         <Seccion titulo={TABLAS.medios_pago.titulo} descripcion={TABLAS.medios_pago.descripcion}>
-          <EditorTabla def={TABLAS.medios_pago} filas={await filas("medios_pago")} puedeEditar={editar} />
+          <EditorTabla def={TABLAS.medios_pago} filas={filasMedios} puedeEditar={editar} />
         </Seccion>
       </div>
     );
   } else if (seccion === "mesas") {
-    const zonas = await filas("zonas");
-    const mesas = await consultar((c, x) =>
-      c.q<Mesa>("select id, zona_id, numero, capacidad, pos_x, pos_y, forma, activo, es_ejemplo from mesas where restaurante_id = $1 order by numero", [x.restaurante.id]),
-    );
+    const [zonas, mesas] = await Promise.all([
+      filas("zonas"),
+      consultar((c, x) =>
+        c.q<Mesa>("select id, zona_id, numero, capacidad, pos_x, pos_y, forma, activo, es_ejemplo from mesas where restaurante_id = $1 order by numero", [x.restaurante.id]),
+      ),
+    ]);
     const activas: Zona[] = zonas.filter((z) => z.activo).map((z) => ({ id: z.id, nombre: String(z.nombre) }));
     contenido = (
       <div className="flex flex-col gap-6">
@@ -107,14 +109,14 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
       </Seccion>
     );
   } else if (seccion === "cargos") {
-    const insumos = await opciones("insumos");
+    const [insumos, filasCargos, filasMotivos] = await Promise.all([opciones("insumos"), filas("cargos_adicionales"), filas("motivos")]);
     contenido = (
       <div className="flex flex-col gap-6">
         <Seccion titulo={TABLAS.cargos_adicionales.titulo} descripcion={TABLAS.cargos_adicionales.descripcion}>
-          <EditorTabla def={TABLAS.cargos_adicionales} filas={await filas("cargos_adicionales")} refs={{ insumo_id: insumos }} puedeEditar={editar} />
+          <EditorTabla def={TABLAS.cargos_adicionales} filas={filasCargos} refs={{ insumo_id: insumos }} puedeEditar={editar} />
         </Seccion>
         <Seccion titulo={TABLAS.motivos.titulo} descripcion={TABLAS.motivos.descripcion}>
-          <EditorTabla def={TABLAS.motivos} filas={await filas("motivos")} puedeEditar={editar} />
+          <EditorTabla def={TABLAS.motivos} filas={filasMotivos} puedeEditar={editar} />
         </Seccion>
       </div>
     );

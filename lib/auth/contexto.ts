@@ -10,7 +10,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { firmar, verificar } from "./firma";
 import { obtenerMotor } from "@/lib/db/servidor";
-import { comoSistema, comoUsuario, type Consultor } from "@/lib/db/motor";
+import { comoUsuario, type Consultor } from "@/lib/db/motor";
 import type { Rol } from "./permisos";
 
 export const COOKIE_DISP = "sr_disp";
@@ -113,44 +113,64 @@ export async function requerirDispositivo() {
   return d;
 }
 
-/** Restaurantes donde el correo del dispositivo es miembro activo. */
-export const restaurantesDelDispositivo = cache(async (userId: string) => {
+interface FilaSesion extends RestauranteActual {
+  rol: Rol;
+  op_id: string | null;
+  op_user: string | null;
+  op_rol: Rol | null;
+  op_nombre: string | null;
+  op_avatar: string | null;
+}
+
+/**
+ * Una sola ida y vuelta a la base por página: los restaurantes donde el correo del dispositivo
+ * es miembro activo y, si hay cookie de operador, sus datos (verificados contra la base).
+ * La membresía se filtra explícitamente por user_id, igual que haría la política RLS.
+ */
+const leerSesion = cache(async (userId: string, op: CookieOp | null): Promise<FilaSesion[]> => {
   const motor = await obtenerMotor();
-  return comoUsuario(motor, { userId }, (c) =>
-    c.q<RestauranteActual & { rol: Rol }>(
-      `select r.id, r.nombre, r.ciudad, r.es_ejemplo, ur.rol
-         from restaurantes r
-         join usuarios_restaurante ur on ur.restaurante_id = r.id and ur.user_id = $1 and ur.activo
-        where r.activo
-        order by r.nombre`,
-      [userId],
-    ),
+  return motor.consulta<FilaSesion>(
+    `select r.id, r.nombre, r.ciudad, r.es_ejemplo, ur.rol,
+            o.id as op_id, o.user_id as op_user, o.rol as op_rol, o.nombre_visible as op_nombre, o.avatar as op_avatar
+       from restaurantes r
+       join usuarios_restaurante ur on ur.restaurante_id = r.id and ur.user_id = $1 and ur.activo
+       left join usuarios_restaurante o on o.restaurante_id = r.id and o.id = $2::uuid and o.user_id = $3::uuid and o.activo
+      where r.activo
+      order by r.nombre`,
+    [userId, op?.ur ?? null, op?.u ?? null],
   );
+});
+
+const cookieOperador = cache(async () => verificar<CookieOp>((await cookies()).get(COOKIE_OP)?.value));
+
+/** Restaurantes donde el correo del dispositivo es miembro activo. */
+export const restaurantesDelDispositivo = cache(async (userId: string): Promise<(RestauranteActual & { rol: Rol })[]> => {
+  const filas = await leerSesion(userId, await cookieOperador());
+  return filas.map((f) => ({ id: f.id, nombre: f.nombre, ciudad: f.ciudad, es_ejemplo: f.es_ejemplo, rol: f.rol }));
+});
+
+const elegirRestaurante = cache(async () => {
+  const disp = await requerirDispositivo();
+  const rest = verificar<CookieRest>((await cookies()).get(COOKIE_REST)?.value);
+  const filas = await leerSesion(disp.userId, await cookieOperador());
+  if (!filas.length) redirect("/ingresar?sin=1");
+  const elegido = rest ? filas.find((r) => r.id === rest.r) : filas.length === 1 ? filas[0] : undefined;
+  if (!elegido) redirect("/restaurantes");
+  return { disp, fila: elegido };
 });
 
 export const requerirRestaurante = cache(async () => {
-  const disp = await requerirDispositivo();
-  const rest = verificar<CookieRest>((await cookies()).get(COOKIE_REST)?.value);
-  const lista = await restaurantesDelDispositivo(disp.userId);
-  if (!lista.length) redirect("/ingresar?sin=1");
-  const elegido = rest ? lista.find((r) => r.id === rest.r) : lista.length === 1 ? lista[0] : undefined;
-  if (!elegido) redirect("/restaurantes");
-  return { dispositivo: disp, restaurante: elegido as RestauranteActual };
+  const { disp, fila } = await elegirRestaurante();
+  const restaurante: RestauranteActual = { id: fila.id, nombre: fila.nombre, ciudad: fila.ciudad, es_ejemplo: fila.es_ejemplo };
+  return { dispositivo: disp, restaurante };
 });
 
 export const leerOperador = cache(async (restauranteId: string): Promise<Operador | null> => {
-  const op = verificar<CookieOp>((await cookies()).get(COOKIE_OP)?.value);
+  const op = await cookieOperador();
   if (!op || op.r !== restauranteId) return null;
-  const motor = await obtenerMotor();
-  const filas = await comoSistema(motor, (c) =>
-    c.q<{ id: string; user_id: string; rol: Rol; nombre_visible: string; avatar: string }>(
-      `select id, user_id, rol, nombre_visible, avatar from usuarios_restaurante
-        where id = $1 and user_id = $2 and restaurante_id = $3 and activo`,
-      [op.ur, op.u, restauranteId],
-    ),
-  );
-  const f = filas[0];
-  return f ? { urId: f.id, userId: f.user_id, rol: f.rol, nombre: f.nombre_visible, avatar: f.avatar } : null;
+  const { fila } = await elegirRestaurante();
+  if (fila.id !== restauranteId || !fila.op_id || !fila.op_user || !fila.op_rol) return null;
+  return { urId: fila.op_id, userId: fila.op_user, rol: fila.op_rol, nombre: fila.op_nombre ?? "", avatar: fila.op_avatar ?? "" };
 });
 
 export const requerirOperador = cache(async (): Promise<Contexto> => {

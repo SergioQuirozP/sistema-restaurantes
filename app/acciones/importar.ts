@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { invalidarDatos } from "@/lib/datos/cache";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede } from "@/lib/auth/permisos";
 import { procesarArchivo, type ResultadoImportacion } from "@/lib/excel/importar";
@@ -21,7 +21,7 @@ async function procesar(datos: FormData, guardar: boolean): Promise<ResultadoImp
     buffer,
     guardar,
   );
-  if (r.ok && guardar) revalidatePath("/", "layout");
+  if (r.ok && guardar) invalidarDatos();
   return r;
 }
 

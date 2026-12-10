@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { consultar, requerirOperador } from "@/lib/auth/contexto";
+import { requerirOperador } from "@/lib/auth/contexto";
+import { costeoCarta } from "@/lib/datos/cache";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
 import { pct, pctCorto, sol } from "@/lib/formato";
 import { BotonEnlace, Campo, DatoEjemplo, Encabezado, Selector, Semaforo, Tarjeta, Vacio, claseBoton, cx } from "@/components/ui";
@@ -66,7 +67,7 @@ export default async function Costeo({ searchParams }: PageProps<"/costeo">) {
   const dir = sp.dir === "desc" ? "desc" : "asc";
   const soloRojo = sp.rojo === "1";
 
-  const todas = await consultar((c, x) => c.q<FilaCosteo>("select * from v_costeo where restaurante_id = $1", [x.restaurante.id]));
+  const todas: FilaCosteo[] = await costeoCarta(ctx.operador.userId, ctx.restaurante.id);
   const categorias = [...new Map(todas.map((f) => [f.categoria_id, f.categoria])).entries()];
   const canales = [...new Map(todas.map((f) => [f.canal_id, f.canal])).entries()];
   const umbral = todas[0]?.food_cost_max_pct ?? "35";

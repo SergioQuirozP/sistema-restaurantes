@@ -3,6 +3,7 @@ import { Plus } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerCosteo } from "@/lib/auth/permisos";
 import { sol } from "@/lib/formato";
+import { costeoCarta, type FilaCosteo } from "@/lib/datos/cache";
 import { BotonEnlace, Campo, DatoEjemplo, Encabezado, Entrada, Pildora, Semaforo, Vacio, claseBoton, cx } from "@/components/ui";
 import { InterruptorAgotado } from "./agotado";
 import { NuevaCategoria } from "./categoria";
@@ -20,33 +21,43 @@ export default async function Carta({ searchParams }: PageProps<"/carta">) {
   const editar = puede(rol, "cambiar_carta");
   const agotar = puede(rol, "marcar_agotado");
 
-  const { categorias, productos, precios, costeo } = await consultar(async (c, x) => {
-    const categorias = await c.q<{ id: string; nombre: string }>("select id, nombre from categorias_carta where restaurante_id = $1 and activo order by orden, nombre", [x.restaurante.id]);
-    const p: unknown[] = [x.restaurante.id];
-    let filtro = "";
-    if (q) {
-      p.push(`%${q}%`);
-      filtro = ` and (nombre ilike $2 or nombre_normalizado like normalizar($2))`;
-    }
-    const productos = await c.q<{ id: string; nombre: string; categoria_id: string; tipo: string; agotado: boolean; es_ejemplo: boolean; descripcion: string | null }>(
-      `select id, nombre, categoria_id, tipo, agotado, es_ejemplo, descripcion from productos where restaurante_id = $1 and activo${filtro} order by orden, nombre`,
-      p,
-    );
-    const precios = await c.q<{ producto_id: string; canal: string; precio: string; orden: number }>(
-      `select pp.producto_id, ch.nombre as canal, pp.precio, ch.orden from producto_precios pp join canales ch on ch.id = pp.canal_id
-        where pp.restaurante_id = $1 and ch.activo and pp.vigente_desde <= (now() at time zone 'America/Lima')::date
-          and (pp.vigente_hasta is null or pp.vigente_hasta >= (now() at time zone 'America/Lima')::date)
-        order by ch.orden`,
-      [x.restaurante.id],
-    );
-    const costeo = verCosto
-      ? await c.q<{ producto_id: string; food_cost_pct: string | null; food_cost_max_pct: string; sobre_umbral: boolean }>(
-          "select producto_id, max(food_cost_pct) as food_cost_pct, max(food_cost_max_pct) as food_cost_max_pct, bool_or(sobre_umbral) as sobre_umbral from v_costeo where restaurante_id = $1 group by producto_id",
+  // Todo en paralelo: las tres lecturas van juntas a la base y el costeo sale de la caché.
+  const [{ categorias, productos, precios }, filasCosteo] = await Promise.all([
+    consultar(async (c, x) => {
+      const p: unknown[] = [x.restaurante.id];
+      let filtro = "";
+      if (q) {
+        p.push(`%${q}%`);
+        filtro = ` and (nombre ilike $2 or nombre_normalizado like normalizar($2))`;
+      }
+      const [categorias, productos, precios] = await Promise.all([
+        c.q<{ id: string; nombre: string }>("select id, nombre from categorias_carta where restaurante_id = $1 and activo order by orden, nombre", [x.restaurante.id]),
+        c.q<{ id: string; nombre: string; categoria_id: string; tipo: string; agotado: boolean; es_ejemplo: boolean; descripcion: string | null }>(
+          `select id, nombre, categoria_id, tipo, agotado, es_ejemplo, descripcion from productos where restaurante_id = $1 and activo${filtro} order by orden, nombre`,
+          p,
+        ),
+        c.q<{ producto_id: string; canal: string; precio: string; orden: number }>(
+          `select pp.producto_id, ch.nombre as canal, pp.precio, ch.orden from producto_precios pp join canales ch on ch.id = pp.canal_id
+            where pp.restaurante_id = $1 and ch.activo and pp.vigente_desde <= (now() at time zone 'America/Lima')::date
+              and (pp.vigente_hasta is null or pp.vigente_hasta >= (now() at time zone 'America/Lima')::date)
+            order by ch.orden`,
           [x.restaurante.id],
-        )
-      : [];
-    return { categorias, productos, precios, costeo };
-  });
+        ),
+      ]);
+      return { categorias, productos, precios };
+    }),
+    verCosto ? costeoCarta(ctx.operador.userId, ctx.restaurante.id) : Promise.resolve([] as FilaCosteo[]),
+  ]);
+  // Peor food cost de cada producto entre sus canales.
+  const costeo = new Map<string, { food_cost_pct: string | null; food_cost_max_pct: string }>();
+  for (const f of filasCosteo) {
+    const previo = costeo.get(f.producto_id);
+    if (!previo || (f.food_cost_pct !== null && (previo.food_cost_pct === null || Number(f.food_cost_pct) > Number(previo.food_cost_pct)))) {
+      costeo.set(f.producto_id, { food_cost_pct: f.food_cost_pct, food_cost_max_pct: f.food_cost_max_pct });
+    }
+  }
+  const preciosPorProducto = new Map<string, typeof precios>();
+  for (const x of precios) preciosPorProducto.set(x.producto_id, [...(preciosPorProducto.get(x.producto_id) ?? []), x]);
 
   return (
     <div>
@@ -95,8 +106,8 @@ export default async function Carta({ searchParams }: PageProps<"/carta">) {
               </h2>
               <ul className="grid gap-2 lg:grid-cols-2">
                 {lista.map((p) => {
-                  const ps = precios.filter((x) => x.producto_id === p.id);
-                  const fc = costeo.find((x) => x.producto_id === p.id);
+                  const ps = preciosPorProducto.get(p.id) ?? [];
+                  const fc = costeo.get(p.id);
                   const contenido = (
                     <>
                       <div className="flex items-start justify-between gap-3">

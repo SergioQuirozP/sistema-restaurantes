@@ -20,18 +20,19 @@ export default async function DetalleCosteo({ params }: PageProps<"/costeo/[prod
       [producto, x.restaurante.id],
     );
     if (!p) return null;
-    const calc = await cargarDatosCosteo(c, x.restaurante.id);
-    const items = await c.q<{ insumo_id: string | null; subreceta_id: string | null; cantidad: string; unidad: string; nombre: string }>(
+    const [calc, items, combo, canales] = await Promise.all([
+      cargarDatosCosteo(c, x.restaurante.id),
+      c.q<{ insumo_id: string | null; subreceta_id: string | null; cantidad: string; unidad: string; nombre: string }>(
       `select pi.insumo_id, pi.subreceta_id, pi.cantidad, pi.unidad, coalesce(i.nombre, s.nombre) as nombre
          from producto_items pi left join insumos i on i.id = pi.insumo_id left join subrecetas s on s.id = pi.subreceta_id
         where pi.producto_id = $1 and pi.activo`,
       [producto],
-    );
-    const combo = await c.q<{ producto_id: string; nombre: string; cantidad: string }>(
+      ),
+      c.q<{ producto_id: string; nombre: string; cantidad: string }>(
       "select cc.producto_id, pr.nombre, cc.cantidad from combo_componentes cc join productos pr on pr.id = cc.producto_id where cc.combo_id = $1 and cc.activo",
       [producto],
-    );
-    const canales = await c.q<{
+      ),
+      c.q<{
       canal: string;
       precio: string | null;
       precio_neto: string | null;
@@ -42,7 +43,8 @@ export default async function DetalleCosteo({ params }: PageProps<"/costeo/[prod
       food_cost_pct: string | null;
       food_cost_max_pct: string;
       tasa_total_pct: string;
-    }>("select * from v_costeo where restaurante_id = $1 and producto_id = $2", [x.restaurante.id, producto]);
+      }>("select * from public.costeo($1) where producto_id = $2", [x.restaurante.id, producto]),
+    ]);
     return { p, calc, items, combo, canales };
   });
   if (!datos) notFound();

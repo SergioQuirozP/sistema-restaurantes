@@ -45,14 +45,16 @@ export default async function Insumos({ searchParams }: PageProps<"/insumos">) {
       p.push(cat);
       cond.push(`i.categoria = $${p.length}`);
     }
-    const filas = await c.q<FilaInsumo>(
-      `select i.id, i.nombre, i.categoria, i.unidad_compra, i.cantidad_compra, i.precio_compra, i.unidad_uso, i.costo_actual,
-              i.rendimiento_pct, i.stock_minimo, pr.nombre as proveedor, i.activo, i.es_ejemplo
-         from insumos i left join proveedores pr on pr.id = i.proveedor_id
-        where ${cond.join(" and ")} order by i.categoria, i.nombre`,
-      p,
-    );
-    const categorias = await c.q<{ categoria: string }>("select distinct categoria from insumos where restaurante_id = $1 and activo order by 1", [x.restaurante.id]);
+    const [filas, categorias] = await Promise.all([
+      c.q<FilaInsumo>(
+        `select i.id, i.nombre, i.categoria, i.unidad_compra, i.cantidad_compra, i.precio_compra, i.unidad_uso, i.costo_actual,
+                i.rendimiento_pct, i.stock_minimo, pr.nombre as proveedor, i.activo, i.es_ejemplo
+           from insumos i left join proveedores pr on pr.id = i.proveedor_id
+          where ${cond.join(" and ")} order by i.categoria, i.nombre`,
+        p,
+      ),
+      c.q<{ categoria: string }>("select distinct categoria from insumos where restaurante_id = $1 and activo order by 1", [x.restaurante.id]),
+    ]);
     return { filas, categorias };
   });
 
