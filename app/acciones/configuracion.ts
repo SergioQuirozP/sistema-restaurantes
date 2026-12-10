@@ -27,6 +27,9 @@ async function convertirCampo(def: DefCampo, crudo: Valor): Promise<unknown> {
   switch (def.tipo) {
     case "texto":
       if (txt.length > 200) throw new ErrorCampo(`"${def.etiqueta}" es demasiado largo (máximo 200 letras).`);
+      if (def.campo === "ruc" && !/^\d{11}$/.test(txt)) throw new ErrorCampo("El RUC debe tener 11 dígitos.");
+      if (def.campo === "telefono" && !/^[0-9 +()-]{6,20}$/.test(txt)) throw new ErrorCampo("Escribe el teléfono solo con números. Ej.: 987 654 321");
+      if (def.campo === "ticketera_ip" && !/^\d{1,3}(\.\d{1,3}){3}(:\d{1,5})?$/.test(txt)) throw new ErrorCampo("La IP debe verse así: 192.168.1.50 o 192.168.1.50:9100");
       return txt;
     case "numero":
     case "pct":
@@ -85,7 +88,7 @@ export async function guardarRegistro(tabla: string, id: string | null, valores:
         await c.q(`insert into ${def.tabla} (${cols.join(", ")}) values (${marcadores})`, [ctx.restaurante.id, ...datos]);
       }
     });
-    revalidatePath("/configuracion");
+    revalidatePath("/", "layout");
     return { ok: true, mensaje: id ? "Cambios guardados." : `Listo, ${def.singular} agregado.` };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -101,7 +104,7 @@ export async function cambiarActivo(tabla: string, id: string, activo: boolean):
       const filas = await c.q(`update ${tabla} set activo = $1 where id = $2 and restaurante_id = $3 returning id`, [activo, id, ctx.restaurante.id]);
       if (!filas.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/configuracion");
+    revalidatePath("/", "layout");
     return { ok: true, mensaje: activo ? "Reactivado." : "Desactivado. Ya no aparece en las listas, pero su historia se mantiene." };
   } catch (e) {
     return fallo(e);
@@ -183,7 +186,7 @@ export async function guardarMesa(
       );
       return f[0].id;
     });
-    revalidatePath("/configuracion");
+    revalidatePath("/", "layout");
     return { ok: true, datos: { id: nuevoId }, mensaje: id ? "Mesa actualizada." : "Mesa agregada." };
   } catch (e) {
     if (e instanceof ErrorCampo) return { ok: false, error: e.message };
@@ -252,7 +255,7 @@ export async function crearPersona(v: {
       );
       await c.q("select establecer_pin($1, $2)", [ur.id, v.pin]);
     });
-    revalidatePath("/configuracion");
+    revalidatePath("/", "layout");
     return { ok: true, mensaje: `${nombre} ya puede entrar con su PIN.` };
   } catch (e) {
     if ((e as { code?: string }).code === "23505") return { ok: false, error: "Esa persona ya está en este restaurante." };
@@ -276,7 +279,7 @@ export async function editarPersona(id: string, v: { nombre: string; rol: Rol; a
       ]);
       if (!f.length) throw Object.assign(new Error("sin permiso"), { code: "42501" });
     });
-    revalidatePath("/configuracion");
+    revalidatePath("/", "layout");
     return { ok: true, mensaje: "Cambios guardados." };
   } catch (e) {
     return fallo(e);

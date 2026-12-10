@@ -63,7 +63,19 @@ async function main() {
     if (m.type() === "error") errores.push(`${page.url()}: ${m.text()}`);
   });
   await entrar(page, rol);
-  for (const ruta of rutas) {
+  for (let ruta of rutas) {
+    // "/lista>/prefijo/" abre la lista y sigue el primer enlace que empiece con el prefijo.
+    if (ruta.includes(">")) {
+      const [lista, prefijo] = ruta.split(">");
+      await page.goto(`${BASE}${lista}`, { waitUntil: "networkidle" });
+      const hrefs = await page.$$eval("a[href]", (as) => as.map((a) => a.getAttribute("href") ?? ""));
+      const destino = hrefs.find((h) => h.startsWith(prefijo) && !/\/(nuevo|nueva)$/.test(h));
+      if (!destino) {
+        console.log(`sin enlace para ${ruta}`);
+        continue;
+      }
+      ruta = destino;
+    }
     for (const ancho of anchos) {
       await page.setViewportSize({ width: ancho, height: ancho < 600 ? 844 : 900 });
       await page.goto(`${BASE}${ruta}`, { waitUntil: "networkidle" });

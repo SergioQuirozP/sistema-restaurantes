@@ -168,6 +168,21 @@ export const TABLAS: Record<string, DefTabla> = {
       { campo: "cantidad_insumo", etiqueta: "Cantidad del insumo", tipo: "numero", min: 0.001, ayuda: "En la unidad de uso del insumo. Ej.: 1", ancho: "corto" },
     ],
   },
+  proveedores: {
+    tabla: "proveedores",
+    titulo: "Proveedores",
+    singular: "proveedor",
+    descripcion: "A quién le compras. Ej.: Avícola San Fernando para el pollo, con su teléfono para pedir rápido.",
+    orden: "nombre",
+    crear: true,
+    columnaNombre: "nombre",
+    campos: [
+      { campo: "nombre", etiqueta: "Nombre", tipo: "texto", requerido: true, ayuda: "Como lo conoces. Ej.: Mercado Moshoqueque, puesto 14", enLista: true, ancho: "largo" },
+      { campo: "ruc", etiqueta: "RUC", tipo: "texto", ayuda: "11 dígitos, si te da factura.", enLista: true, ancho: "medio" },
+      { campo: "telefono", etiqueta: "Teléfono o WhatsApp", tipo: "texto", ayuda: "Ej.: 987 654 321", enLista: true, ancho: "medio" },
+      { campo: "notas", etiqueta: "Notas", tipo: "texto", ayuda: "Días de reparto, forma de pago, etc. Ej.: Reparte martes y viernes", enLista: true, ancho: "largo" },
+    ],
+  },
   motivos: {
     tabla: "motivos",
     titulo: "Motivos",
