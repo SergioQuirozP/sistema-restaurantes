@@ -1,0 +1,36 @@
+# dependencias
+/node_modules
+
+# herramientas portátiles, cachés y temporales (todo vive en D:)
+/.tools/
+/.cache/
+/.data/
+
+# pruebas
+/coverage
+/test-results/
+/playwright-report/
+
+# next.js
+/.next/
+/out/
+/build
+
+# varios
+.DS_Store
+*.pem
+npm-debug.log*
+
+# variables de entorno y credenciales (nunca al repositorio)
+.env*
+!.env.example
+CREDENCIALES-TEMPORALES.txt
+
+# vercel / supabase
+.vercel
+/supabase/.temp/
+/supabase/.branches/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,49 @@
+{
+  "name": "sistema-restaurantes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema para restaurantes de Luvio Studio · Fase 1 (Bloques A y B: base, carta y costeo)",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:reset": "tsx scripts/db.ts reset",
+    "db:migrar": "tsx scripts/db.ts migrar",
+    "db:sembrar": "tsx scripts/db.ts sembrar",
+    "limpiar-ejemplos": "tsx scripts/db.ts limpiar-ejemplos",
+    "fixtures": "tsx scripts/fixtures.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@supabase/supabase-js": "2.120.0",
+    "decimal.js": "10.6.0",
+    "exceljs": "4.4.0",
+    "next": "16.5.1",
+    "postgres": "4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "supabase": "3.6.0",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "^5",
+    "vitest": "5.1.2"
+  }
+}
