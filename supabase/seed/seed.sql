@@ -423,3 +423,5 @@ select private.sembrar_empaques_ejemplo('11111111-1111-4111-8111-111111111111');
 
 -- Agenda de ejemplo del calendario (semana actual)
 select private.sembrar_eventos_ejemplo('11111111-1111-4111-8111-111111111111');
+-- Metas del mes de ejemplo.
+update public.umbrales set meta_ventas_mes = 30000, meta_ganancia_mes = 9000, meta_pedidos_mes = 1000 where restaurante_id = '11111111-1111-4111-8111-111111111111';

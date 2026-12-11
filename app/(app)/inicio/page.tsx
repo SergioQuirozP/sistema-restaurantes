@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, TrendingDown } from "lucide-react";
+import { ArrowRight, TrendingDown } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { redirect } from "next/navigation";
 import { inicioPara } from "@/lib/navegacion";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
 import { costeoReal, type FilaReal } from "@/lib/datos/cache";
 import { hoyLima, pctCorto as pct, sol } from "@/lib/formato";
-import { BotonEnlace, claseTono, cx, type Tono } from "@/components/ui";
-import { SemaforoReal } from "@/components/semaforo-real";
+import { claseTono, cx, type Tono } from "@/components/ui";
+import { MetasDelMes, type DatoMeta } from "./metas";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -74,15 +74,32 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
   const periodo = PERIODOS.find((p) => p.id === sp.periodo) ?? PERIODOS[0];
 
   const { desde, hasta } = rango(periodo.id);
-  const [filas, [{ v }]] = await Promise.all([
+  const mes = rango("mes");
+  const [filas, [[{ v }], [{ m }], [metas]]] = await Promise.all([
     costeoReal(operador.userId, restaurante.id),
     consultar((c, x) =>
-      c.q<{ v: Ventas | null }>(
-        periodo.id === "hoy" ? "select public.resumen_ventas($1, public.dia_operacion_actual($1::uuid), public.dia_operacion_actual($1::uuid)) as v" : "select public.resumen_ventas($1, $2::date, $3::date) as v",
-        periodo.id === "hoy" ? [x.restaurante.id] : [x.restaurante.id, desde, hasta],
-      ),
+      Promise.all([
+        c.q<{ v: Ventas | null }>(
+          periodo.id === "hoy" ? "select public.resumen_ventas($1, public.dia_operacion_actual($1::uuid), public.dia_operacion_actual($1::uuid)) as v" : "select public.resumen_ventas($1, $2::date, $3::date) as v",
+          periodo.id === "hoy" ? [x.restaurante.id] : [x.restaurante.id, desde, hasta],
+        ),
+        // Lo acumulado del mes, para las metas (siempre del mes, elijas el periodo que elijas).
+        c.q<{ m: Ventas | null }>("select public.resumen_ventas($1, $2::date, $3::date) as m", [x.restaurante.id, mes.desde, mes.hasta]),
+        c.q<{ ventas: string | null; ganancia: string | null; pedidos: number | null }>(
+          "select meta_ventas_mes as ventas, meta_ganancia_mes as ganancia, meta_pedidos_mes as pedidos from umbrales where restaurante_id = $1",
+          [x.restaurante.id],
+        ),
+      ]),
     ),
   ]);
+  const hoyTexto = hoyLima();
+  const dia = Number(hoyTexto.slice(8, 10));
+  const diasMes = new Date(Date.UTC(Number(hoyTexto.slice(0, 4)), Number(hoyTexto.slice(5, 7)), 0)).getUTCDate();
+  const datosMetas: DatoMeta[] = [
+    { id: "ventas", titulo: "Ventas", logrado: Number(m?.ingresos ?? 0), meta: metas?.ventas ? Number(metas.ventas) : null },
+    { id: "ganancia", titulo: "Ganancia neta real", logrado: Number(m?.ganancia ?? 0), meta: metas?.ganancia ? Number(metas.ganancia) : null },
+    { id: "pedidos", titulo: "Pedidos", logrado: Number(m?.pedidos ?? 0), meta: metas?.pedidos ? Number(metas.pedidos) : null },
+  ];
   const ventas: Ventas = {
     ingresos: Number(v?.ingresos ?? 0),
     ganancia: Number(v?.ganancia ?? 0),
@@ -154,51 +171,18 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
       </section>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section aria-labelledby="titulo-alertas" className="vidrio rounded-[var(--radius-tarjeta)] p-5 sm:p-6">
-          <h2 id="titulo-alertas" className="text-[22px] font-bold tracking-[-0.02em]">
-            Alertas
-          </h2>
-          {alertas.length === 0 ? (
-            <p className="mt-2 text-tinta-2">Ningún plato te hace perder plata ni está bajo tu margen mínimo. Bien.</p>
-          ) : (
-            <>
-              <p className="mt-1 text-[16px] text-tinta-2">Platos que dejan poco o te hacen perder en algún canal, ya contando empaques y comisión. Toca uno para arreglarlo.</p>
-              <ul className="mt-4 flex flex-col gap-2">
-                {alertas.slice(0, 6).map((p) => {
-                  const f = p.peor!;
-                  const pierde = Number(f.ganancia) <= 0;
-                  return (
-                    <li key={p.id}>
-                      <Link href={`/carta/${p.id}?canal=${f.canal_codigo}`} className="fila presionable flex items-center gap-3 rounded-[20px] px-4 py-3">
-                        {pierde ? <TrendingDown className="size-5 shrink-0 text-mal" aria-hidden /> : <AlertTriangle className="size-5 shrink-0 text-atento" aria-hidden />}
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
-                          <span className="block text-[15px] text-tinta-2">
-                            En {f.canal}: {pierde ? "pierdes " : "te quedan "}
-                            <span className="num font-bold text-mal">{sol(Math.abs(Number(f.ganancia)))}</span> por plato
-                          </span>
-                          <span className="mt-1.5 block sm:hidden">
-                            <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
-                          </span>
-                        </span>
-                        <span className="hidden sm:block">
-                          <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
-                        </span>
-                        <ArrowRight className="size-4 shrink-0 text-tinta-3" aria-hidden />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              {alertas.length > 6 && (
-                <BotonEnlace href="/carta?alertas=1" variante="fantasma" className="mt-3">
-                  Ver las {alertas.length} alertas
-                </BotonEnlace>
-              )}
-            </>
+        <div className="flex flex-col gap-3">
+          <MetasDelMes datos={datosMetas} dia={dia} diasMes={diasMes} puedeEditar={operador.rol === "admin"} />
+          {alertas.length > 0 && (
+            <Link href="/carta?alertas=1" className="vidrio presionable flex items-center gap-3 rounded-[20px] px-4 py-3 hover:shadow-[0_0_0_2px_var(--color-mal)]">
+              <TrendingDown aria-hidden className="size-5 shrink-0 text-mal" />
+              <span className="min-w-0 flex-1 text-[16px]">
+                <span className="num font-bold text-mal">{alertas.length}</span> {alertas.length === 1 ? "plato deja" : "platos dejan"} poco o te hacen perder en algún canal
+              </span>
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-tinta-3" />
+            </Link>
           )}
-        </section>
-
+        </div>
         <section aria-labelledby="titulo-top" className="vidrio rounded-[var(--radius-tarjeta)] p-5 sm:p-6">
           <h2 id="titulo-top" className="text-[22px] font-bold tracking-[-0.02em]">
             {ventas.top.length ? "Lo más vendido" : "Los 5 platos que más te dejan"}
