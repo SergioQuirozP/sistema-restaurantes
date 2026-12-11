@@ -105,7 +105,7 @@ export function VistaCalendario({ vista, fecha, hoy, desde, hasta, eventos, prov
   const siguiente = vista === "mes" ? sumarMeses(fecha, 1) : sumarDias(desde, 7);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid gap-4">
       <Lateral hoy={hoy} eventos={eventos} onEvento={setDetalle} />
       <section aria-label="Calendario" className="vidrio min-w-0 rounded-[var(--radius-tarjeta)] p-4 sm:p-6">
         {/* Barra de herramientas */}
@@ -436,74 +436,79 @@ function Lateral({ hoy, eventos, onEvento }: { hoy: string; eventos: Evento[]; o
   const semana = eventos.filter((e) => e.fecha >= lunes && e.fecha <= sumarDias(lunes, 6));
 
   return (
-    <aside aria-label="Resumen de la agenda" className="grid min-w-0 content-start gap-5 md:grid-cols-2 xl:grid-cols-3">
-      {/* Tarjeta de hoy, con el degradado azul de la marca */}
-      <div className="relative min-w-0 overflow-hidden rounded-[var(--radius-tarjeta)] bg-[linear-gradient(135deg,#4c49ed_0%,#1814f3_60%,#0f0bc2_100%)] p-6 text-white shadow-[0_20px_40px_-22px_rgba(24,20,243,.9)]">
-        <span aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full border-[28px] border-white/10" />
-        <span aria-hidden className="absolute -right-6 -bottom-20 size-40 rounded-full bg-white/10" />
-        <p className="relative text-[16px] font-semibold text-white/80 first-letter:uppercase">{DIAS_LARGOS[diaSemana(hoy)]}</p>
-        <p className="num relative mt-1 text-[64px] leading-none font-bold tracking-[-0.04em]">{f.getUTCDate()}</p>
-        <p className="relative text-[18px] font-semibold first-letter:uppercase">
-          {MESES[f.getUTCMonth()]} {f.getUTCFullYear()}
-        </p>
-        <div className="relative mt-5 rounded-[16px] bg-white/12 p-3.5 backdrop-blur-sm">
-          <p className="text-[15px] text-white/80">
+    <aside aria-label="Resumen de la agenda" className="grid min-w-0 gap-3 md:grid-cols-2 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
+      {/* Hoy: franja compacta con el degradado de la marca */}
+      <div className="relative flex min-w-0 items-center gap-4 overflow-hidden rounded-[20px] bg-[linear-gradient(135deg,#4c49ed_0%,#1814f3_60%,#0f0bc2_100%)] px-4 py-3.5 text-white shadow-[0_14px_30px_-20px_rgba(24,20,243,.9)]">
+        <span aria-hidden className="absolute -top-10 -right-10 size-28 rounded-full border-[18px] border-white/10" />
+        <div className="relative flex shrink-0 flex-col items-center rounded-[14px] bg-white/14 px-3 py-1.5">
+          <span className="text-[12px] font-bold tracking-wide text-white/85 uppercase">{DIAS_CORTOS[diaSemana(hoy)]}</span>
+          <span className="num text-[34px] leading-none font-bold tracking-[-0.03em]">{f.getUTCDate()}</span>
+          <span className="text-[12px] font-semibold text-white/85">{MESES[f.getUTCMonth()].slice(0, 3)}</span>
+        </div>
+        <div className="relative min-w-0">
+          <p className="text-[14px] text-white/80">
             Hoy: {deHoy.length === 0 ? "nada agendado" : `${deHoy.length} ${deHoy.length === 1 ? "evento" : "eventos"}`}
           </p>
           {siguiente ? (
-            <button type="button" onClick={() => onEvento(siguiente)} className="mt-1 block w-full text-left">
-              <span className="block truncate text-[18px] font-bold">Próximo: {siguiente.titulo}</span>
-              <span className="num block truncate text-[15px] text-white/80">
+            <button type="button" onClick={() => onEvento(siguiente)} className="block w-full min-w-0 text-left">
+              <span className="block truncate text-[16px] font-bold">Próximo: {siguiente.titulo}</span>
+              <span className="num block truncate text-[14px] text-white/80">
                 {siguiente.fecha === hoy ? "Hoy" : fechaLarga(siguiente.fecha)} · {textoHora(siguiente)}
               </span>
             </button>
           ) : (
-            <p className="mt-1 font-semibold">Nada pendiente en los próximos días.</p>
+            <p className="font-semibold">Nada pendiente en los próximos días.</p>
           )}
         </div>
       </div>
 
       {/* Esta semana, por tipo */}
-      <section aria-labelledby="titulo-semana" className="vidrio hidden min-w-0 md:block rounded-[var(--radius-tarjeta)] p-5">
-        <h2 id="titulo-semana" className="text-[19px] font-bold">Esta semana</h2>
-        <ul className="mt-3 grid grid-cols-2 gap-2">
+      <section aria-labelledby="titulo-semana" className="vidrio hidden min-w-0 rounded-[20px] px-4 py-3 md:block">
+        <h2 id="titulo-semana" className="text-[15px] font-bold text-tinta-2">Esta semana</h2>
+        <ul className="mt-2 grid grid-cols-4 gap-1.5">
           {TIPOS.filter((t) => t.id !== "otro").map((t) => {
             const E = ESTILO[t.id];
             const n = semana.filter((e) => e.tipo === t.id).length;
             return (
-              <li key={t.id} className="flex items-center gap-2.5 rounded-[16px] p-3" style={{ background: E.suave }}>
-                <E.icono aria-hidden size={20} strokeWidth={2.1} style={{ color: E.texto }} />
-                <span className="min-w-0">
-                  <span className="num block text-[22px] leading-none font-bold" style={{ color: E.texto }}>
-                    {n}
-                  </span>
-                  <span className="block truncate text-[14px] font-semibold text-tinta-2">{t.corto}</span>
+              <li key={t.id} title={t.corto} className="flex min-w-0 flex-col items-center rounded-[12px] px-1 py-1.5" style={{ background: E.suave }}>
+                <span className="flex items-center gap-1" style={{ color: E.texto }}>
+                  <E.icono aria-hidden size={15} strokeWidth={2.2} />
+                  <span className="num text-[19px] leading-none font-bold">{n}</span>
                 </span>
+                <span className="mt-0.5 block max-w-full truncate text-[12px] font-semibold text-tinta-2">{t.corto}</span>
               </li>
             );
           })}
         </ul>
       </section>
 
-      {/* Próximos */}
-      <section aria-labelledby="titulo-proximos" className="vidrio hidden min-w-0 md:block rounded-[var(--radius-tarjeta)] p-5 md:col-span-2 xl:col-span-1">
-        <h2 id="titulo-proximos" className="text-[19px] font-bold">Próximos</h2>
+      {/* Próximos: los 3 siguientes, en filas finas */}
+      <section aria-labelledby="titulo-proximos" className="vidrio hidden min-w-0 rounded-[20px] px-4 py-3 md:col-span-2 md:block lg:col-span-1">
+        <h2 id="titulo-proximos" className="text-[15px] font-bold text-tinta-2">Próximos</h2>
         {proximos.length ? (
-          <ol className="mt-3 flex flex-col gap-2 xl:[&>li:nth-child(n+4)]:hidden">
-            {proximos.map((e) => (
-              <li key={e.id}>
-                <FilaEvento e={e} onClick={() => onEvento(e)} conFecha />
-              </li>
-            ))}
+          <ol className="mt-1.5 flex flex-col">
+            {proximos.slice(0, 3).map((e) => {
+              const E = ESTILO[e.tipo];
+              return (
+                <li key={e.id}>
+                  <button type="button" onClick={() => onEvento(e)} className="flex w-full min-w-0 items-center gap-2 rounded-[10px] px-1 py-1 text-left hover:bg-cielo">
+                    <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: E.barra }} />
+                    <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{e.titulo}</span>
+                    <span className="num shrink-0 text-[13px] text-tinta-3">
+                      {DIAS_CORTOS[diaSemana(e.fecha)].slice(0, 3)} {aFecha(e.fecha).getUTCDate()} · {e.todo_el_dia ? "Todo el día" : horaLegible(e.hora)}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ol>
         ) : (
-          <p className="mt-2 text-[16px] text-tinta-2">No hay nada agendado. Usa “Agendar” para la próxima compra o entrega.</p>
+          <p className="mt-1 text-[15px] text-tinta-2">Nada agendado. Usa “Agendar”.</p>
         )}
       </section>
     </aside>
   );
 }
-
 function Detalle({ evento, onCerrar, onEditar, onCancelado }: { evento: Evento; onCerrar: () => void; onEditar: () => void; onCancelado: (m: string) => void }) {
   const E = ESTILO[evento.tipo];
   const [pendiente, iniciar] = useTransition();
