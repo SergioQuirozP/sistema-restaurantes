@@ -83,3 +83,13 @@ Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir c
 - **Diseño:** fondo gris claro, tarjetas blancas, azul intenso (#1814F3), menú lateral blanco con barra azul en la sección activa, barra superior con el local, la fecha y quién está usando el sistema, pestañas subrayadas. Letras un punto más grandes en todo el sistema (los tickets de 80 mm no cambian).
 - **Inicio:** sin el "Food cost promedio".
 - **Calendario** (menú de 6 apartados; lo usan admin y cajero): vista de mes y de semana, colores por tipo (reunión, compra, junta con proveedor, entrega de insumos, otro), tarjeta de hoy con el próximo evento, resumen de la semana y próximos. Agendar, editar y cancelar (no se borra: queda en la bitácora). Los eventos de ejemplo se van con "Borrar datos de ejemplo".
+## Listo para demos (11 de diciembre de 2026)
+
+- **Simular día en operación** (barra amarilla de datos de ejemplo): caja abierta con S/ 150, 28 ventas cobradas en los 6 canales y con Efectivo, Yape, Plin, Tarjeta y liquidación de apps, 3 mesas ocupadas y 2 comandas en cocina (una pendiente y otra en preparación, en estaciones distintas). "Quitar simulación" lo borra todo y deja la carta. Función `simular_dia`; todo queda marcado como ejemplo.
+- **Delivery propio de ejemplo**: S/ 4.00 de costo de envío asumido por pedido, así el Salón es el canal que más deja.
+- **Mostrador a lo ancho** (hasta 1920 px), color por categoría en los platos y aviso "La caja está cerrada · Abrir caja ahora".
+- **Carta y Costos**: etiqueta "N canales en alerta" cuando el Salón está bien pero otro canal está en ámbar o rojo.
+- **Comprobante en el cobro**: nota de venta (por defecto), boleta (DNI opcional) o factura (RUC de 11 dígitos y razón social). Se guarda en el pedido y sale en el ticket de 80 mm. No emite el comprobante electrónico de SUNAT: el ticket lo dice.
+- **Despensa**: columna "Stock actual" con aviso bajo el mínimo y "Registrar compra" (suma al stock; si el precio cambió, actualiza el costo con la misma regla de IGV y avisa qué platos se afectan). Tabla `compras`, función `registrar_compra`.
+- **WhatsApp**: "Pedir por WhatsApp" en Proveedores (con lo que está bajo el mínimo ya escrito) y "Enviar por WhatsApp / Copiar texto" con el resumen de caja (ventas por medio, diferencia, ganancia estimada solo para el admin, anulaciones).
+- Pruebas: 79 unitarias y 25 de punta a punta. En producción, "Simular día" respondió en 0.9 s al primer clic.

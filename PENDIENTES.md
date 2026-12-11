@@ -27,3 +27,8 @@ Lo que depende de ti o de una decisión tuya. Todo lo demás quedó funcionando 
 - **Inventario por venta.** Las ventas guardan el costo real, pero todavía no descuentan stock de la despensa.
 - **Sin internet.** Definir qué hace el mostrador si se cae la conexión.
 - El cargo "Empaque para llevar" por pedido sigue sin usarse: los empaques ahora se asignan por plato y canal en la ficha.
+## Después de "Listo para demos"
+
+- Emitir boleta y factura electrónica real (SUNAT) con un proveedor de facturación (OSE/PSE). Hoy solo se registra el tipo y los datos del cliente.
+- Descontar stock con cada venta (hoy el stock sube con las compras y se ajusta a mano).
+- Probar el Mostrador en una tablet y un celular reales.
