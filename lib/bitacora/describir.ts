@@ -182,6 +182,13 @@ export function describir(f: FilaBitacora): { titulo: string; cambios: string[] 
       return { titulo: `Se cambió el PIN de ${d.nombre_visible}`, cambios: [] };
     case "borrar_ejemplos":
       return { titulo: `Se borraron los datos de ejemplo: ${d.platos ?? 0} platos y ${d.insumos ?? 0} insumos`, cambios: [] };
+    case "registrar_compra":
+      return {
+        titulo: `Compra de ${d.insumo}: ${d.cantidad} ${d.unidad} por ${sol(String(d.precio))} a ${d.proveedor}${d.con_factura ? " (con factura)" : " (sin factura)"}`,
+        cambios: d.costo_antes !== d.costo_despues ? ["El costo del insumo cambió con esta compra"] : [],
+      };
+    case "simular_dia":
+      return { titulo: `Se simuló un día en operación: ${d.pedidos ?? 0} ventas y ${d.mesas ?? 0} mesas ocupadas (datos de ejemplo)`, cambios: [] };
     case "pin_bloqueado":
       return { titulo: `PIN de ${d.nombre_visible} bloqueado 5 minutos por 5 intentos fallidos`, cambios: [] };
     case "crear":

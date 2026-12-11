@@ -68,6 +68,10 @@ export default async function Carta({ searchParams }: PageProps<"/carta">) {
       margen: base?.margen_pct ?? null,
       semaforo: base?.semaforo ?? null,
       alerta: verCosto ? filas.length === 0 || ["rojo", "ambar", "sin_precio"].includes(peorSemaforo(filas)) : false,
+      canalesAlerta: filas
+        .filter((f) => f !== base && (f.semaforo === "rojo" || f.semaforo === "ambar"))
+        .sort((a, b) => a.canal_orden - b.canal_orden)
+        .map((f) => ({ nombre: f.canal, rojo: f.semaforo === "rojo" })),
     };
   });
 

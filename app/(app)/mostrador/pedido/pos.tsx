@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Minus, Plus, Search, Trash2, Printer, ChefHat, Ban, MessageSquareText, X } from "lucide-react";
+import Link from "next/link";
+import { Minus, Plus, Search, Trash2, Printer, ChefHat, Ban, MessageSquareText, X, Wallet } from "lucide-react";
 import { Boton, Entrada, Campo, Selector, Aviso, cx, claseBoton } from "@/components/ui";
 import { Hoja } from "@/components/hoja";
 import { sol } from "@/lib/formato";
-import { cobrarPedido, guardarPedido, anularItem, anularPedido, cambiarCantidad } from "@/app/acciones/mostrador";
+import { cobrarPedido, guardarPedido, anularItem, anularPedido, cambiarCantidad, type ComprobanteForm } from "@/app/acciones/mostrador";
 import { GRUPOS_CANAL, type DatosPos, type ExtraPos, type GrupoCanal, type LineaBorrador, type ProductoPos } from "@/lib/mostrador/tipos";
 
 /** Campo con id propio: el hijo recibe el id para enlazar la etiqueta. */
@@ -18,6 +19,9 @@ export function CampoF({ etiqueta, ayuda, children }: { etiqueta: string; ayuda?
     </Campo>
   );
 }
+
+/** Un color por categoría (en el orden de la carta) para ubicar los platos de un vistazo. */
+const COLORES_CATEGORIA = ["#1f4fe0", "#e0731f", "#16a34a", "#c026d3", "#0891b2", "#dc2626", "#ca8a04", "#7c3aed", "#db2777", "#0d9488"];
 
 function minutosDesde(iso: string, ahora: number) {
   return Math.max(0, Math.floor((ahora - new Date(iso).getTime()) / 60000));
@@ -87,6 +91,8 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
     setCanalCodigo(primero?.codigo ?? "salon");
     ir({ canal: g });
   }
+
+  const colorDe = useMemo(() => new Map(datos.categorias.map((c, i) => [c.id, COLORES_CATEGORIA[i % COLORES_CATEGORIA.length]])), [datos.categorias]);
 
   const productos = useMemo(() => {
     const q = buscar.trim().toLowerCase();
@@ -194,6 +200,17 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
         )}
       </div>
 
+      {datos.puedeCobrar && !datos.cajaAbierta && (
+        <div role="alert" className="flex flex-col gap-3 rounded-[22px] border border-atento/30 bg-atento-suave px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <p className="text-tinta">
+            <span className="font-bold">La caja está cerrada.</span> <span className="text-tinta-2">Ábrela antes de armar el pedido para poder cobrar.</span>
+          </p>
+          <Link href="/mostrador/caja" className={claseBoton("principal", "shrink-0")}>
+            <Wallet className="size-5" aria-hidden /> Abrir caja ahora
+          </Link>
+        </div>
+      )}
+
       {aviso && (
         <div className="flex items-start gap-3">
           <div className="flex-1">
@@ -218,7 +235,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
       {grupo === "mesas" && !pedido && !mesa && <PlanoMesas datos={datos} ahora={ahora} onElegir={(m) => (m.pedido ? ir({ canal: "mesas", pedido: m.pedido.id }) : setMesaId(m.id))} />}
 
       {(grupo !== "mesas" || pedido || mesa) && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_460px]">
           {/* Carta */}
           <section aria-label="Carta" className="vidrio flex min-w-0 flex-col gap-4 rounded-[var(--radius-tarjeta)] p-4 sm:p-5">
             {abiertosDelGrupo.length > 0 && (
@@ -258,10 +275,11 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                   aria-checked={categoria === c.id}
                   onClick={() => setCategoria(c.id)}
                   className={cx(
-                    "presionable min-h-11 shrink-0 rounded-full px-4 text-[16px] font-semibold whitespace-nowrap",
+                    "presionable inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full px-4 text-[16px] font-semibold whitespace-nowrap",
                     categoria === c.id ? "bg-luvio-suave text-luvio-hondo" : "bg-white/80 text-tinta-2 hover:text-tinta",
                   )}
                 >
+                  {colorDe.get(c.id) && <span aria-hidden className="size-2.5 rounded-full" style={{ background: colorDe.get(c.id) }} />}
                   {c.nombre}
                 </button>
               ))}
@@ -269,20 +287,21 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
             {productos.length === 0 ? (
               <p className="py-10 text-center text-tinta-2">No hay platos con ese nombre en {canal?.nombre}.</p>
             ) : (
-              <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))]">
                 {productos.map((p) => (
                   <li key={p.id}>
                     <button
                       onClick={() => tocarProducto(p)}
                       disabled={p.agotado}
+                      style={{ borderLeftColor: colorDe.get(p.categoria_id) ?? "transparent" }}
                       className={cx(
-                        "presionable flex h-full min-h-24 w-full flex-col justify-between gap-2 rounded-[20px] bg-white p-3.5 text-left shadow-[0_1px_0_rgba(11,31,58,.04),0_8px_20px_-14px_rgba(11,31,58,.25)] hover:shadow-[0_0_0_2px_var(--color-luvio)]",
+                        "presionable flex h-full min-h-28 w-full flex-col justify-between gap-2 rounded-[20px] border-l-[6px] bg-white p-4 text-left shadow-[0_1px_0_rgba(11,31,58,.04),0_8px_20px_-14px_rgba(11,31,58,.25)] hover:shadow-[0_0_0_2px_var(--color-luvio)]",
                         p.agotado && "cursor-not-allowed opacity-50 hover:shadow-none",
                       )}
                     >
-                      <span className="text-[16px] leading-snug font-semibold break-words">{p.nombre}</span>
+                      <span className="text-[17px] leading-snug font-semibold break-words">{p.nombre}</span>
                       <span className="flex items-center justify-between gap-2">
-                        <span className="tabular-nums text-[16px] font-bold whitespace-nowrap text-luvio-hondo">{sol(p.precios[canal!.codigo])}</span>
+                        <span className="tabular-nums text-[18px] font-bold whitespace-nowrap text-luvio-hondo">{sol(p.precios[canal!.codigo])}</span>
                         {p.agotado ? (
                           <span className="rounded-full bg-mal-suave px-2 py-0.5 text-[13px] font-bold text-mal">Agotado</span>
                         ) : p.grupos.length ? (
@@ -417,8 +436,8 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
           total={total}
           medios={datos.medios}
           onCerrar={() => setCobrando(false)}
-          onCobrar={async (pagos) => {
-            const r = await cobrarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), pagos });
+          onCobrar={async (pagos, comprobante) => {
+            const r = await cobrarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), pagos, comprobante });
             if (!r.ok) return r.error;
             setCobrando(false);
             setBorrador([]);
@@ -589,7 +608,26 @@ interface Pago {
   codigo: string;
 }
 
-function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medios: DatosPos["medios"]; onCerrar: () => void; onCobrar: (p: { medio: string; monto: number; recibido: number | null; codigo: string | null }[]) => Promise<string | null> }) {
+const TIPOS_COMPROBANTE: { id: ComprobanteForm["tipo"]; texto: string }[] = [
+  { id: "nota_venta", texto: "Nota de venta" },
+  { id: "boleta", texto: "Boleta" },
+  { id: "factura", texto: "Factura" },
+];
+
+function HojaCobro({
+  total,
+  medios,
+  onCerrar,
+  onCobrar,
+}: {
+  total: number;
+  medios: DatosPos["medios"];
+  onCerrar: () => void;
+  onCobrar: (p: { medio: string; monto: number; recibido: number | null; codigo: string | null }[], c: ComprobanteForm) => Promise<string | null>;
+}) {
+  const [tipo, setTipo] = useState<ComprobanteForm["tipo"]>("nota_venta");
+  const [doc, setDoc] = useState("");
+  const [nombre, setNombre] = useState("");
   const primero = medios.find((m) => m.codigo === "efectivo")?.codigo ?? medios[0]?.codigo ?? "efectivo";
   const [pagos, setPagos] = useState<Pago[]>([{ medio: primero, monto: total.toFixed(2), recibido: "", codigo: "" }]);
   const [error, setError] = useState<string | null>(null);
@@ -601,6 +639,10 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
   async function cobrar() {
     setError(null);
     if (Math.abs(falta) > 0.001) return setError(falta > 0 ? `Faltan ${sol(falta)} por cubrir.` : `Los pagos pasan el total por ${sol(-falta)}.`);
+    const d = doc.replace(/\s/g, "");
+    if (tipo === "boleta" && d && !/^\d{8}$/.test(d)) return setError("El DNI tiene 8 números. Ej.: 45678912");
+    if (tipo === "factura" && !/^(10|15|16|17|20)\d{9}$/.test(d)) return setError("El RUC tiene 11 números y empieza con 10 o 20. Ej.: 20601234567");
+    if (tipo === "factura" && nombre.trim().length < 3) return setError("Escribe la razón social de la empresa.");
     setOcupado(true);
     const e = await onCobrar(
       pagos.map((p) => ({
@@ -609,6 +651,7 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
         recibido: p.medio === "efectivo" && p.recibido ? Number(p.recibido.replace(",", ".")) : null,
         codigo: p.codigo || null,
       })),
+      { tipo, doc: tipo === "nota_venta" ? null : d || null, nombre: tipo === "nota_venta" ? null : nombre.trim() || null },
     );
     setOcupado(false);
     if (e) setError(e);
@@ -616,6 +659,44 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
 
   return (
     <Hoja titulo={`Cobrar ${sol(total)}`} descripcion="Elige cómo paga el cliente. Si paga con dos medios, usa “Dividir pago”." onCerrar={onCerrar}>
+      <fieldset className="flex flex-col gap-3 rounded-[24px] bg-white/70 p-4">
+        <legend className="sr-only">Comprobante</legend>
+        <p className="font-semibold">Comprobante</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Tipo de comprobante">
+          {TIPOS_COMPROBANTE.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={tipo === t.id}
+              onClick={() => setTipo(t.id)}
+              className={cx("presionable min-h-11 rounded-full px-4 text-[16px] font-semibold", tipo === t.id ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
+            >
+              {t.texto}
+            </button>
+          ))}
+        </div>
+        {tipo === "boleta" && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <CampoF etiqueta="DNI (opcional)">
+              {(a) => <Entrada {...a} inputMode="numeric" maxLength={8} value={doc} onChange={(e) => setDoc(e.target.value.replace(/\D/g, ""))} placeholder="45678912" />}
+            </CampoF>
+            <CampoF etiqueta="Nombre (opcional)">
+              {(a) => <Entrada {...a} maxLength={150} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ana Pérez" />}
+            </CampoF>
+          </div>
+        )}
+        {tipo === "factura" && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <CampoF etiqueta="RUC" ayuda="11 números">
+              {(a) => <Entrada {...a} inputMode="numeric" maxLength={11} value={doc} onChange={(e) => setDoc(e.target.value.replace(/\D/g, ""))} placeholder="20601234567" />}
+            </CampoF>
+            <CampoF etiqueta="Razón social">
+              {(a) => <Entrada {...a} maxLength={150} value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Inversiones Sabor SAC" />}
+            </CampoF>
+          </div>
+        )}
+      </fieldset>
       {pagos.map((p, i) => {
         const medio = medios.find((m) => m.codigo === p.medio);
         const monto = Number(p.monto.replace(",", ".")) || 0;

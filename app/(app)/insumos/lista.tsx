@@ -17,6 +17,8 @@ export interface FilaInsumo {
   costo_actual: string;
   rendimiento_pct: string;
   stock_minimo: string;
+  stock_actual: string;
+  proveedor_id: string | null;
   proveedor: string | null;
   activo: boolean;
   es_ejemplo: boolean;
@@ -50,6 +52,7 @@ export function ListaInsumos({
     return [...m.entries()].map(([g, items]): Grupo<FilaInsumo> => ({ id: g, titulo: g, items }));
   }, [indice, busqueda, cat, inactivos]);
   const total = grupos.reduce((s, g) => s + g.items.length, 0);
+  const bajos = useMemo(() => filas.filter((f) => f.activo && bajoMinimo(f)).length, [filas]);
   const filtrando = Boolean(texto || cat);
 
   return (
@@ -108,6 +111,14 @@ export function ListaInsumos({
 
       <p className="mb-3 px-1 text-[16px] text-tinta-2" aria-live="polite">
         <span className="num font-semibold text-tinta">{total}</span> {total === 1 ? "insumo" : "insumos"}
+        {bajos > 0 && (
+          <>
+            {" · "}
+            <span className="font-semibold text-mal">
+              {bajos} {bajos === 1 ? "está" : "están"} por debajo del stock mínimo
+            </span>
+          </>
+        )}
       </p>
 
       {total === 0 ? (
@@ -130,7 +141,12 @@ const claveInsumo = (f: FilaInsumo) => f.id;
 const verInsumo = (f: FilaInsumo) => <Insumo f={f} />;
 
 /** Columnas de la tabla: en celular cada fila se apila; desde md se alinean en columnas. */
-const COLUMNAS = "md:grid md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_88px_minmax(0,1.2fr)_minmax(0,1.3fr)] md:items-center md:gap-4";
+const COLUMNAS = "md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1.3fr)_64px_minmax(160px,1.2fr)_minmax(130px,1fr)_minmax(0,1fr)] md:items-center md:gap-4";
+
+/** Por debajo del mínimo configurado (si hay mínimo). */
+function bajoMinimo(f: FilaInsumo) {
+  return Number(f.stock_minimo) > 0 && Number(f.stock_actual) < Number(f.stock_minimo);
+}
 
 function Cabecera() {
   return (
@@ -139,6 +155,7 @@ function Cabecera() {
       <span role="columnheader">Lo compras a</span>
       <span role="columnheader" className="text-right">Rinde</span>
       <span role="columnheader" className="text-right">Costo limpio</span>
+      <span role="columnheader" className="text-right">Stock actual</span>
       <span role="columnheader">Proveedor</span>
     </div>
   );
@@ -162,8 +179,13 @@ function Insumo({ f }: { f: FilaInsumo }) {
         <span className="md:hidden">Rinde </span>
         {pct(f.rendimiento_pct)}
       </span>
-      <span role="cell" className="num font-semibold md:text-right">
+      <span role="cell" className="num font-semibold md:text-right md:whitespace-nowrap">
         <ConExacto exacto={exacto(f.costo_actual, f.unidad_uso)}>{costoPorUnidadGrande(f.costo_actual, f.unidad_uso)}</ConExacto>
+      </span>
+      <span role="cell" className="num flex items-center gap-2 md:flex-col md:items-end md:gap-0.5" title={Number(f.stock_minimo) > 0 ? `Mínimo: ${cantidadLegible(f.stock_minimo, f.unidad_uso)}` : undefined}>
+        <span className="md:hidden text-[16px] text-tinta-2">Stock </span>
+        <span className={cx("font-semibold whitespace-nowrap", bajoMinimo(f) ? "text-mal" : "text-tinta")}>{cantidadLegible(f.stock_actual, f.unidad_uso)}</span>
+        {bajoMinimo(f) && <span className="rounded-full bg-mal-suave px-2 py-0.5 text-[13px] font-bold whitespace-nowrap text-mal md:py-0 md:text-[12px]">Bajo el mínimo</span>}
       </span>
       <span role="cell" className="truncate text-[16px] text-tinta-2">{f.proveedor ?? "—"}</span>
     </Link>

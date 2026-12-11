@@ -25,6 +25,8 @@ const ACCIONES: { valor: string; texto: string }[] = [
   { valor: "cambiar_pin", texto: "Cambió un PIN" },
   { valor: "pin_bloqueado", texto: "PIN bloqueado" },
   { valor: "borrar_ejemplos", texto: "Borró datos de ejemplo" },
+  { valor: "registrar_compra", texto: "Registró una compra" },
+  { valor: "simular_dia", texto: "Simuló un día" },
 ];
 
 interface Fila extends FilaBitacora {

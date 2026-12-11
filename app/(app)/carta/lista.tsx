@@ -26,6 +26,8 @@ export interface ProductoCarta {
   semaforo: "verde" | "ambar" | "rojo" | "sin_precio" | null;
   /** Algún canal en rojo, ámbar o sin precio. */
   alerta: boolean;
+  /** Otros canales (no el base) en ámbar o rojo. Ej.: ["Rappi", "PedidosYa"]. */
+  canalesAlerta: { nombre: string; rojo: boolean }[];
 }
 
 interface Permisos {
@@ -206,7 +208,20 @@ function Fila({ p, permisos, categoria }: { p: ProductoCarta; permisos: Permisos
           <Celda etiqueta="Ganancia neta" fuerte>
             <span className={p.ganancia === null ? undefined : claseTono(tonoGanancia(p.semaforo, p.ganancia))}>{p.ganancia === null ? "—" : sol(p.ganancia)}</span>
           </Celda>
-          <span role="cell">{p.semaforo && <SemaforoReal semaforo={p.semaforo} margen={p.margen} />}</span>
+          <span role="cell" className="flex flex-wrap items-center gap-1.5 md:flex-col md:items-start">
+            {p.semaforo && <SemaforoReal semaforo={p.semaforo} margen={p.margen} />}
+            {p.canalesAlerta.length > 0 && (
+              <span
+                title={`Deja poco o pierde en: ${p.canalesAlerta.map((c) => c.nombre).join(", ")}`}
+                className={cx(
+                  "rounded-full px-2 py-0.5 text-[13px] font-semibold whitespace-nowrap",
+                  p.canalesAlerta.some((c) => c.rojo) ? "bg-mal-suave text-mal" : "bg-atento-suave text-atento",
+                )}
+              >
+                {p.canalesAlerta.length === 1 ? `${p.canalesAlerta[0].nombre} en alerta` : `${p.canalesAlerta.length} canales en alerta`}
+              </span>
+            )}
+          </span>
         </>
       ) : (
         <Celda etiqueta="Precio">{p.precio === null ? "—" : sol(p.precio)}</Celda>

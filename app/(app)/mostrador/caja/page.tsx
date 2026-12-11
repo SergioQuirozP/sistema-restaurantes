@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { pestanasMostrador } from "@/lib/mostrador/pestanas";
 import { inicioPara } from "@/lib/navegacion";
-import type { ResumenTurno } from "@/lib/mostrador/caja";
+import { textoCierre, type ResumenTurno } from "@/lib/mostrador/caja";
 import { Encabezado } from "@/components/ui";
 import { Pestanas } from "@/components/pestanas";
 import { PanelCaja, type VentaTurno } from "./panel";
@@ -10,7 +10,8 @@ import { PanelCaja, type VentaTurno } from "./panel";
 export const metadata = { title: "Mostrador · Caja" };
 
 export default async function Pagina() {
-  const { operador } = await requerirOperador();
+  const { operador, restaurante } = await requerirOperador();
+  const esAdmin = operador.rol === "admin";
   const pestanas = pestanasMostrador(operador.rol);
   if (!pestanas.some((p) => p.id === "caja")) redirect(inicioPara(operador.rol));
   const datos = await consultar(async (c, ctx) => {
@@ -20,9 +21,25 @@ export default async function Pagina() {
       c.q<{ id: string; cerrado_en: string }>("select id, cerrado_en from turnos_caja where restaurante_id = $1 and estado = 'cerrado' order by cerrado_en desc limit 1", [rid]),
       c.q<{ texto: string }>("select texto from motivos where restaurante_id = $1 and activo and tipo = 'anulacion' order by orden, texto", [rid]),
     ]);
-    if (!abierto) return { resumen: null, ventas: [] as VentaTurno[], ultimo: ultimo ?? null, motivos: motivos.map((m) => m.texto) };
-    const [[{ resumen_turno: resumen }], ventas] = await Promise.all([
-      c.q<{ resumen_turno: ResumenTurno }>("select resumen_turno($1)", [abierto.id]),
+    // Texto para WhatsApp: ventas por medio, diferencia, ganancia (solo admin) y anulaciones.
+    const texto = async (turno: string) => {
+      const [[{ resumen_turno: r }], [x]] = await Promise.all([
+        c.q<{ resumen_turno: ResumenTurno }>("select resumen_turno($1)", [turno]),
+        c.q<{ ganancia: string | null; anulados: string }>(
+          `select (select sum(i.snap_ganancia) from pedido_items i join pedidos p on p.id = i.pedido_id
+                    where p.turno_id = $1 and p.estado = 'cobrado' and i.estado = 'activo') as ganancia,
+                  (select coalesce(sum(total), 0) from pedidos where turno_id = $1 and estado = 'anulado') as anulados`,
+          [turno],
+        ),
+      ]);
+      return { resumen: r, texto: r ? textoCierre({ local: ctx.restaurante.nombre, resumen: r, ganancia: esAdmin ? Number(x.ganancia ?? 0) : null, anuladosMonto: Number(x.anulados) }) : null };
+    };
+    if (!abierto) {
+      const t = ultimo ? (await texto(ultimo.id)).texto : null;
+      return { resumen: null, ventas: [] as VentaTurno[], ultimo: ultimo ? { ...ultimo, texto: t } : null, motivos: motivos.map((m) => m.texto), textoTurno: null };
+    }
+    const [{ resumen, texto: textoTurno }, ventas] = await Promise.all([
+      texto(abierto.id),
       c.q<VentaTurno>(
         `select p.id, p.numero, p.estado, p.total, ch.nombre as canal, m.numero as mesa, coalesce(p.cobrado_en, p.anulado_en) as en,
                 (select string_agg(mp.nombre, ' + ' order by pg.creado_en) from pagos pg join medios_pago mp on mp.id = pg.medio_pago_id where pg.pedido_id = p.id) as medios,
@@ -32,13 +49,13 @@ export default async function Pagina() {
         [abierto.id],
       ),
     ]);
-    return { resumen, ventas, ultimo: ultimo ?? null, motivos: motivos.map((m) => m.texto) };
+    return { resumen, ventas, ultimo: ultimo ? { ...ultimo, texto: null } : null, motivos: motivos.map((m) => m.texto), textoTurno };
   });
   return (
     <div>
       <Encabezado titulo="Mostrador" proposito="Aquí abres y cierras {clave}. Ej.: al cerrar cuentas el efectivo y el sistema te dice si sobra o falta." clave="la caja del día" />
       <Pestanas items={pestanas} activa="caja" etiqueta="Secciones del mostrador" />
-      <PanelCaja {...datos} esAdmin={operador.rol === "admin"} />
+      <PanelCaja {...datos} esAdmin={esAdmin} />
     </div>
   );
 }

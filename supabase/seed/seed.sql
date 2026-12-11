@@ -425,3 +425,8 @@ select private.sembrar_empaques_ejemplo('11111111-1111-4111-8111-111111111111');
 select private.sembrar_eventos_ejemplo('11111111-1111-4111-8111-111111111111');
 -- Metas del mes de ejemplo.
 update public.umbrales set meta_ventas_mes = 30000, meta_ganancia_mes = 9000, meta_pedidos_mes = 1000 where restaurante_id = '11111111-1111-4111-8111-111111111111';
+-- Delivery propio: el motorizado cuesta S/ 4.00 por pedido (costo de envío asumido).
+update public.canales set comision_fija = 4.00 where restaurante_id = '11111111-1111-4111-8111-111111111111' and codigo = 'delivery_propio';
+-- Stock de ejemplo: la mayoría con stock de sobra y unos pocos por debajo del mínimo.
+update public.insumos set stock_actual = round(stock_minimo * case when abs(hashtext(nombre)) % 7 = 0 then 0.6 else 1.5 + (abs(hashtext(nombre)) % 15) / 10.0 end, 3)
+ where es_ejemplo and stock_actual = 0 and stock_minimo > 0 and restaurante_id = '11111111-1111-4111-8111-111111111111';

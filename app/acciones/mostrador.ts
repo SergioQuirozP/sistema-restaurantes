@@ -31,6 +31,13 @@ export interface LineaBorrador {
   modificadores: string[];
   nota?: string | null;
 }
+/** Comprobante que pide el cliente (Perú). */
+export interface ComprobanteForm {
+  tipo: "nota_venta" | "boleta" | "factura";
+  doc?: string | null;
+  nombre?: string | null;
+}
+
 export interface PagoForm {
   medio: string;
   monto: number;
@@ -95,6 +102,7 @@ export async function cobrarPedido(datos: {
   mesaId?: string | null;
   items: LineaBorrador[];
   pagos: PagoForm[];
+  comprobante?: ComprobanteForm | null;
 }): Promise<Resultado<{ id: string; numero: number; total: number; vuelto: number }>> {
   try {
     const items = lineas(datos.items);
@@ -105,6 +113,13 @@ export async function cobrarPedido(datos: {
       recibido: p.recibido == null || String(p.recibido) === "" ? null : dinero(p.recibido, "Recibido"),
       codigo: p.codigo ? String(p.codigo).trim().slice(0, 40) : null,
     }));
+    const tipo = datos.comprobante?.tipo ?? "nota_venta";
+    if (!["nota_venta", "boleta", "factura"].includes(tipo)) throw new ErrorDato("Elige nota de venta, boleta o factura.");
+    const comprobante = {
+      tipo,
+      doc: datos.comprobante?.doc ? String(datos.comprobante.doc).replace(/\s/g, "").slice(0, 11) : null,
+      nombre: datos.comprobante?.nombre ? String(datos.comprobante.nombre).trim().slice(0, 150) : null,
+    };
     const r = await consultar(async (c, ctx) => {
       let pid = datos.pedidoId ? id(datos.pedidoId, "pedido") : null;
       if (!pid) {
@@ -119,9 +134,10 @@ export async function cobrarPedido(datos: {
       for (const i of items) {
         await c.q("select agregar_item($1, $2, $3, $4::uuid[], $5)", [pid, i.producto_id, i.cantidad, i.modificadores, i.nota]);
       }
-      const [{ cobrar_pedido: res }] = await c.q<{ cobrar_pedido: { numero: number; total: string; vuelto: string } }>("select cobrar_pedido($1, $2::jsonb)", [
+      const [{ res }] = await c.q<{ res: { numero: number; total: string; vuelto: string } }>("select cobrar_con_comprobante($1, $2::jsonb, $3::jsonb) as res", [
         pid,
         JSON.stringify(pagos),
+        JSON.stringify(comprobante),
       ]);
       return { id: pid, numero: res.numero, total: Number(res.total), vuelto: Number(res.vuelto) };
     });
@@ -213,6 +229,31 @@ export async function cerrarCaja(contado: Record<string, string>, notas: string)
     });
     invalidarDatos();
     return { ok: true, datos: { turno }, mensaje: "Caja cerrada." };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+
+/** Quita el día simulado (ventas, caja y comandas de ejemplo). La carta de ejemplo se queda. */
+export async function quitarSimulacion(): Promise<Resultado> {
+  try {
+    await consultar((c, ctx) => c.q("select borrar_simulacion($1)", [ctx.restaurante.id]));
+    invalidarDatos();
+    return { ok: true, mensaje: "Listo: se quitó el día simulado." };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+
+/** Carga un día de trabajo de ejemplo: caja abierta, 28 ventas, 3 mesas ocupadas y 2 comandas en cocina. */
+export async function simularDia(): Promise<Resultado<{ pedidos: number; mesas: number; ventas: number }>> {
+  try {
+    const r = await consultar(async (c, ctx) => {
+      const [{ res }] = await c.q<{ res: { pedidos: number; mesas: number; ventas: string } }>("select simular_dia($1) as res", [ctx.restaurante.id]);
+      return { pedidos: res.pedidos, mesas: res.mesas, ventas: Number(res.ventas) };
+    });
+    invalidarDatos();
+    return { ok: true, datos: r, mensaje: `Listo: ${r.pedidos} ventas cobradas, ${r.mesas} mesas ocupadas y 2 pedidos en cocina.` };
   } catch (e) {
     return manejar(e);
   }

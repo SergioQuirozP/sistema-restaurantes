@@ -102,14 +102,19 @@ export function costeoReal(userId: string, restauranteId: string) {
 const hayEjemplosGuardado = unstable_cache(
   async (userId: string, restauranteId: string) => {
     const motor = await obtenerMotor();
-    const [r] = await comoUsuario(motor, { userId }, (c) => c.q<{ hay: boolean }>("select public.hay_datos_ejemplo($1) as hay", [restauranteId]));
-    return Boolean(r?.hay);
+    const [r] = await comoUsuario(motor, { userId }, (c) =>
+      c.q<{ hay: boolean; simulando: boolean }>(
+        "select public.hay_datos_ejemplo($1) as hay, exists (select 1 from public.turnos_caja where restaurante_id = $1 and es_ejemplo) as simulando",
+        [restauranteId],
+      ),
+    );
+    return { hay: Boolean(r?.hay), simulando: Boolean(r?.simulando) };
   },
-  ["hay-ejemplos-v1"],
+  ["hay-ejemplos-v2"],
   { tags: [ETIQUETA_DATOS], revalidate: 600 },
 );
 
-/** ¿Quedan platos, insumos o proveedores de ejemplo? (solo lo ve el admin o el soporte) */
+/** ¿Quedan platos, insumos o proveedores de ejemplo? ¿Hay un día simulado? (solo lo ve el admin o el soporte) */
 export function hayDatosEjemplo(userId: string, restauranteId: string) {
   return hayEjemplosGuardado(userId, restauranteId);
 }

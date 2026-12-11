@@ -9,6 +9,7 @@ import type { ResumenTurno } from "@/lib/mostrador/caja";
 import { abrirCaja, moverCaja, cerrarCaja, anularPedido } from "@/app/acciones/mostrador";
 import { CampoF, HojaAnular } from "../pedido/pos";
 import { Hoja } from "@/components/hoja";
+import { CompartirCierre } from "./compartir";
 
 export interface VentaTurno {
   id: string;
@@ -22,7 +23,21 @@ export interface VentaTurno {
   anulado_motivo: string | null;
 }
 
-export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resumen: ResumenTurno | null; ventas: VentaTurno[]; ultimo: { id: string; cerrado_en: string } | null; motivos: string[]; esAdmin: boolean }) {
+export function PanelCaja({
+  resumen,
+  ventas,
+  ultimo,
+  motivos,
+  esAdmin,
+  textoTurno,
+}: {
+  resumen: ResumenTurno | null;
+  ventas: VentaTurno[];
+  ultimo: { id: string; cerrado_en: string; texto: string | null } | null;
+  motivos: string[];
+  esAdmin: boolean;
+  textoTurno: string | null;
+}) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
   const [aviso, setAviso] = useState<{ tono: "bien" | "mal"; texto: string } | null>(null);
@@ -61,6 +76,7 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
             <a href={`/imprimir/cierre/${ultimo.id}`} target="_blank" rel="noopener" className={claseBoton("secundario")}>
               <Printer className="size-5" aria-hidden /> Imprimir resumen del cierre
             </a>
+            {ultimo.texto && <CompartirCierre texto={ultimo.texto} />}
           </Tarjeta>
         )}
       </div>
@@ -147,6 +163,13 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
               </ul>
             )}
           </Tarjeta>
+          {textoTurno && (
+            <Tarjeta className="flex flex-col gap-3">
+              <h2 className="text-[20px] font-bold">Resumen del día</h2>
+              <p className="text-[15px] text-tinta-2">Mándale al dueño cómo va el día: ventas por medio de pago, ganancia y anulaciones.</p>
+              <CompartirCierre texto={textoTurno} titulo="Enviar por WhatsApp" />
+            </Tarjeta>
+          )}
           <Boton variante="peligro" onClick={() => setCerrando(true)}>
             Cerrar caja y cuadrar
           </Boton>

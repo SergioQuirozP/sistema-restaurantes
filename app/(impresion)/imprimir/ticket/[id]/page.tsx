@@ -9,8 +9,9 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const d = await consultar(async (c, ctx) => {
-    const [p] = await c.q<{ numero: number; estado: string; total: string; canal: string; mesa: string | null; creado_en: string; cobrado_en: string | null; cobrado_por_nombre: string | null; creado_por_nombre: string; tasa: string; dia: string }>(
+    const [p] = await c.q<{ numero: number; estado: string; total: string; canal: string; mesa: string | null; creado_en: string; cobrado_en: string | null; cobrado_por_nombre: string | null; creado_por_nombre: string; tasa: string; dia: string; comprobante_tipo: "nota_venta" | "boleta" | "factura"; cliente_doc: string | null; cliente_nombre: string | null }>(
       `select p.numero, p.estado, p.total, ch.nombre as canal, m.numero as mesa, p.creado_en, p.cobrado_en, p.cobrado_por_nombre, p.creado_por_nombre,
+              p.comprobante_tipo, p.cliente_doc, p.cliente_nombre,
               public.tasa_total_vigente(p.restaurante_id, p.dia_operacion) as tasa, p.dia_operacion as dia
          from pedidos p join canales ch on ch.id = p.canal_id left join mesas m on m.id = p.mesa_id
         where p.id = $1 and p.restaurante_id = $2`,
@@ -35,6 +36,7 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
   const total = Number(p.total);
   const base = total / (1 + Number(p.tasa) / 100);
   const cobrado = p.estado === "cobrado";
+  const TITULO = { nota_venta: "NOTA DE VENTA", boleta: "BOLETA DE VENTA", factura: "FACTURA" } as const;
   return (
     <article>
       <header className="text-center">
@@ -44,7 +46,13 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
         {r.ciudad && <p>{r.ciudad}</p>}
       </header>
       <hr />
-      <p className="text-center font-bold">{cobrado ? "TICKET DE VENTA" : p.estado === "anulado" ? "PEDIDO ANULADO" : "PRECUENTA"}</p>
+      <p className="text-center font-bold">{cobrado ? TITULO[p.comprobante_tipo] : p.estado === "anulado" ? "PEDIDO ANULADO" : "PRECUENTA"}</p>
+      {cobrado && p.comprobante_tipo !== "nota_venta" && (p.cliente_doc || p.cliente_nombre) && (
+        <>
+          {p.cliente_nombre && <p>{p.comprobante_tipo === "factura" ? "Razón social" : "Cliente"}: {p.cliente_nombre}</p>}
+          {p.cliente_doc && <p>{p.comprobante_tipo === "factura" ? "RUC" : "DNI"}: {p.cliente_doc}</p>}
+        </>
+      )}
       <p>Pedido N.º {p.numero} · {p.canal}{p.mesa ? ` · Mesa ${p.mesa}` : ""}</p>
       <p>{fechaYHora(p.cobrado_en ?? p.creado_en)}</p>
       <p>Atendió: {p.cobrado_por_nombre ?? p.creado_por_nombre}</p>
@@ -84,7 +92,11 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
       )}
       <hr />
       <p className="text-center">{cobrado ? "¡Gracias por tu compra!" : "Este documento no es comprobante de pago."}</p>
-      <p className="text-center text-[11px]">Comprobante interno. Pide tu boleta o factura en caja.</p>
+      <p className="text-center text-[11px]">
+        {cobrado && p.comprobante_tipo !== "nota_venta"
+          ? "Representación interna. El comprobante electrónico se emite desde el facturador del local."
+          : "Comprobante interno. Pide tu boleta o factura en caja."}
+      </p>
     </article>
   );
 }

@@ -348,6 +348,7 @@ export async function borrarDatosEjemplo(): Promise<Resultado> {
   try {
     const [r] = await consultar(async (c, ctx) => {
       await c.q("select borrar_eventos_ejemplo($1)", [ctx.restaurante.id]);
+      await c.q("select borrar_simulacion($1)", [ctx.restaurante.id]);
       return c.q<{ res: { platos: number; insumos: number } }>("select borrar_datos_ejemplo($1) as res", [ctx.restaurante.id]);
     });
     refrescar();
@@ -397,6 +398,49 @@ export async function guardarEmpaques(productoId: string, canalIds: string[], it
     });
     refrescar();
     return { ok: true, mensaje: "Empaques guardados. El costo del plato en ese canal ya se actualizó." };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+// ---------------- Compras ----------------
+
+export interface ResultadoCompra {
+  insumo: string;
+  stock: number;
+  unidad_uso: string;
+  costo_antes: number;
+  costo_despues: number;
+  subio: boolean;
+  bajo: boolean;
+  platos: string[];
+}
+
+/** Registra una compra: suma al stock y, si el precio cambió, actualiza el costo del insumo. */
+export async function registrarCompra(datos: {
+  insumoId: string;
+  proveedorId: string | null;
+  cantidad: string;
+  precio: string;
+  conFactura: boolean;
+}): Promise<Resultado<ResultadoCompra>> {
+  try {
+    if (!UUID.test(String(datos.insumoId ?? ""))) throw new ErrorDato("Elige el insumo que compraste.");
+    if (datos.proveedorId && !UUID.test(String(datos.proveedorId))) throw new ErrorDato("Ese proveedor no es válido.");
+    const cantidad = numero(datos.cantidad, "Cantidad comprada", { mayorQueCero: true, max: 999999, decimales: 3 });
+    const precio = numero(datos.precio, "Precio pagado", { mayorQueCero: true, max: 9999999, decimales: 2 });
+    const [r] = await consultar((c, ctx) =>
+      c.q<{ res: { insumo: string; stock: string; unidad_uso: string; costo_antes: string; costo_despues: string; subio: boolean; bajo: boolean; platos: string[] } }>(
+        "select registrar_compra($1, $2, $3, $4, $5, $6) as res",
+        [ctx.restaurante.id, datos.insumoId, datos.proveedorId || null, cantidad, precio, Boolean(datos.conFactura)],
+      ),
+    );
+    refrescar();
+    const x = r.res;
+    return {
+      ok: true,
+      datos: { ...x, stock: Number(x.stock), costo_antes: Number(x.costo_antes), costo_despues: Number(x.costo_despues), platos: x.platos ?? [] },
+      mensaje: `Compra registrada: ${x.insumo}.`,
+    };
   } catch (e) {
     return manejar(e);
   }
