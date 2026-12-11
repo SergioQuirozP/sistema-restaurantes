@@ -13,16 +13,17 @@ export interface Pestana {
  */
 export function Pestanas({ items, activa, etiqueta }: { items: Pestana[]; activa: string; etiqueta: string }) {
   return (
-    <nav aria-label={etiqueta} className="mb-6 -mx-1 overflow-x-auto px-1 pb-1">
-      <ul className="inline-flex min-w-max gap-1 rounded-full bg-white/65 p-1 shadow-[inset_0_0_0_1px_rgba(11,31,58,.06)]">
+    <nav aria-label={etiqueta} className="mb-6 overflow-x-auto">
+      <ul className="flex min-w-max gap-6 border-b border-cielo-2 sm:gap-8">
         {items.map((p) => (
           <li key={p.id}>
             <Link
               href={p.href}
               aria-current={p.id === activa ? "page" : undefined}
               className={cx(
-                "presionable inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold whitespace-nowrap sm:px-5",
-                p.id === activa ? "bg-tinta text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
+                "relative inline-flex min-h-12 items-center px-1 text-[16px] font-semibold whitespace-nowrap transition-colors",
+                "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-t-full",
+                p.id === activa ? "text-luvio after:bg-luvio" : "text-tinta-3 hover:text-tinta",
               )}
             >
               {p.texto}

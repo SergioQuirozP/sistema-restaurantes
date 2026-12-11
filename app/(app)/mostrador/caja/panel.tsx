@@ -118,7 +118,7 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
                   role="radio"
                   aria-checked={mov.tipo === t}
                   onClick={() => setMov({ ...mov, tipo: t })}
-                  className={cx("presionable inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold", mov.tipo === t ? "bg-tinta text-white" : "bg-white text-tinta-2")}
+                  className={cx("presionable inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold", mov.tipo === t ? "bg-luvio text-white" : "bg-white text-tinta-2")}
                 >
                   {t === "egreso" ? <ArrowUpRight className="size-5" aria-hidden /> : <ArrowDownLeft className="size-5" aria-hidden />}
                   {t === "egreso" ? "Sale dinero" : "Entra dinero"}

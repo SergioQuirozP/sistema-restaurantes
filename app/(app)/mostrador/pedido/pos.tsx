@@ -160,7 +160,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
               onClick={() => cambiarGrupo(g.id)}
               className={cx(
                 "presionable min-h-12 flex-1 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap sm:flex-none sm:px-6",
-                grupo === g.id ? "bg-tinta text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
+                grupo === g.id ? "bg-luvio text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
               )}
             >
               {g.texto}
@@ -230,7 +230,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                     onClick={() => ir({ canal: grupo, pedido: a.id })}
                     className={cx(
                       "presionable min-h-10 rounded-full px-3.5 text-[14px] font-semibold",
-                      pedido?.id === a.id ? "bg-tinta text-white" : "bg-white text-tinta hover:bg-luvio-suave",
+                      pedido?.id === a.id ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave",
                     )}
                   >
                     N.º {a.numero} · {a.canal} · {sol(a.total)}
@@ -629,7 +629,7 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
                   role="radio"
                   aria-checked={p.medio === m.codigo}
                   onClick={() => cambiar(i, { medio: m.codigo })}
-                  className={cx("presionable min-h-11 rounded-full px-4 text-[15px] font-semibold", p.medio === m.codigo ? "bg-tinta text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
+                  className={cx("presionable min-h-11 rounded-full px-4 text-[15px] font-semibold", p.medio === m.codigo ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
                 >
                   {m.nombre}
                 </button>

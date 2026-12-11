@@ -66,7 +66,7 @@ export function FichaCostos({ productoId, editar, inicial, grupos, datos }: { pr
               }}
               className={cx(
                 "presionable inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap",
-                x.clave === g.clave ? "bg-tinta text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
+                x.clave === g.clave ? "bg-luvio text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
               )}
             >
               {x.nombre}

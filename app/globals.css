@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
-/* Tokens de DESIGN.md: un solo lugar para ajustar la paleta de Luvio. */
+/* Tokens de DESIGN.md: un solo lugar para ajustar la paleta. Estilo panel: fondo gris claro, tarjetas blancas, azul intenso. */
 @theme {
-  --color-tinta: #0b1f3a;
-  --color-tinta-2: #3c5373;
-  --color-tinta-3: #5b7090;
-  --color-luvio: #1f4fe0;
-  --color-luvio-hondo: #163bae;
-  --color-luvio-suave: #e3ebff;
-  --color-cielo: #e8f3fd;
-  --color-cielo-2: #cfe6fa;
-  --color-cielo-3: #a9d2f5;
+  --color-tinta: #1b2149;
+  --color-tinta-2: #4a5888;
+  --color-tinta-3: #66779f;
+  --color-luvio: #1814f3;
+  --color-luvio-hondo: #0f0bc2;
+  --color-luvio-suave: #eceefe;
+  --color-cielo: #f5f7fa;
+  --color-cielo-2: #e6eff5;
+  --color-cielo-3: #c9d6e6;
   --color-bien: #0f7a55;
   --color-bien-suave: #e2f5ec;
   --color-atento: #a65a00;
@@ -18,10 +18,10 @@
   --color-mal: #b42318;
   --color-mal-suave: #fdecea;
 
-  --font-titulo: "Bricolage Grotesque Variable", "Instrument Sans Variable", system-ui, sans-serif;
+  --font-titulo: "Instrument Sans Variable", system-ui, sans-serif;
   --font-texto: "Instrument Sans Variable", system-ui, sans-serif;
 
-  --radius-tarjeta: 28px;
+  --radius-tarjeta: 25px;
   --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-mover: cubic-bezier(0.77, 0, 0.175, 1);
 }
@@ -33,7 +33,7 @@
   --sombra-vidrio: 0 12px 32px -16px rgba(16, 58, 99, 0.28), 0 2px 6px -2px rgba(16, 58, 99, 0.08);
   --sombra-flotante: 0 24px 48px -20px rgba(16, 58, 99, 0.35), 0 4px 10px -4px rgba(16, 58, 99, 0.1);
   /* Sombra corta y suave: casi no cuesta pintarla. */
-  --sombra-corta: 0 1px 2px rgba(16, 58, 99, 0.06), 0 4px 12px -6px rgba(16, 58, 99, 0.16);
+  --sombra-corta: 0 1px 2px rgba(27, 33, 73, 0.04), 0 6px 18px -10px rgba(27, 33, 73, 0.14);
 }
 
 html {
@@ -46,7 +46,7 @@ body {
   font-size: 17px;
   line-height: 1.5;
   color: var(--color-tinta);
-  background: #f1f8fe;
+  background: #f5f7fa;
   min-height: 100dvh;
 }
 body::before {
@@ -59,9 +59,7 @@ body::before {
   transform: translateZ(0);
   will-change: transform;
   background:
-    radial-gradient(1200px 700px at 85% -10%, #d6ebfc 0%, transparent 60%),
-    radial-gradient(900px 600px at -10% 110%, #e1f0fd 0%, transparent 55%),
-    linear-gradient(180deg, #ffffff 0%, #f1f8fe 45%, #e8f3fd 100%);
+    #f5f7fa;
 }
 
 ::selection {
@@ -109,21 +107,18 @@ h3 {
  * El desenfoque queda solo en lo fijo: el menú lateral (.vidrio-fijo) y las hojas que se abren (.vidrio-fuerte).
  */
 .vidrio {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid var(--vidrio-borde);
+  background: #fff;
+  border: 1px solid #edf1f7;
   box-shadow: var(--sombra-corta);
 }
 .vidrio-fijo {
-  background: var(--vidrio);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  backdrop-filter: blur(20px) saturate(1.4);
-  border: 1px solid var(--vidrio-borde);
-  box-shadow: var(--sombra-corta);
+  background: #fff;
+  border: 1px solid var(--color-cielo-2);
 }
 /* Filas de listas largas: sin sombra en reposo (sombra solo al pasar el cursor) y sin dibujar lo que no se ve. */
 .fila {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid var(--vidrio-borde);
+  background: #f8fafd;
+  border: 1px solid #edf1f7;
   content-visibility: auto;
   contain-intrinsic-size: auto 84px;
   transition:
@@ -147,14 +142,14 @@ h3 {
 
 /* Superficie sin desenfoque: misma lectura que el vidrio, sin costo de pintura al hacer scroll. */
 .superficie {
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid var(--vidrio-borde);
+  background: #fff;
+  border: 1px solid #edf1f7;
   box-shadow: 0 1px 2px rgba(16, 58, 99, 0.06), 0 4px 10px -6px rgba(16, 58, 99, 0.14);
 }
 
 /* Esqueleto de carga: pulso lento solo de opacidad. */
 .esqueleto-bloque {
-  background: #d9eaf9;
+  background: #e6ecf5;
   animation: pulso 1.6s ease-in-out infinite;
 }
 @keyframes pulso {

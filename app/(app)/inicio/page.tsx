@@ -109,8 +109,8 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
   return (
     <>
       <header className="entrada mb-6 sm:mb-8">
-        <h1 className="font-[family-name:var(--font-titulo)] text-[40px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-[52px]">Hola, {primerNombre}</h1>
-        <p className="mt-2 text-[18px] text-tinta-2">Así va tu local {periodo.id === "hoy" ? "hoy" : periodo.id === "semana" ? "esta semana" : "este mes"}.</p>
+        <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] sm:text-[32px]">Hola, {primerNombre}</h1>
+        <p className="mt-1 text-[17px] text-tinta-2">Así va tu local {periodo.id === "hoy" ? "hoy" : periodo.id === "semana" ? "esta semana" : "este mes"}.</p>
       </header>
 
       <nav aria-label="Periodo" className="mb-5 flex gap-2 overflow-x-auto pb-1">
@@ -121,7 +121,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
             aria-current={p.id === periodo.id ? "page" : undefined}
             className={cx(
               "presionable inline-flex min-h-12 shrink-0 items-center rounded-full px-5 font-semibold whitespace-nowrap",
-              p.id === periodo.id ? "bg-tinta text-white" : "bg-white/75 text-tinta-2 hover:text-tinta",
+              p.id === periodo.id ? "bg-luvio text-white" : "bg-white text-tinta-2 hover:text-tinta",
             )}
           >
             {p.texto}
@@ -180,8 +180,13 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                           <span className="block text-[14px] text-tinta-2">
                             En {f.canal}: {pierde ? `pierdes ${sol(Math.abs(Number(f.ganancia)))}` : `te quedan ${sol(f.ganancia)}`} por plato
                           </span>
+                          <span className="mt-1.5 block sm:hidden">
+                            <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
+                          </span>
                         </span>
-                        <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
+                        <span className="hidden sm:block">
+                          <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
+                        </span>
                         <ArrowRight className="size-4 shrink-0 text-tinta-3" aria-hidden />
                       </Link>
                     </li>
@@ -207,8 +212,8 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                 <li key={t.producto_id} className="fila flex items-center gap-3 rounded-[20px] px-4 py-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-luvio-suave font-bold text-luvio-hondo">{i + 1}</span>
                   <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{t.nombre}</span>
-                  <span className="text-right text-[15px]">
-                    <span className="block font-bold tabular-nums">{t.cantidad} vendidos</span>
+                  <span className="shrink-0 text-right text-[15px]">
+                    <span className="block font-bold tabular-nums">{t.cantidad} {t.cantidad === 1 ? "vendido" : "vendidos"}</span>
                     <span className="block text-tinta-2 tabular-nums">te dejaron {sol(t.ganancia)}</span>
                   </span>
                 </li>
@@ -259,7 +264,7 @@ function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href }: { titu
   );
   const clase = cx(
     "flex min-w-0 flex-col rounded-[24px] p-4 sm:p-5",
-    destacado ? (negativo ? "bg-mal text-white" : "bg-luvio text-white shadow-[0_16px_32px_-18px_rgba(31,79,224,.8)]") : "vidrio",
+    destacado ? (negativo ? "bg-mal text-white" : "bg-[linear-gradient(110deg,#4c49ed_0%,#1814f3_100%)] text-white shadow-[0_16px_32px_-18px_rgba(24,20,243,.8)]") : "vidrio",
     href && "presionable hover:shadow-[0_0_0_2px_var(--color-luvio)]",
   );
   return href ? (

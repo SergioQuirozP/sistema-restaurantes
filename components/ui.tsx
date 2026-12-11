@@ -10,11 +10,11 @@ export function cx(...c: (string | false | null | undefined)[]) {
 type Variante = "principal" | "secundario" | "suave" | "peligro" | "fantasma";
 
 const VARIANTES: Record<Variante, string> = {
-  principal: "bg-luvio text-white shadow-[0_10px_24px_-12px_rgba(31,79,224,.7)] hover:bg-luvio-hondo",
+  principal: "bg-luvio text-white shadow-[0_10px_24px_-14px_rgba(24,20,243,.75)] hover:bg-luvio-hondo",
   secundario: "vidrio text-tinta hover:bg-white",
-  suave: "bg-luvio-suave text-luvio-hondo hover:bg-[#d4e0ff]",
+  suave: "bg-luvio-suave text-luvio-hondo hover:bg-[#dfe2fd]",
   peligro: "bg-mal text-white hover:bg-[#931c13]",
-  fantasma: "text-tinta-2 hover:bg-white/70 hover:text-tinta",
+  fantasma: "text-tinta-2 hover:bg-white hover:text-tinta",
 };
 
 const BASE_BOTON =
@@ -59,7 +59,7 @@ export function Encabezado({
 }) {
   const [antes, despues] = proposito.split("{clave}");
   return (
-    <header className="entrada mb-7 flex flex-col gap-5 sm:mb-9 lg:flex-row lg:items-end lg:justify-between">
+    <header className="entrada mb-6 flex flex-col gap-4 sm:mb-7 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-3xl">
         {volver && (
           <Link
@@ -69,8 +69,8 @@ export function Encabezado({
             <span aria-hidden>←</span> {volver.texto}
           </Link>
         )}
-        <h1 className="text-[34px] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-tinta [overflow-wrap:anywhere] sm:text-[52px]">{titulo}</h1>
-        <p className="mt-4 text-[18px] leading-relaxed text-tinta-2 sm:text-[19px]">
+        <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-balance text-tinta [overflow-wrap:anywhere] sm:text-[32px]">{titulo}</h1>
+        <p className="mt-2 text-[16px] leading-relaxed text-tinta-2 sm:text-[17px]">
           {antes}
           <strong className="font-semibold text-tinta">{clave}</strong>
           {despues}
@@ -86,7 +86,7 @@ export function Seccion({ titulo, descripcion, children, acciones, className }: 
     <Tarjeta className={className}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
-          <h2 className="text-[24px] leading-tight font-bold tracking-[-0.02em]">{titulo}</h2>
+          <h2 className="text-[21px] leading-tight font-bold tracking-[-0.015em]">{titulo}</h2>
           {descripcion && <p className="mt-1.5 text-[16px] text-tinta-2">{descripcion}</p>}
         </div>
         {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
@@ -97,7 +97,7 @@ export function Seccion({ titulo, descripcion, children, acciones, className }: 
 }
 
 export const claseEntrada =
-  "w-full min-h-12 rounded-full border border-cielo-2 bg-white/90 px-5 text-[17px] text-tinta placeholder:text-tinta-3 shadow-[inset_0_1px_2px_rgba(11,31,58,.04)] focus:border-luvio focus:outline-none focus:ring-4 focus:ring-luvio/15 disabled:bg-cielo/60 disabled:text-tinta-2";
+  "w-full min-h-12 rounded-full border border-cielo-2 bg-white px-5 text-[17px] text-tinta placeholder:text-tinta-3 focus:border-luvio focus:outline-none focus:ring-4 focus:ring-luvio/15 disabled:bg-cielo disabled:text-tinta-2";
 
 /** Campo con etiqueta visible, ayuda debajo y error junto al campo. */
 export function Campo({

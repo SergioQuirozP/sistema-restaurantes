@@ -132,7 +132,7 @@ export function EditorMesas({ zonas, mesas: iniciales, puedeEditar }: { zonas: Z
                 setElegida(null);
                 setForm(null);
               }}
-              className={cx("presionable min-h-12 rounded-full px-5 font-semibold", zona === z.id ? "bg-tinta text-white" : "bg-white/80 text-tinta-2 hover:bg-white")}
+              className={cx("presionable min-h-12 rounded-full px-5 font-semibold", zona === z.id ? "bg-luvio text-white" : "bg-white/80 text-tinta-2 hover:bg-white")}
             >
               {z.nombre} <span className="num opacity-70">({mesas.filter((m) => m.zona_id === z.id && m.activo).length})</span>
             </button>
