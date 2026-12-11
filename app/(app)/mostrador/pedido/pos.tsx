@@ -320,7 +320,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
             <header className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-[22px] font-bold tracking-[-0.02em]">{pedido ? `Pedido N.º ${pedido.numero}` : "Nuevo pedido"}</h2>
-                <p className="text-[16px] text-tinta-2">
+                <p className="text-[16px] text-tinta-2" suppressHydrationWarning>
                   {canal?.nombre}
                   {mesa ? ` · Mesa ${mesa.numero} (${mesa.zona})` : ""}
                   {pedido ? ` · hace ${tiempo(minutosDesde(pedido.creado_en, ahora))}` : ""}
@@ -530,7 +530,7 @@ function PlanoMesas({ datos, ahora, onElegir }: { datos: DatosPos; ahora: number
                     >
                       <span className="text-[22px] font-bold">Mesa {m.numero}</span>
                       {m.pedido ? (
-                        <span className="text-[15px] font-semibold">
+                        <span className="text-[15px] font-semibold" suppressHydrationWarning>
                           Ocupada · {tiempo(min)}
                           <br />
                           <span className="tabular-nums">{sol(m.pedido.total)}</span>

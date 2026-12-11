@@ -95,7 +95,9 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
                         <p className="text-[22px] leading-tight font-bold">N.º {k.numero}</p>
                         <p className="font-semibold text-tinta-2">{k.mesa ? `Mesa ${k.mesa}` : k.canal}{k.estacion ? ` · ${k.estacion}` : ""}</p>
                       </div>
+                      {/* El reloj del servidor y el del equipo pueden diferir unos segundos. */}
                       <span
+                        suppressHydrationWarning
                         className={cx(
                           "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[16px] font-bold tabular-nums",
                           tono === "mal" ? "bg-mal text-white" : tono === "atento" ? "bg-atento-suave text-atento" : tono === "bien" ? "bg-bien-suave text-bien" : "bg-white text-tinta",
