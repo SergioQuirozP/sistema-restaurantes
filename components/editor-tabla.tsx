@@ -142,7 +142,7 @@ export function EditorTabla({
                       <Pildora tono="atento">{def.tabla === "tasas_impuesto" ? "Confirma esta tasa con tu contador" : "Comisión por confirmar"}</Pildora>
                     )}
                   </p>
-                  <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-tinta-2">
+                  <dl className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-[16px] text-tinta-2">
                     {enLista
                       .filter((c) => c.campo !== def.columnaNombre)
                       .map((c) => (

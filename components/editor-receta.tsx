@@ -118,7 +118,7 @@ export function EditorReceta({
                 ))}
                 {incompatible && <option value={it.unidad}>{it.unidad}</option>}
               </Selector>
-              <p className="num text-right text-[15px] font-semibold whitespace-nowrap sm:text-[16px]" aria-label="Costo de esta línea">
+              <p className="num text-right text-[16px] font-semibold whitespace-nowrap sm:text-[17px]" aria-label="Costo de esta línea">
                 {costo === null ? <span className="text-tinta-3">—</span> : <ConExacto exacto={exacto(costo)}>{sol(costo)}</ConExacto>}
               </p>
               {!deshabilitado && (
@@ -132,7 +132,7 @@ export function EditorReceta({
                 </button>
               )}
               {incompatible && (
-                <p role="alert" className="col-span-4 text-[14px] font-semibold text-mal sm:col-span-5">
+                <p role="alert" className="col-span-4 text-[15px] font-semibold text-mal sm:col-span-5">
                   La unidad &quot;{it.unidad}&quot; no se puede convertir a &quot;{comp.unidad}&quot; (unidad de &quot;{comp.nombre}&quot;).
                 </p>
               )}

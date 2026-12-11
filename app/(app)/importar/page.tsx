@@ -32,7 +32,7 @@ export default async function Importar() {
           <p className="mt-1 text-tinta-2">Tiene una hoja por tema y una hoja de instrucciones. Las columnas en azul son obligatorias.</p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {HOJAS.map((h) => (
-              <li key={h.nombre} className="rounded-full bg-white/80 px-4 py-2 text-[15px] font-semibold">
+              <li key={h.nombre} className="rounded-full bg-white/80 px-4 py-2 text-[16px] font-semibold">
                 {h.nombre}
               </li>
             ))}
@@ -42,7 +42,7 @@ export default async function Importar() {
               Descargar plantilla
             </a>
           )}
-          <p className="mt-4 text-[15px] text-tinta-2">
+          <p className="mt-4 text-[16px] text-tinta-2">
             ¿Ya tienes datos cargados? Usa <strong>Exportar carta y costeo</strong>: sale en el mismo formato, lo editas y lo vuelves a subir. No se duplica nada.
           </p>
         </Tarjeta>

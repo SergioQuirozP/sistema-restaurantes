@@ -24,7 +24,7 @@ export function BotonActivo({ tabla, id, activo }: { tabla: "insumos" | "subrece
   if (activo && confirmar) {
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[15px] text-tinta-2">Dejará de aparecer en listas y recetas nuevas.</span>
+        <span className="text-[16px] text-tinta-2">Dejará de aparecer en listas y recetas nuevas.</span>
         <Boton variante="peligro" onClick={ejecutar} disabled={pendiente}>
           Sí, desactivar
         </Boton>

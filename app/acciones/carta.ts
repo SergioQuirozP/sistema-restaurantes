@@ -346,7 +346,10 @@ export async function cambiarAgotado(productoId: string, agotado: boolean): Prom
 /** Borra la carta, la despensa y los gastos de ejemplo de este local (no toca personas, canales ni bitácora). */
 export async function borrarDatosEjemplo(): Promise<Resultado> {
   try {
-    const [r] = await consultar((c, ctx) => c.q<{ res: { platos: number; insumos: number } }>("select borrar_datos_ejemplo($1) as res", [ctx.restaurante.id]));
+    const [r] = await consultar(async (c, ctx) => {
+      await c.q("select borrar_eventos_ejemplo($1)", [ctx.restaurante.id]);
+      return c.q<{ res: { platos: number; insumos: number } }>("select borrar_datos_ejemplo($1) as res", [ctx.restaurante.id]);
+    });
     refrescar();
     return { ok: true, mensaje: `Listo: se borraron ${r.res.platos} platos y ${r.res.insumos} insumos de ejemplo.` };
   } catch (e) {

@@ -89,7 +89,7 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
                   <span className="w-16 font-bold tabular-nums">N.º {v.numero}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{v.mesa ? `Mesa ${v.mesa}` : v.canal}</span>
-                    <span className="block text-[14px] text-tinta-2">
+                    <span className="block text-[15px] text-tinta-2">
                       {v.en ? hora(v.en) : ""} · {v.estado === "anulado" ? `Anulado: ${v.anulado_motivo}` : (v.medios ?? "")}
                     </span>
                   </span>
@@ -133,7 +133,7 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
               Registrar
             </Boton>
             {resumen.movimientos.length > 0 && (
-              <ul className="flex flex-col gap-1.5 border-t border-tinta/10 pt-3 text-[15px]">
+              <ul className="flex flex-col gap-1.5 border-t border-tinta/10 pt-3 text-[16px]">
                 {resumen.movimientos.map((m, i) => (
                   <li key={i} className="flex justify-between gap-3">
                     <span className="min-w-0">
@@ -181,9 +181,9 @@ export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resum
 function Dato({ titulo, valor, detalle, fuerte }: { titulo: string; valor: string; detalle: string; fuerte?: boolean }) {
   return (
     <div className={cx("rounded-[28px] p-5", fuerte ? "bg-luvio text-white shadow-[0_16px_32px_-18px_rgba(31,79,224,.8)]" : "vidrio")}>
-      <p className={cx("text-[15px] font-semibold", fuerte ? "text-white/80" : "text-tinta-2")}>{titulo}</p>
+      <p className={cx("text-[16px] font-semibold", fuerte ? "text-white/80" : "text-tinta-2")}>{titulo}</p>
       <p className="mt-1 text-[30px] font-bold tracking-[-0.02em] tabular-nums">{valor}</p>
-      <p className={cx("text-[14px]", fuerte ? "text-white/80" : "text-tinta-2")}>{detalle}</p>
+      <p className={cx("text-[15px]", fuerte ? "text-white/80" : "text-tinta-2")}>{detalle}</p>
     </div>
   );
 }
@@ -213,9 +213,9 @@ function HojaCierre({ resumen, onCerrar, onListo }: { resumen: ResumenTurno; onC
             <li key={m.codigo} className="grid grid-cols-[minmax(0,1fr)_140px] items-end gap-3 rounded-[20px] bg-white/70 p-3">
               <div>
                 <p className="font-semibold">{m.nombre}</p>
-                <p className="text-[14px] text-tinta-2">Debería haber {sol(esp)}</p>
+                <p className="text-[15px] text-tinta-2">Debería haber {sol(esp)}</p>
                 {dif !== null && (
-                  <p className={cx("text-[14px] font-semibold", dif === 0 ? "text-bien" : dif > 0 ? "text-atento" : "text-mal")}>
+                  <p className={cx("text-[15px] font-semibold", dif === 0 ? "text-bien" : dif > 0 ? "text-atento" : "text-mal")}>
                     {dif === 0 ? "Cuadra" : dif > 0 ? `Sobra ${sol(dif)}` : `Falta ${sol(-dif)}`}
                   </p>
                 )}

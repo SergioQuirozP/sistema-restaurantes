@@ -106,7 +106,7 @@ export function ListaInsumos({
         </label>
       </form>
 
-      <p className="mb-3 px-1 text-[15px] text-tinta-2" aria-live="polite">
+      <p className="mb-3 px-1 text-[16px] text-tinta-2" aria-live="polite">
         <span className="num font-semibold text-tinta">{total}</span> {total === 1 ? "insumo" : "insumos"}
       </p>
 
@@ -119,7 +119,7 @@ export function ListaInsumos({
       ) : (
         <div role="table" aria-label="Insumos">
           <Cabecera />
-          <ListaAgrupada grupos={grupos} clave={claveInsumo} render={verInsumo} estimado={58} dosColumnas={false} rol="rowgroup" claseTitulo="px-1 text-[17px] font-bold" />
+          <ListaAgrupada grupos={grupos} clave={claveInsumo} render={verInsumo} estimado={58} dosColumnas={false} rol="rowgroup" claseTitulo="px-1 text-[18px] font-bold" />
         </div>
       )}
     </>
@@ -134,7 +134,7 @@ const COLUMNAS = "md:grid md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_88px_min
 
 function Cabecera() {
   return (
-    <div role="row" className={cx("hidden px-5 pb-2 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
+    <div role="row" className={cx("hidden px-5 pb-2 text-[14px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
       <span role="columnheader">Insumo</span>
       <span role="columnheader">Lo compras a</span>
       <span role="columnheader" className="text-right">Rinde</span>
@@ -155,17 +155,17 @@ function Insumo({ f }: { f: FilaInsumo }) {
         {f.nombre}
         {!f.activo && <Pildora tono="gris">Desactivado</Pildora>}
       </span>
-      <span role="cell" className="num text-[15px] text-tinta-2">
+      <span role="cell" className="num text-[16px] text-tinta-2">
         {sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}
       </span>
-      <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+      <span role="cell" className="num text-[16px] text-tinta-2 md:text-right">
         <span className="md:hidden">Rinde </span>
         {pct(f.rendimiento_pct)}
       </span>
       <span role="cell" className="num font-semibold md:text-right">
         <ConExacto exacto={exacto(f.costo_actual, f.unidad_uso)}>{costoPorUnidadGrande(f.costo_actual, f.unidad_uso)}</ConExacto>
       </span>
-      <span role="cell" className="truncate text-[15px] text-tinta-2">{f.proveedor ?? "—"}</span>
+      <span role="cell" className="truncate text-[16px] text-tinta-2">{f.proveedor ?? "—"}</span>
     </Link>
   );
 }

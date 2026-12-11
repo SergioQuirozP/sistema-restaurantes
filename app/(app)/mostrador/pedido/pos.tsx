@@ -159,7 +159,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
               aria-selected={grupo === g.id}
               onClick={() => cambiarGrupo(g.id)}
               className={cx(
-                "presionable min-h-12 flex-1 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap sm:flex-none sm:px-6",
+                "presionable min-h-12 flex-1 rounded-full px-4 text-[16px] font-semibold whitespace-nowrap sm:flex-none sm:px-6",
                 grupo === g.id ? "bg-luvio text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
               )}
             >
@@ -182,7 +182,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                     setBorrador([]);
                   }}
                   className={cx(
-                    "presionable min-h-11 rounded-full px-4 text-[15px] font-semibold disabled:opacity-40",
+                    "presionable min-h-11 rounded-full px-4 text-[16px] font-semibold disabled:opacity-40",
                     canal?.codigo === c.codigo ? "bg-luvio text-white" : "bg-white/80 text-tinta-2 hover:text-tinta",
                   )}
                 >
@@ -223,13 +223,13 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
           <section aria-label="Carta" className="vidrio flex min-w-0 flex-col gap-4 rounded-[var(--radius-tarjeta)] p-4 sm:p-5">
             {abiertosDelGrupo.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[14px] font-semibold text-tinta-2">Pedidos abiertos:</span>
+                <span className="text-[15px] font-semibold text-tinta-2">Pedidos abiertos:</span>
                 {abiertosDelGrupo.map((a) => (
                   <button
                     key={a.id}
                     onClick={() => ir({ canal: grupo, pedido: a.id })}
                     className={cx(
-                      "presionable min-h-10 rounded-full px-3.5 text-[14px] font-semibold",
+                      "presionable min-h-10 rounded-full px-3.5 text-[15px] font-semibold",
                       pedido?.id === a.id ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave",
                     )}
                   >
@@ -237,7 +237,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                   </button>
                 ))}
                 {pedido && (
-                  <button onClick={() => ir({ canal: grupo })} className="presionable min-h-10 rounded-full px-3.5 text-[14px] font-semibold text-luvio hover:bg-white">
+                  <button onClick={() => ir({ canal: grupo })} className="presionable min-h-10 rounded-full px-3.5 text-[15px] font-semibold text-luvio hover:bg-white">
                     + Nuevo pedido
                   </button>
                 )}
@@ -258,7 +258,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                   aria-checked={categoria === c.id}
                   onClick={() => setCategoria(c.id)}
                   className={cx(
-                    "presionable min-h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap",
+                    "presionable min-h-11 shrink-0 rounded-full px-4 text-[16px] font-semibold whitespace-nowrap",
                     categoria === c.id ? "bg-luvio-suave text-luvio-hondo" : "bg-white/80 text-tinta-2 hover:text-tinta",
                   )}
                 >
@@ -280,13 +280,13 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                         p.agotado && "cursor-not-allowed opacity-50 hover:shadow-none",
                       )}
                     >
-                      <span className="text-[15px] leading-snug font-semibold break-words">{p.nombre}</span>
+                      <span className="text-[16px] leading-snug font-semibold break-words">{p.nombre}</span>
                       <span className="flex items-center justify-between gap-2">
-                        <span className="tabular-nums text-[15px] font-bold whitespace-nowrap text-luvio-hondo">{sol(p.precios[canal!.codigo])}</span>
+                        <span className="tabular-nums text-[16px] font-bold whitespace-nowrap text-luvio-hondo">{sol(p.precios[canal!.codigo])}</span>
                         {p.agotado ? (
-                          <span className="rounded-full bg-mal-suave px-2 py-0.5 text-[12px] font-bold text-mal">Agotado</span>
+                          <span className="rounded-full bg-mal-suave px-2 py-0.5 text-[13px] font-bold text-mal">Agotado</span>
                         ) : p.grupos.length ? (
-                          <span className="text-right text-[12px] leading-tight font-semibold text-tinta-3">+ extras</span>
+                          <span className="text-right text-[13px] leading-tight font-semibold text-tinta-3">+ extras</span>
                         ) : null}
                       </span>
                     </button>
@@ -301,14 +301,14 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
             <header className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-[22px] font-bold tracking-[-0.02em]">{pedido ? `Pedido N.º ${pedido.numero}` : "Nuevo pedido"}</h2>
-                <p className="text-[15px] text-tinta-2">
+                <p className="text-[16px] text-tinta-2">
                   {canal?.nombre}
                   {mesa ? ` · Mesa ${mesa.numero} (${mesa.zona})` : ""}
                   {pedido ? ` · hace ${tiempo(minutosDesde(pedido.creado_en, ahora))}` : ""}
                 </p>
               </div>
               {grupo === "mesas" && !pedido && mesa && (
-                <button onClick={() => setMesaId(null)} className="presionable min-h-10 rounded-full px-3 text-[14px] font-semibold text-luvio hover:bg-white">
+                <button onClick={() => setMesaId(null)} className="presionable min-h-10 rounded-full px-3 text-[15px] font-semibold text-luvio hover:bg-white">
                   Cambiar mesa
                 </button>
               )}
@@ -320,12 +320,12 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
               <ul className="flex flex-col divide-y divide-tinta/8">
                 {pedido?.lineas.map((l) => (
                   <li key={l.id} className={cx("flex items-start gap-3 py-3", l.estado === "anulado" && "opacity-50")}>
-                    <span className="min-w-8 pt-0.5 text-[15px] font-bold tabular-nums">{l.cantidad}×</span>
+                    <span className="min-w-8 pt-0.5 text-[16px] font-bold tabular-nums">{l.cantidad}×</span>
                     <div className="min-w-0 flex-1">
                       <p className={cx("font-semibold break-words", l.estado === "anulado" && "line-through")}>{l.nombre}</p>
-                      {l.modificadores.length > 0 && <p className="text-[14px] text-tinta-2">{l.modificadores.map((m) => m.nombre).join(", ")}</p>}
-                      {l.nota && <p className="text-[14px] text-atento">Nota: {l.nota}</p>}
-                      <p className="mt-0.5 text-[13px] font-semibold text-tinta-3">
+                      {l.modificadores.length > 0 && <p className="text-[15px] text-tinta-2">{l.modificadores.map((m) => m.nombre).join(", ")}</p>}
+                      {l.nota && <p className="text-[15px] text-atento">Nota: {l.nota}</p>}
+                      <p className="mt-0.5 text-[14px] font-semibold text-tinta-3">
                         {l.estado === "anulado" ? "Anulado" : !l.enviado ? "Sin enviar" : l.estado_cocina === "listo" ? "Listo" : l.estado_cocina === "preparacion" ? "En preparación" : "En cocina"}
                       </p>
                     </div>
@@ -354,7 +354,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
             )}
 
             <div className="flex items-baseline justify-between border-t border-tinta/10 pt-4">
-              <span className="text-[17px] font-semibold">Total</span>
+              <span className="text-[18px] font-semibold">Total</span>
               <span className="text-[30px] font-bold tracking-[-0.02em] tabular-nums">{sol(total)}</span>
             </div>
 
@@ -461,8 +461,8 @@ function LineaNueva({ l, onCantidad, onNota }: { l: LineaBorrador; onCantidad: (
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="font-semibold break-words">{l.nombre}</p>
-          {l.modificadores.length > 0 && <p className="text-[14px] text-tinta-2">{l.modificadores.map((m) => m.nombre).join(", ")}</p>}
-          <p className="text-[13px] font-semibold text-luvio">Nuevo · {sol(l.precio_unitario)} c/u</p>
+          {l.modificadores.length > 0 && <p className="text-[15px] text-tinta-2">{l.modificadores.map((m) => m.nombre).join(", ")}</p>}
+          <p className="text-[14px] font-semibold text-luvio">Nuevo · {sol(l.precio_unitario)} c/u</p>
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => onCantidad(l.cantidad - 1)} className="presionable grid size-10 place-items-center rounded-full bg-white hover:bg-luvio-suave" aria-label={`Quitar uno de ${l.nombre}`}>
@@ -477,9 +477,9 @@ function LineaNueva({ l, onCantidad, onNota }: { l: LineaBorrador; onCantidad: (
         </div>
       </div>
       {conNota ? (
-        <Entrada value={l.nota} onChange={(e) => onNota(e.target.value)} placeholder="Nota para cocina. Ej.: sin crema, bien frito" aria-label={`Nota para ${l.nombre}`} className="min-h-11 text-[15px]" />
+        <Entrada value={l.nota} onChange={(e) => onNota(e.target.value)} placeholder="Nota para cocina. Ej.: sin crema, bien frito" aria-label={`Nota para ${l.nombre}`} className="min-h-11 text-[16px]" />
       ) : (
-        <button onClick={() => setConNota(true)} className="presionable inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2 text-[14px] font-semibold text-tinta-2 hover:text-tinta">
+        <button onClick={() => setConNota(true)} className="presionable inline-flex min-h-9 items-center gap-1.5 self-start rounded-full px-2 text-[15px] font-semibold text-tinta-2 hover:text-tinta">
           <MessageSquareText className="size-4" aria-hidden /> Agregar nota para cocina
         </button>
       )}
@@ -511,13 +511,13 @@ function PlanoMesas({ datos, ahora, onElegir }: { datos: DatosPos; ahora: number
                     >
                       <span className="text-[22px] font-bold">Mesa {m.numero}</span>
                       {m.pedido ? (
-                        <span className="text-[14px] font-semibold">
+                        <span className="text-[15px] font-semibold">
                           Ocupada · {tiempo(min)}
                           <br />
                           <span className="tabular-nums">{sol(m.pedido.total)}</span>
                         </span>
                       ) : (
-                        <span className="text-[14px] font-semibold text-bien">Libre · {m.capacidad} personas</span>
+                        <span className="text-[15px] font-semibold text-bien">Libre · {m.capacidad} personas</span>
                       )}
                     </button>
                   </li>
@@ -550,7 +550,7 @@ function HojaExtras({ producto, precioBase, onCerrar, onAgregar }: { producto: P
         <fieldset key={g.id} className="flex flex-col gap-2">
           <legend className="mb-1 font-semibold">
             {g.nombre}{" "}
-            <span className="text-[14px] font-normal text-tinta-2">
+            <span className="text-[15px] font-normal text-tinta-2">
               {g.minimo > 0 ? `elige ${g.minimo === g.maximo ? g.minimo : `de ${g.minimo} a ${g.maximo}`}` : `opcional, hasta ${g.maximo}`}
             </span>
           </legend>
@@ -562,7 +562,7 @@ function HojaExtras({ producto, precioBase, onCerrar, onAgregar }: { producto: P
                   key={e.id}
                   aria-pressed={si}
                   onClick={() => tocar(g.id, e.id, g.maximo)}
-                  className={cx("presionable min-h-11 rounded-full px-4 text-[15px] font-semibold", si ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
+                  className={cx("presionable min-h-11 rounded-full px-4 text-[16px] font-semibold", si ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
                 >
                   {e.nombre}
                   {e.precio_extra > 0 && <span className="ml-1.5 tabular-nums opacity-80">+{sol(e.precio_extra)}</span>}
@@ -629,7 +629,7 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
                   role="radio"
                   aria-checked={p.medio === m.codigo}
                   onClick={() => cambiar(i, { medio: m.codigo })}
-                  className={cx("presionable min-h-11 rounded-full px-4 text-[15px] font-semibold", p.medio === m.codigo ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
+                  className={cx("presionable min-h-11 rounded-full px-4 text-[16px] font-semibold", p.medio === m.codigo ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave")}
                 >
                   {m.nombre}
                 </button>
@@ -652,14 +652,14 @@ function HojaCobro({ total, medios, onCerrar, onCobrar }: { total: number; medio
             {p.medio === "efectivo" && (
               <div className="flex flex-wrap gap-2">
                 {[monto, 20, 50, 100, 200].filter((v, k, a) => v >= monto && a.indexOf(v) === k).map((v) => (
-                  <button key={v} onClick={() => cambiar(i, { recibido: v.toFixed(2) })} className="presionable min-h-10 rounded-full bg-white px-3.5 text-[14px] font-semibold tabular-nums hover:bg-luvio-suave">
+                  <button key={v} onClick={() => cambiar(i, { recibido: v.toFixed(2) })} className="presionable min-h-10 rounded-full bg-white px-3.5 text-[15px] font-semibold tabular-nums hover:bg-luvio-suave">
                     {v === monto ? "Exacto" : sol(v)}
                   </button>
                 ))}
               </div>
             )}
             {pagos.length > 1 && (
-              <button onClick={() => setPagos((ps) => ps.filter((_, k) => k !== i))} className="presionable self-start rounded-full px-2 text-[14px] font-semibold text-mal">
+              <button onClick={() => setPagos((ps) => ps.filter((_, k) => k !== i))} className="presionable self-start rounded-full px-2 text-[15px] font-semibold text-mal">
                 Quitar este pago
               </button>
             )}

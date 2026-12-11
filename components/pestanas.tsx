@@ -21,7 +21,7 @@ export function Pestanas({ items, activa, etiqueta }: { items: Pestana[]; activa
               href={p.href}
               aria-current={p.id === activa ? "page" : undefined}
               className={cx(
-                "relative inline-flex min-h-12 items-center px-1 text-[16px] font-semibold whitespace-nowrap transition-colors",
+                "relative inline-flex min-h-12 items-center px-1 text-[17px] font-semibold whitespace-nowrap transition-colors",
                 "after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:rounded-t-full",
                 p.id === activa ? "text-luvio after:bg-luvio" : "text-tinta-3 hover:text-tinta",
               )}

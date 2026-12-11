@@ -85,7 +85,7 @@ export default function ElegirPersona({ personas }: { personas: Persona[] }) {
               <span className="line-clamp-2 block font-[family-name:var(--font-titulo)] text-[20px] leading-tight font-bold tracking-[-0.02em] break-words">
                 {p.nombre}
               </span>
-              <span className="mt-1 block text-[15px] text-tinta-2">{NOMBRE_ROL_TITULO[p.rol]}</span>
+              <span className="mt-1 block text-[16px] text-tinta-2">{NOMBRE_ROL_TITULO[p.rol]}</span>
             </span>
           </button>
         </li>

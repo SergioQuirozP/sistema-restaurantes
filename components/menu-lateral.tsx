@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BookOpenText, ConciergeBell, House, LogOut, Menu, Package, Settings, UtensilsCrossed, X } from "lucide-react";
+import { BookOpenText, CalendarDays, ConciergeBell, House, LogOut, Menu, Package, Settings, UtensilsCrossed, X } from "lucide-react";
 import { estaActivo, type ItemNav } from "@/lib/navegacion";
 import { cx } from "./ui";
 import { Avatar, NOMBRE_ROL_TITULO } from "./nombres";
@@ -15,6 +15,7 @@ const ICONOS = {
   mostrador: ConciergeBell,
   carta: BookOpenText,
   despensa: Package,
+  calendario: CalendarDays,
   configuracion: Settings,
 } as const;
 
@@ -39,7 +40,7 @@ function Enlaces({ items, alNavegar }: { items: ItemNav[]; alNavegar?: () => voi
               onClick={alNavegar}
               aria-current={activo ? "page" : undefined}
               className={cx(
-                "relative flex min-h-[52px] items-center gap-4 pr-4 pl-8 text-[17px] font-semibold transition-colors",
+                "relative flex min-h-[52px] items-center gap-4 pr-4 pl-8 text-[18px] font-semibold transition-colors",
                 "before:absolute before:inset-y-2 before:left-0 before:w-1.5 before:rounded-r-[10px] before:transition-colors",
                 activo ? "text-luvio before:bg-luvio" : "text-tinta-3 before:bg-transparent hover:text-tinta",
               )}
@@ -70,7 +71,7 @@ function BotonCambiar() {
     <form action={cambiarDeUsuario}>
       <button
         type="submit"
-        className="presionable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-luvio-suave px-4 text-[16px] font-semibold text-luvio-hondo hover:bg-[#dfe2fd]"
+        className="presionable inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-luvio-suave px-3 text-[16px] font-semibold whitespace-nowrap text-luvio-hondo hover:bg-[#dfe2fd]"
       >
         <LogOut aria-hidden size={18} strokeWidth={2} /> Cambiar de usuario
       </button>
@@ -85,7 +86,7 @@ function TarjetaOperador({ operador }: { operador: Props["operador"] }) {
         <Avatar avatar={operador.avatar} nombre={operador.nombre} tam={44} />
         <div className="min-w-0">
           <p className="truncate font-semibold">{operador.nombre}</p>
-          <p className="text-[14px] text-tinta-2">{NOMBRE_ROL_TITULO[operador.rol]}</p>
+          <p className="text-[15px] text-tinta-2">{NOMBRE_ROL_TITULO[operador.rol]}</p>
         </div>
       </div>
       <BotonCambiar />
@@ -99,12 +100,12 @@ export function BarraSuperior({ restaurante, fecha, operador }: { restaurante: s
     <header className="sticky top-0 z-20 hidden h-[88px] items-center justify-between gap-6 border-b border-cielo-2 bg-white px-10 lg:flex">
       <div className="min-w-0">
         <p className="truncate text-[22px] leading-tight font-bold tracking-[-0.015em] text-tinta">{restaurante}</p>
-        <p className="text-[15px] text-tinta-3 first-letter:uppercase">{fecha}</p>
+        <p className="text-[16px] text-tinta-3 first-letter:uppercase">{fecha}</p>
       </div>
       <div className="flex shrink-0 items-center gap-3">
         <div className="text-right leading-tight">
           <p className="font-semibold text-tinta">{operador.nombre}</p>
-          <p className="text-[14px] text-tinta-3">{NOMBRE_ROL_TITULO[operador.rol]}</p>
+          <p className="text-[15px] text-tinta-3">{NOMBRE_ROL_TITULO[operador.rol]}</p>
         </div>
         <Avatar avatar={operador.avatar} nombre={operador.nombre} tam={50} />
       </div>
@@ -138,8 +139,8 @@ export function MenuLateral({ items, restaurante, operador }: Props) {
         <div className="flex min-w-0 items-center gap-3">
           <Avatar avatar={operador.avatar} nombre={operador.nombre} tam={40} />
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-[15px] font-semibold">{operador.nombre}</p>
-            <p className="truncate text-[13px] text-tinta-2">{restaurante}</p>
+            <p className="truncate text-[16px] font-semibold">{operador.nombre}</p>
+            <p className="truncate text-[14px] text-tinta-2">{restaurante}</p>
           </div>
         </div>
         <button

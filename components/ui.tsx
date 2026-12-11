@@ -18,7 +18,7 @@ const VARIANTES: Record<Variante, string> = {
 };
 
 const BASE_BOTON =
-  "presionable inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[16px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 select-none whitespace-nowrap";
+  "presionable inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[17px] font-semibold disabled:cursor-not-allowed disabled:opacity-50 select-none whitespace-nowrap";
 
 export function claseBoton(v: Variante = "principal", extra?: string) {
   return cx(BASE_BOTON, VARIANTES[v], extra);
@@ -64,13 +64,13 @@ export function Encabezado({
         {volver && (
           <Link
             href={volver.href}
-            className="presionable mb-4 inline-flex min-h-12 items-center gap-2 rounded-full px-1 text-[16px] font-semibold text-luvio hover:text-luvio-hondo"
+            className="presionable mb-4 inline-flex min-h-12 items-center gap-2 rounded-full px-1 text-[17px] font-semibold text-luvio hover:text-luvio-hondo"
           >
             <span aria-hidden>←</span> {volver.texto}
           </Link>
         )}
         <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] text-balance text-tinta [overflow-wrap:anywhere] sm:text-[32px]">{titulo}</h1>
-        <p className="mt-2 text-[16px] leading-relaxed text-tinta-2 sm:text-[17px]">
+        <p className="mt-2 text-[17px] leading-relaxed text-tinta-2 sm:text-[18px]">
           {antes}
           <strong className="font-semibold text-tinta">{clave}</strong>
           {despues}
@@ -87,7 +87,7 @@ export function Seccion({ titulo, descripcion, children, acciones, className }: 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-2xl">
           <h2 className="text-[21px] leading-tight font-bold tracking-[-0.015em]">{titulo}</h2>
-          {descripcion && <p className="mt-1.5 text-[16px] text-tinta-2">{descripcion}</p>}
+          {descripcion && <p className="mt-1.5 text-[17px] text-tinta-2">{descripcion}</p>}
         </div>
         {acciones && <div className="flex flex-wrap gap-2">{acciones}</div>}
       </div>
@@ -97,7 +97,7 @@ export function Seccion({ titulo, descripcion, children, acciones, className }: 
 }
 
 export const claseEntrada =
-  "w-full min-h-12 rounded-full border border-cielo-2 bg-white px-5 text-[17px] text-tinta placeholder:text-tinta-3 focus:border-luvio focus:outline-none focus:ring-4 focus:ring-luvio/15 disabled:bg-cielo disabled:text-tinta-2";
+  "w-full min-h-12 rounded-full border border-cielo-2 bg-white px-5 text-[18px] text-tinta placeholder:text-tinta-3 focus:border-luvio focus:outline-none focus:ring-4 focus:ring-luvio/15 disabled:bg-cielo disabled:text-tinta-2";
 
 /** Campo con etiqueta visible, ayuda debajo y error junto al campo. */
 export function Campo({
@@ -117,13 +117,13 @@ export function Campo({
 }) {
   return (
     <div className={cx("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="px-1 text-[16px] font-semibold text-tinta">
+      <label htmlFor={htmlFor} className="px-1 text-[17px] font-semibold text-tinta">
         {etiqueta}
       </label>
       {children}
-      {ayuda && <p className="px-1 text-[15px] leading-snug text-tinta-2">{ayuda}</p>}
+      {ayuda && <p className="px-1 text-[16px] leading-snug text-tinta-2">{ayuda}</p>}
       {error && (
-        <p role="alert" className="px-1 text-[15px] font-semibold text-mal">
+        <p role="alert" className="px-1 text-[16px] font-semibold text-mal">
           {error}
         </p>
       )}
@@ -160,7 +160,7 @@ export function Pildora({ tono = "cielo", children, className }: { tono?: "cielo
     gris: "bg-[#eef1f5] text-tinta-2",
   };
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-semibold whitespace-nowrap", tonos[tono], className)}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-semibold whitespace-nowrap", tonos[tono], className)}>
       {children}
     </span>
   );
@@ -222,5 +222,5 @@ export function Aviso({ tono = "luvio", children }: { tono?: "luvio" | "bien" | 
     atento: "bg-atento-suave text-atento",
     mal: "bg-mal-suave text-mal",
   };
-  return <div role={tono === "mal" ? "alert" : "status"} className={cx("rounded-[20px] px-5 py-4 text-[16px] font-medium", tonos[tono])}>{children}</div>;
+  return <div role={tono === "mal" ? "alert" : "status"} className={cx("rounded-[20px] px-5 py-4 text-[17px] font-medium", tonos[tono])}>{children}</div>;
 }

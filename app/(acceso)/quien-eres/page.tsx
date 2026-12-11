@@ -27,7 +27,7 @@ export default async function PaginaQuienEres({ searchParams }: PageProps<"/quie
   return (
     <div className="mx-auto w-full max-w-5xl">
       <header className="entrada mb-8 max-w-3xl">
-        <p className="mb-2 text-[16px] font-semibold text-tinta-2">{restaurante.nombre}</p>
+        <p className="mb-2 text-[17px] font-semibold text-tinta-2">{restaurante.nombre}</p>
         <h1 className="text-[44px] leading-[1.02] font-bold tracking-[-0.035em] sm:text-[60px]">¿Quién eres?</h1>
         <p className="mt-4 text-[19px] text-tinta-2">
           Toca tu foto y escribe tu PIN. Así <span className="resaltado font-semibold">todo lo que hagas queda a tu nombre</span>. Ej.: si

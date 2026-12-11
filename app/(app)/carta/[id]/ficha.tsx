@@ -65,7 +65,7 @@ export function FichaCostos({ productoId, editar, inicial, grupos, datos }: { pr
                 ponerEnDireccion({ canal: x.codigos[0] });
               }}
               className={cx(
-                "presionable inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap",
+                "presionable inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[16px] font-semibold whitespace-nowrap",
                 x.clave === g.clave ? "bg-luvio text-white" : "text-tinta-2 hover:bg-white hover:text-tinta",
               )}
             >
@@ -133,7 +133,7 @@ export function FichaCostos({ productoId, editar, inicial, grupos, datos }: { pr
             {f.precio === null ? (
               <p className="text-tinta-2">Sin precio en este canal.</p>
             ) : (
-              <dl className="num grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-[16px] [&_dt]:whitespace-normal">
+              <dl className="num grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-[17px] [&_dt]:whitespace-normal">
                 <dt className="text-tinta-2">IGV e IPM incluidos en el precio ({pct(f.tasa_total_pct)})</dt>
                 <dd className="text-right">{sol(f.impuesto)}</dd>
                 <dt className="text-tinta-2">
@@ -175,9 +175,9 @@ function Bloque({ numero, titulo, total, children }: { numero: number; titulo: s
 function Tabla({ cabecera, filas }: { cabecera: string[]; filas: React.ReactNode[][] }) {
   return (
     <div className="-mx-2 overflow-x-auto px-2">
-      <table className="w-full min-w-[520px] text-[15px]">
+      <table className="w-full min-w-[520px] text-[16px]">
         <thead>
-          <tr className="text-left text-[13px] font-semibold tracking-wide text-tinta-3 uppercase">
+          <tr className="text-left text-[14px] font-semibold tracking-wide text-tinta-3 uppercase">
             {cabecera.map((c, i) => (
               <th key={c} scope="col" className={cx("pb-2 font-semibold", i > 0 && "text-right")}>
                 {c}
@@ -224,7 +224,7 @@ function Cascada({ f, canal }: { f: FilaReal; canal: string }) {
         <h2 className="text-[20px] leading-tight font-bold tracking-[-0.02em]">Resumen en {canal}</h2>
         <SemaforoReal semaforo={f.semaforo} />
       </div>
-      <dl className="num flex flex-col text-[16px]">
+      <dl className="num flex flex-col text-[17px]">
         {filas.map(([etq, v, resta], i) => (
           <div key={etq} className={cx("flex items-baseline justify-between gap-4 py-2", i > 0 && "border-t border-cielo-2/70")}>
             <dt className={resta ? "text-tinta-2" : "font-semibold"}>
@@ -240,7 +240,7 @@ function Cascada({ f, canal }: { f: FilaReal; canal: string }) {
           <dt className="font-bold">= Ganancia neta real</dt>
           <dd className="text-right">
             <span className={cx("block text-[26px] leading-none font-bold tracking-[-0.02em]", pierde && "text-mal")}>{sol(f.ganancia)}</span>
-            <span className="mt-1 block text-[14px] text-tinta-2">{pctCorto(f.margen_pct)} de margen neto</span>
+            <span className="mt-1 block text-[15px] text-tinta-2">{pctCorto(f.margen_pct)} de margen neto</span>
           </dd>
         </div>
       </dl>
@@ -301,7 +301,7 @@ function Simulador({
   return (
     <Tarjeta>
       <h2 className="text-[20px] leading-tight font-bold tracking-[-0.02em]">¿Cuánto gano si cambio el precio?</h2>
-      <p className="mt-1 text-[15px] text-tinta-2">Prueba un precio para {grupo.nombre}. No cambia el precio real hasta que lo apliques.</p>
+      <p className="mt-1 text-[16px] text-tinta-2">Prueba un precio para {grupo.nombre}. No cambia el precio real hasta que lo apliques.</p>
       <form onSubmit={aplicar} className="mt-4 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5">
           <span className="px-1 font-semibold">Precio de prueba (S/)</span>
@@ -316,7 +316,7 @@ function Simulador({
                 <span className="font-semibold">Ganarías</span>
                 <span className={cx("num text-[24px] leading-none font-bold", sim.ganancia < 0 && "text-mal")}>{sol(sim.ganancia)}</span>
               </div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[15px] text-tinta-2">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[16px] text-tinta-2">
                 <SemaforoReal semaforo={sim.semaforo} margen={sim.margen} />
                 {cambiado && (
                   <span className={cx("num font-semibold", diferencia >= 0 ? "text-bien" : "text-mal")}>

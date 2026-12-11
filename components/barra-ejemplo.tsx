@@ -26,7 +26,7 @@ export function BarraEjemplo({ puedeBorrar }: { puedeBorrar: boolean }) {
   }
 
   return (
-    <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[22px] border border-atento/25 bg-atento-suave/70 px-4 py-2.5 text-[15px] sm:px-5">
+    <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[22px] border border-atento/25 bg-atento-suave/70 px-4 py-2.5 text-[16px] sm:px-5">
       <p className="min-w-0 text-tinta-2">
         <span className="font-semibold text-tinta">Estás viendo datos de ejemplo.</span> Bórralos cuando quieras cargar tu carta real.
       </p>

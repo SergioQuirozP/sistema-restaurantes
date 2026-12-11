@@ -32,7 +32,7 @@ const AYUDA_ROL: Record<Rol, string> = {
 function ElegirAvatar({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
   return (
     <fieldset>
-      <legend className="px-1 text-[16px] font-semibold">Foto</legend>
+      <legend className="px-1 text-[17px] font-semibold">Foto</legend>
       <div className="mt-2 flex flex-wrap gap-2">
         {AVATARES.map((a) => (
           <button
@@ -127,7 +127,7 @@ export function Usuarios({ personas, rolActual }: { personas: PersonaFila[]; rol
                 />
                 <span>
                   <span className="block font-semibold">No tiene correo, solo usará su PIN</span>
-                  <span className="mt-0.5 block text-[15px] text-tinta-2">
+                  <span className="mt-0.5 block text-[16px] text-tinta-2">
                     Lo normal para mozos y cocina: usan el equipo del local, que ya tiene la sesión abierta.
                   </span>
                 </span>
@@ -174,7 +174,7 @@ export function Usuarios({ personas, rolActual }: { personas: PersonaFila[]; rol
                       {bloqueado && <Pildora tono="mal">PIN bloqueado</Pildora>}
                       <DatoEjemplo si={p.es_ejemplo} />
                     </p>
-                    <p className="text-[15px] text-tinta-2">
+                    <p className="text-[16px] text-tinta-2">
                       <span className="font-semibold text-tinta">{NOMBRE_ROL_TITULO[p.rol]}</span>
                       <span className="block [overflow-wrap:anywhere]">{p.correo && !p.correo.endsWith("@sin-correo.local") ? p.correo : "Solo entra con PIN"}</span>
                     </p>

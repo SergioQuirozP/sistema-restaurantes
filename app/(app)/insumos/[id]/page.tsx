@@ -114,13 +114,13 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
                     className="presionable flex min-h-12 items-center justify-between gap-3 rounded-[18px] bg-white/75 px-4 py-2 hover:bg-white"
                   >
                     <span className="font-semibold [overflow-wrap:anywhere]">{u.producto}</span>
-                    <span className="shrink-0 text-[14px] text-tinta-2">{u.via === "directo" ? "Directo" : u.via === "combo" ? "Dentro de un combo" : u.via.replace("sub-receta", "En")}</span>
+                    <span className="shrink-0 text-[15px] text-tinta-2">{u.via === "directo" ? "Directo" : u.via === "combo" ? "Dentro de un combo" : u.via.replace("sub-receta", "En")}</span>
                   </Link>
                 </li>
               ))}
             </ul>
             {subs.length > 0 && (
-              <p className="mt-3 text-[15px] text-tinta-2">
+              <p className="mt-3 text-[16px] text-tinta-2">
                 Sub-recetas:{" "}
                 {subs.map((x, k) => (
                   <span key={x.id}>

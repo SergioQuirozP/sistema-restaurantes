@@ -21,7 +21,7 @@ test.describe("Bloque A: ingreso, roles, configuración y bitácora", () => {
     await expect(page).toHaveURL(/mostrador\/pedido\?canal=mesas/);
     const menu = page.getByRole("navigation").first();
     await expect(menu.getByRole("link", { name: "Mostrador", exact: true })).toBeVisible();
-    for (const n of ["Inicio", "Carta y Costos", "Despensa", "Configuración"]) {
+    for (const n of ["Inicio", "Carta y Costos", "Despensa", "Calendario", "Configuración"]) {
       await expect(menu.getByRole("link", { name: n, exact: true })).toHaveCount(0);
     }
     await expect(page.getByRole("link", { name: "Caja" })).toHaveCount(0);
@@ -31,10 +31,10 @@ test.describe("Bloque A: ingreso, roles, configuración y bitácora", () => {
     await expect(page).toHaveURL(/\/mostrador\/pedido/);
   });
 
-  test("el menú del admin tiene exactamente 5 apartados", async ({ page }) => {
+  test("el menú del admin tiene exactamente 6 apartados", async ({ page }) => {
     await entrar(page, "admin");
     const menu = page.getByRole("navigation").first();
-    for (const n of ["Inicio", "Mostrador", "Carta y Costos", "Despensa", "Configuración"]) {
+    for (const n of ["Inicio", "Mostrador", "Carta y Costos", "Despensa", "Calendario", "Configuración"]) {
       await expect(menu.getByRole("link", { name: n, exact: true })).toBeVisible();
     }
     for (const n of ["Costeo", "Insumos", "Sub-recetas", "Proveedores", "Importar Excel", "Bitácora"]) {

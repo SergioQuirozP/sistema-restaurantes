@@ -22,7 +22,7 @@ export function InterruptorAgotado({ productoId, agotado, nombre, compacto = fal
       }
       className={cx(
         "presionable inline-flex items-center self-start rounded-full font-semibold",
-        compacto ? "min-h-11 gap-2.5 px-3 text-[15px]" : "min-h-12 gap-3 px-4",
+        compacto ? "min-h-11 gap-2.5 px-3 text-[16px]" : "min-h-12 gap-3 px-4",
         valor ? "bg-mal-suave text-mal" : "bg-bien-suave text-bien",
       )}
     >

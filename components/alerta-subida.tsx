@@ -20,7 +20,7 @@ export function AlertasSubida({ alertas, compacta = false }: { alertas: AlertaSu
                   <span className="num">{pct(a.subida_pct)}</span>: de <span className="num">{costoPorUnidadGrande(a.antes, a.unidad)}</span> a{" "}
                   <span className="num">{costoPorUnidadGrande(a.ahora, a.unidad)}</span>.
                 </p>
-                <p className="mt-1 text-[15px] text-tinta-2">
+                <p className="mt-1 text-[16px] text-tinta-2">
                   {a.platos.length === 0
                     ? "Ningún plato de la carta lo usa."
                     : rojos.length > 0
@@ -35,8 +35,8 @@ export function AlertasSubida({ alertas, compacta = false }: { alertas: AlertaSu
                           href={`/carta/${p.producto_id}`}
                           className={
                             p.rojo
-                              ? "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-mal-suave px-3 text-[14px] font-semibold text-mal hover:bg-mal/15"
-                              : "inline-flex min-h-9 items-center rounded-full bg-white/80 px-3 text-[14px] font-semibold text-tinta-2 hover:bg-white"
+                              ? "inline-flex min-h-9 items-center gap-1.5 rounded-full bg-mal-suave px-3 text-[15px] font-semibold text-mal hover:bg-mal/15"
+                              : "inline-flex min-h-9 items-center rounded-full bg-white/80 px-3 text-[15px] font-semibold text-tinta-2 hover:bg-white"
                           }
                         >
                           {p.rojo && <span aria-hidden className="size-2 rounded-full bg-mal" />}
@@ -45,7 +45,7 @@ export function AlertasSubida({ alertas, compacta = false }: { alertas: AlertaSu
                         </Link>
                       </li>
                     ))}
-                    {a.platos.length > 12 && <li className="self-center text-[14px] text-tinta-2">y {a.platos.length - 12} más</li>}
+                    {a.platos.length > 12 && <li className="self-center text-[15px] text-tinta-2">y {a.platos.length - 12} más</li>}
                   </ul>
                 )}
               </div>

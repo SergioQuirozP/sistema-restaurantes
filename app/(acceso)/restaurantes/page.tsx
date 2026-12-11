@@ -28,7 +28,7 @@ export default async function PaginaRestaurantes() {
               >
                 <span className="min-w-0">
                   <span className="block truncate font-[family-name:var(--font-titulo)] text-[24px] font-bold tracking-[-0.02em]">{r.nombre}</span>
-                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[16px] text-tinta-2">
+                  <span className="mt-1 flex flex-wrap items-center gap-2 text-[17px] text-tinta-2">
                     {r.ciudad ?? "Sin ciudad"} · Entras como {NOMBRES_ROL_CORTO[r.rol]} <DatoEjemplo si={r.es_ejemplo} />
                   </span>
                 </span>

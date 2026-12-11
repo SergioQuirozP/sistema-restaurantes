@@ -34,7 +34,7 @@ export function ConExacto({ exacto, children, className }: { exacto: string; chi
       {children}
       <span className="sr-only"> (exacto: {exacto})</span>
       {abierto && (
-        <span role="tooltip" className="hoja absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 rounded-full bg-tinta px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap text-white">
+        <span role="tooltip" className="hoja absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 rounded-full bg-tinta px-3 py-1.5 text-[14px] font-semibold whitespace-nowrap text-white">
           Exacto: {exacto}
         </span>
       )}

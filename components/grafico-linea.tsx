@@ -86,16 +86,16 @@ export function GraficoLinea({
         {marcas.map((v, i) => (
           <g key={i}>
             <line x1={m.izq} x2={ancho - m.der} y1={y(v)} y2={y(v)} stroke="var(--color-cielo-2)" strokeWidth={1} />
-            <text x={m.izq - 8} y={y(v) + 4} textAnchor="end" className="num fill-[var(--color-tinta-3)] text-[12px]">
+            <text x={m.izq - 8} y={y(v) + 4} textAnchor="end" className="num fill-[var(--color-tinta-3)] text-[13px]">
               {soles(v, decimales)}
             </text>
           </g>
         ))}
-        <text x={m.izq} y={alto - 8} className="fill-[var(--color-tinta-3)] text-[12px]">
+        <text x={m.izq} y={alto - 8} className="fill-[var(--color-tinta-3)] text-[13px]">
           {fechaCorta(datos[0].fecha)}
         </text>
         {datos.length > 1 && (
-          <text x={ancho - m.der} y={alto - 8} textAnchor="end" className="fill-[var(--color-tinta-3)] text-[12px]">
+          <text x={ancho - m.der} y={alto - 8} textAnchor="end" className="fill-[var(--color-tinta-3)] text-[13px]">
             {fechaCorta(datos[datos.length - 1].fecha)}
           </text>
         )}
@@ -109,7 +109,7 @@ export function GraficoLinea({
       </svg>
       {a && activo !== null && (
         <div
-          className="pointer-events-none absolute z-10 rounded-[14px] bg-tinta px-3 py-2 text-[14px] text-white shadow-lg"
+          className="pointer-events-none absolute z-10 rounded-[14px] bg-tinta px-3 py-2 text-[15px] text-white shadow-lg"
           style={{ left: `${(x(ts[activo]) / ancho) * 100}%`, top: 32, transform: `translateX(${x(ts[activo]) > ancho * 0.7 ? "-100%" : "8px"})` }}
         >
           <p className="num font-semibold">{soles(a.valor, decimales)}</p>

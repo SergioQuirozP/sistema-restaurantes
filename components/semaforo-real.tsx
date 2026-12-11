@@ -8,7 +8,7 @@ const FONDO = { verde: "bg-bien-suave text-bien", ambar: "bg-atento-suave text-a
 /** Semáforo sobre el margen neto real (después de IGV, receta, empaques y comisión). Color + texto, nunca solo color. */
 export function SemaforoReal({ semaforo, margen, className }: { semaforo: keyof typeof TEXTO; margen?: string | number | null; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[14px] font-semibold whitespace-nowrap", FONDO[semaforo], className)}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[15px] font-semibold whitespace-nowrap", FONDO[semaforo], className)}>
       <span aria-hidden className={cx("size-2.5 rounded-full", PUNTO[semaforo])} />
       {TEXTO[semaforo]}
       {margen !== undefined && margen !== null && semaforo !== "sin_precio" && <span className="num font-medium opacity-80">{pctCorto(margen)}</span>}

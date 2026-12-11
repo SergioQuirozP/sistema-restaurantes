@@ -40,7 +40,7 @@ export function CampoDinamico({
         />
         <span>
           <span className="block font-semibold">{def.etiqueta}</span>
-          {def.ayuda && <span className="mt-0.5 block text-[15px] leading-snug text-tinta-2">{def.ayuda}</span>}
+          {def.ayuda && <span className="mt-0.5 block text-[16px] leading-snug text-tinta-2">{def.ayuda}</span>}
         </span>
       </label>
     );

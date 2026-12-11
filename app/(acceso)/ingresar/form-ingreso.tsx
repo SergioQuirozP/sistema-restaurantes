@@ -20,7 +20,7 @@ export default function FormIngreso() {
           {estado.error}
         </p>
       )}
-      <button type="submit" disabled={cargando} className={claseBoton("principal", "w-full text-[17px]")}>
+      <button type="submit" disabled={cargando} className={claseBoton("principal", "w-full text-[18px]")}>
         {cargando ? "Revisando…" : "Ingresar"}
       </button>
     </form>

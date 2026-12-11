@@ -75,7 +75,7 @@ export function TecladoPin({
           />
         ))}
       </div>
-      <p aria-live="polite" className={cx("min-h-6 text-center text-[16px] font-semibold", error ? "text-mal" : "text-tinta-2")}>
+      <p aria-live="polite" className={cx("min-h-6 text-center text-[17px] font-semibold", error ? "text-mal" : "text-tinta-2")}>
         {error ?? (ocupado ? "Revisando…" : etiqueta)}
       </p>
       <div className="grid grid-cols-3 gap-3">
@@ -117,7 +117,7 @@ function BotonTecla({
       aria-label={etiqueta}
       className={cx(
         "presionable num flex size-[76px] items-center justify-center rounded-full font-[family-name:var(--font-titulo)] font-bold disabled:opacity-40 sm:size-[84px]",
-        suave ? "text-[16px] text-tinta-2 hover:bg-white/70" : "vidrio text-[30px] text-tinta hover:bg-white",
+        suave ? "text-[17px] text-tinta-2 hover:bg-white/70" : "vidrio text-[30px] text-tinta hover:bg-white",
       )}
     >
       {children}

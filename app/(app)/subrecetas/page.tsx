@@ -47,7 +47,7 @@ export default async function Subrecetas() {
         <Vacio titulo="Todavía no tienes sub-recetas" texto="Crea las salsas, aderezos y masas que preparas antes del servicio. Ej.: el aderezo del broaster." />
       ) : (
         <div role="table" aria-label="Sub-recetas" className="flex flex-col gap-2">
-          <div role="row" className={cx("hidden px-5 pb-1 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
+          <div role="row" className={cx("hidden px-5 pb-1 text-[14px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
             <span role="columnheader">Preparación</span>
             <span role="columnheader">Rinde</span>
             <span role="columnheader" className="text-right">Costo</span>
@@ -57,17 +57,17 @@ export default async function Subrecetas() {
           {lista.map((s) => (
             <Link key={s.id} href={`/subrecetas/${s.id}`} role="row" className={cx("fila presionable flex flex-col gap-1 rounded-[18px] px-4 py-3 sm:px-5", COLUMNAS)}>
               <span role="cell" className="font-semibold [overflow-wrap:anywhere]">{s.nombre}</span>
-              <span role="cell" className="num text-[15px] text-tinta-2">
+              <span role="cell" className="num text-[16px] text-tinta-2">
                 <span className="md:hidden">Rinde </span>
                 {cantidadLegible(s.rendimiento_cantidad, s.rendimiento_unidad)}
               </span>
               <span role="cell" className="num font-semibold md:text-right">
                 <ConExacto exacto={exacto(s.costo, s.rendimiento_unidad)}>{costoPorUnidadGrande(s.costo, s.rendimiento_unidad)}</ConExacto>
               </span>
-              <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+              <span role="cell" className="num text-[16px] text-tinta-2 md:text-right">
                 {s.ingredientes} <span className="md:hidden">ingredientes</span>
               </span>
-              <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+              <span role="cell" className="num text-[16px] text-tinta-2 md:text-right">
                 {s.usos === 0 ? "Sin usar" : `${s.usos} ${s.usos === 1 ? "plato" : "platos"}`}
               </span>
             </Link>

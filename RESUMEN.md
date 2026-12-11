@@ -78,3 +78,8 @@ npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 10
 - **Configuración:** Local e impuestos, Canales y pagos, Mesas y estaciones, Gastos fijos, Equipo y PIN, Bitácora (solo lectura, con el nombre exacto del plato, receta o insumo).
 
 Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir caja → salón y Rappi → cocina → cobrar → cerrar → Inicio y Bitácora).
+## Diseño estilo panel y Calendario (11 de diciembre de 2026)
+
+- **Diseño:** fondo gris claro, tarjetas blancas, azul intenso (#1814F3), menú lateral blanco con barra azul en la sección activa, barra superior con el local, la fecha y quién está usando el sistema, pestañas subrayadas. Letras un punto más grandes en todo el sistema (los tickets de 80 mm no cambian).
+- **Inicio:** sin el "Food cost promedio".
+- **Calendario** (menú de 6 apartados; lo usan admin y cajero): vista de mes y de semana, colores por tipo (reunión, compra, junta con proveedor, entrega de insumos, otro), tarjeta de hoy con el próximo evento, resumen de la semana y próximos. Agendar, editar y cancelar (no se borra: queda en la bitácora). Los eventos de ejemplo se van con "Borrar datos de ejemplo".

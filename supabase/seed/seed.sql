@@ -420,3 +420,6 @@ insert into public.gastos_fijos (restaurante_id, categoria, descripcion, monto_m
 
 -- Empaques por canal (para llevar, delivery y apps)
 select private.sembrar_empaques_ejemplo('11111111-1111-4111-8111-111111111111');
+
+-- Agenda de ejemplo del calendario (semana actual)
+select private.sembrar_eventos_ejemplo('11111111-1111-4111-8111-111111111111');

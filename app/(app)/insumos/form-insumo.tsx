@@ -110,7 +110,7 @@ export function FormInsumo({
           </Campo>
         </div>
         {Number(f.cantidad_compra) > 0 && Number(f.precio_compra) >= 0 && f.precio_compra !== "" && (
-          <p className="num mt-3 px-1 text-[15px] text-tinta-2" aria-live="polite">
+          <p className="num mt-3 px-1 text-[16px] text-tinta-2" aria-live="polite">
             Lo compras a <strong className="text-tinta">{sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}</strong>
           </p>
         )}
@@ -118,7 +118,7 @@ export function FormInsumo({
           <input type="checkbox" checked={f.precio_incluye_igv} onChange={set("precio_incluye_igv")} disabled={dis} className="mt-0.5 size-6 shrink-0 accent-[var(--color-luvio)]" />
           <span>
             <span className="block font-semibold">El precio incluye IGV</span>
-            <span className="block text-[15px] text-tinta-2">
+            <span className="block text-[16px] text-tinta-2">
               {credito.usa ? `Como usas crédito fiscal, le quitamos el IGV (${credito.igv} %) para calcular tu costo.` : "Como no usas crédito fiscal, el IGV es parte de tu costo."}
             </span>
           </span>
@@ -151,7 +151,7 @@ export function FormInsumo({
             </div>
           </Campo>
         </div>
-        <p className="mt-5 rounded-[20px] bg-white/80 px-5 py-4 text-[17px]" aria-live="polite">
+        <p className="mt-5 rounded-[20px] bg-white/80 px-5 py-4 text-[18px]" aria-live="polite">
           Después de limpiar, te cuesta{" "}
           <span className="num resaltado font-bold">{vista === null ? "—" : <ConExacto exacto={exacto(vista, f.unidad_uso)}>{costoPorUnidadGrande(vista, f.unidad_uso)}</ConExacto>}</span>
         </p>
@@ -175,7 +175,7 @@ export function FormInsumo({
           <input type="checkbox" checked={f.perecible} onChange={set("perecible")} disabled={dis} className="mt-0.5 size-6 shrink-0 accent-[var(--color-luvio)]" />
           <span>
             <span className="block font-semibold">Se malogra rápido</span>
-            <span className="block text-[15px] text-tinta-2">Ej.: carnes, verduras de hoja.</span>
+            <span className="block text-[16px] text-tinta-2">Ej.: carnes, verduras de hoja.</span>
           </span>
         </label>
       </div>

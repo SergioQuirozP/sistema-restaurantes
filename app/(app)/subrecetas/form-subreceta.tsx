@@ -66,7 +66,7 @@ export function FormSubreceta({
       <div>
         <h3 className="mb-3 text-[20px] font-bold">Ingredientes</h3>
         <EditorReceta items={f.items} onCambio={(items) => setF({ ...f, items })} componentes={componentes} unidades={unidades} deshabilitado={!puedeEditar} excluir={id ?? undefined} />
-        <p className="mt-3 text-right text-[16px] text-tinta-2" aria-live="polite">
+        <p className="mt-3 text-right text-[17px] text-tinta-2" aria-live="polite">
           Cada <strong className="text-tinta">1 {f.rendimiento_unidad}</strong> cuesta{" "}
           <span className="num font-bold text-tinta">{porUnidad === null ? "—" : <ConExacto exacto={exacto(porUnidad, f.rendimiento_unidad)}>{costoPorUnidadGrande(porUnidad, f.rendimiento_unidad)}</ConExacto>}</span>
         </p>

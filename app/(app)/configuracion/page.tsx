@@ -184,8 +184,8 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
                     const n = NIVEL_TEXTO[m?.nivel ?? "no"];
                     return (
                       <td key={r}>
-                        <span className={cx("inline-flex rounded-full px-3 py-1 text-[14px] font-semibold", n.clase)}>{n.texto}</span>
-                        {m?.detalle && <span className="mt-1 block text-[13px] text-tinta-2">{m.detalle}</span>}
+                        <span className={cx("inline-flex rounded-full px-3 py-1 text-[15px] font-semibold", n.clase)}>{n.texto}</span>
+                        {m?.detalle && <span className="mt-1 block text-[14px] text-tinta-2">{m.detalle}</span>}
                       </td>
                     );
                   })}

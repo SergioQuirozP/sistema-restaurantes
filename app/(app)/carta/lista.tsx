@@ -68,7 +68,7 @@ export function ListaCarta({
           id: c.id,
           titulo: (
             <>
-              {c.nombre} <span className="num text-[15px] font-medium text-tinta-2">({por.get(c.id)!.length})</span>
+              {c.nombre} <span className="num text-[16px] font-medium text-tinta-2">({por.get(c.id)!.length})</span>
             </>
           ),
           items: por.get(c.id)!,
@@ -134,7 +134,7 @@ export function ListaCarta({
         )}
       </form>
 
-      <p className="mb-3 px-1 text-[15px] text-tinta-2" aria-live="polite">
+      <p className="mb-3 px-1 text-[16px] text-tinta-2" aria-live="polite">
         <span className="num font-semibold text-tinta">{total}</span> {total === 1 ? "plato" : "platos"}
       </p>
 
@@ -146,7 +146,7 @@ export function ListaCarta({
         />
       ) : (
         <div role="table" aria-label="Carta">
-          <div role="row" className={cx("hidden px-5 pb-2 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", columnas)}>
+          <div role="row" className={cx("hidden px-5 pb-2 text-[14px] font-semibold tracking-wide text-tinta-3 uppercase", columnas)}>
             <span role="columnheader">Plato</span>
             {permisos.agotar ? <span role="columnheader">Estado</span> : <span aria-hidden />}
             {permisos.verCosto && (
@@ -166,7 +166,7 @@ export function ListaCarta({
             estimado={60}
             dosColumnas={false}
             rol="rowgroup"
-            claseTitulo="px-1 text-[17px] font-bold"
+            claseTitulo="px-1 text-[18px] font-bold"
             etiqueta="Platos"
           />
         </div>
@@ -186,7 +186,7 @@ function Fila({ p, permisos, categoria }: { p: ProductoCarta; permisos: Permisos
   const nombre = (
     <span className="flex min-w-0 flex-col">
       <span className="font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
-      <span className="text-[14px] text-tinta-2">{categoria}</span>
+      <span className="text-[15px] text-tinta-2">{categoria}</span>
     </span>
   );
   return (
@@ -222,7 +222,7 @@ function Fila({ p, permisos, categoria }: { p: ProductoCarta; permisos: Permisos
 function Celda({ etiqueta, fuerte, children }: { etiqueta: string; fuerte?: boolean; children: React.ReactNode }) {
   return (
     <span role="cell" className={cx("num flex items-baseline justify-between gap-3 md:block md:text-right", fuerte ? "font-bold" : "text-tinta")}>
-      <span className="text-[14px] font-normal text-tinta-2 md:hidden">{etiqueta}</span>
+      <span className="text-[15px] font-normal text-tinta-2 md:hidden">{etiqueta}</span>
       {children}
     </span>
   );

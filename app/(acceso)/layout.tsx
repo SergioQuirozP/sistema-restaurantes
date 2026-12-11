@@ -7,7 +7,7 @@ export default function LayoutAcceso({ children }: LayoutProps<"/">) {
         <Image src="/iconos/icono.svg" alt="" width={44} height={44} className="rounded-[14px]" priority />
         <div className="leading-tight">
           <p className="font-[family-name:var(--font-titulo)] text-[19px] font-bold tracking-[-0.02em]">Sistema Restaurantes</p>
-          <p className="text-[14px] text-tinta-2">por Luvio Studio</p>
+          <p className="text-[15px] text-tinta-2">por Luvio Studio</p>
         </div>
       </div>
       <main className="flex flex-1 flex-col justify-center py-8">{children}</main>

@@ -74,7 +74,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
   const periodo = PERIODOS.find((p) => p.id === sp.periodo) ?? PERIODOS[0];
 
   const { desde, hasta } = rango(periodo.id);
-  const [filas, [{ v }], [dia]] = await Promise.all([
+  const [filas, [{ v }]] = await Promise.all([
     costeoReal(operador.userId, restaurante.id),
     consultar((c, x) =>
       c.q<{ v: Ventas | null }>(
@@ -82,10 +82,6 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
         periodo.id === "hoy" ? [x.restaurante.id] : [x.restaurante.id, desde, hasta],
       ),
     ),
-    consultar((c, x) => c.q<{ fc: string | null; max: string | null }>(
-      `select avg(food_cost_pct) as fc, max(food_cost_max_pct) as max from costeo_real($1) where canal_codigo in ('salon', 'mostrador') and food_cost_pct is not null`,
-      [x.restaurante.id],
-    )),
   ]);
   const ventas: Ventas = {
     ingresos: Number(v?.ingresos ?? 0),
@@ -110,7 +106,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
     <>
       <header className="entrada mb-6 sm:mb-8">
         <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] sm:text-[32px]">Hola, {primerNombre}</h1>
-        <p className="mt-1 text-[17px] text-tinta-2">Así va tu local {periodo.id === "hoy" ? "hoy" : periodo.id === "semana" ? "esta semana" : "este mes"}.</p>
+        <p className="mt-1 text-[18px] text-tinta-2">Así va tu local {periodo.id === "hoy" ? "hoy" : periodo.id === "semana" ? "esta semana" : "este mes"}.</p>
       </header>
 
       <nav aria-label="Periodo" className="mb-5 flex gap-2 overflow-x-auto pb-1">
@@ -147,14 +143,13 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
         />
       </section>
       {ventas.pedidos === 0 && (
-        <p className="mb-6 px-1 text-[15px] text-tinta-2">
+        <p className="mb-6 px-1 text-[16px] text-tinta-2">
           Todavía no hay ventas en este periodo. Cuando cobres en el Mostrador, aquí aparecen solas.
         </p>
       )}
 
-      <section aria-label="Tu carta" className="entrada-2 mb-8 grid grid-cols-2 gap-3 sm:max-w-xl">
+      <section aria-label="Tu carta" className="entrada-2 mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi titulo="Platos activos" valor={String(activos)} nota={sinPrecio ? `${sinPrecio} sin precio` : "en tu carta"} pequeno href="/carta" />
-        <Kpi titulo="Food cost promedio" valor={dia?.fc == null ? "—" : pct(dia.fc)} nota={dia?.max == null ? "en salón" : `tu límite: ${pct(dia.max)}`} pequeno />
       </section>
 
       <div className="grid gap-5 xl:grid-cols-2">
@@ -166,7 +161,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
             <p className="mt-2 text-tinta-2">Ningún plato te hace perder plata ni está bajo tu margen mínimo. Bien.</p>
           ) : (
             <>
-              <p className="mt-1 text-[15px] text-tinta-2">Platos que dejan poco o te hacen perder en algún canal, ya contando empaques y comisión. Toca uno para arreglarlo.</p>
+              <p className="mt-1 text-[16px] text-tinta-2">Platos que dejan poco o te hacen perder en algún canal, ya contando empaques y comisión. Toca uno para arreglarlo.</p>
               <ul className="mt-4 flex flex-col gap-2">
                 {alertas.slice(0, 6).map((p) => {
                   const f = p.peor!;
@@ -177,7 +172,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                         {pierde ? <TrendingDown className="size-5 shrink-0 text-mal" aria-hidden /> : <AlertTriangle className="size-5 shrink-0 text-atento" aria-hidden />}
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
-                          <span className="block text-[14px] text-tinta-2">
+                          <span className="block text-[15px] text-tinta-2">
                             En {f.canal}: {pierde ? `pierdes ${sol(Math.abs(Number(f.ganancia)))}` : `te quedan ${sol(f.ganancia)}`} por plato
                           </span>
                           <span className="mt-1.5 block sm:hidden">
@@ -212,7 +207,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                 <li key={t.producto_id} className="fila flex items-center gap-3 rounded-[20px] px-4 py-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-luvio-suave font-bold text-luvio-hondo">{i + 1}</span>
                   <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{t.nombre}</span>
-                  <span className="shrink-0 text-right text-[15px]">
+                  <span className="shrink-0 text-right text-[16px]">
                     <span className="block font-bold tabular-nums">{t.cantidad} {t.cantidad === 1 ? "vendido" : "vendidos"}</span>
                     <span className="block text-tinta-2 tabular-nums">te dejaron {sol(t.ganancia)}</span>
                   </span>
@@ -223,7 +218,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
             <p className="mt-2 text-tinta-2">Cuando tus platos tengan receta y precio, aquí verás cuáles te dejan más.</p>
           ) : (
             <>
-              <p className="mt-1 text-[15px] text-tinta-2">Ganancia real por plato en su mejor canal: precio sin IGV, menos insumos, empaques y comisión.</p>
+              <p className="mt-1 text-[16px] text-tinta-2">Ganancia real por plato en su mejor canal: precio sin IGV, menos insumos, empaques y comisión.</p>
               <ol className="mt-4 flex flex-col gap-2">
                 {top.map((p, i) => (
                   <li key={p.id}>
@@ -231,7 +226,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-luvio-suave font-bold text-luvio-hondo">{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
-                        <span className="block text-[14px] text-tinta-2">mejor en {p.mejor!.canal}</span>
+                        <span className="block text-[15px] text-tinta-2">mejor en {p.mejor!.canal}</span>
                       </span>
                       <span className="font-bold tabular-nums">{sol(p.mejor!.ganancia)}</span>
                     </Link>
@@ -249,7 +244,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
 function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href }: { titulo: string; valor: string; nota?: string; destacado?: boolean; negativo?: boolean; pequeno?: boolean; href?: string }) {
   const cuerpo = (
     <>
-      <p className={cx("text-[15px] font-semibold", destacado ? "text-white/85" : "text-tinta-2")}>{titulo}</p>
+      <p className={cx("text-[16px] font-semibold", destacado ? "text-white/85" : "text-tinta-2")}>{titulo}</p>
       <p
         className={cx(
           "num mt-1 font-[family-name:var(--font-titulo)] leading-[1.05] font-bold tracking-[-0.03em] [overflow-wrap:anywhere]",
@@ -259,7 +254,7 @@ function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href }: { titu
       >
         {valor}
       </p>
-      {nota && <p className={cx("mt-1 text-[14px]", destacado ? "text-white/85" : "text-tinta-2")}>{nota}</p>}
+      {nota && <p className={cx("mt-1 text-[15px]", destacado ? "text-white/85" : "text-tinta-2")}>{nota}</p>}
     </>
   );
   const clase = cx(

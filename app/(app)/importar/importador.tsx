@@ -46,7 +46,7 @@ export function Importador() {
           )}
         >
           <span className="text-[18px] font-semibold [overflow-wrap:anywhere]">{archivo ? archivo.name : "Elige el archivo .xlsx"}</span>
-          <span className="text-[15px] text-tinta-2">{archivo ? `${(archivo.size / 1024).toFixed(0)} KB · toca para cambiarlo` : "La plantilla de Luvio con tus datos"}</span>
+          <span className="text-[16px] text-tinta-2">{archivo ? `${(archivo.size / 1024).toFixed(0)} KB · toca para cambiarlo` : "La plantilla de Luvio con tus datos"}</span>
         </label>
         <input
           ref={entrada}
@@ -74,7 +74,7 @@ export function Importador() {
           <p className="mt-1 text-tinta-2">Corrígelos en tu Excel y vuelve a subirlo. Están todos juntos para que los arregles de una vez.</p>
           <ol className="mt-4 flex flex-col gap-2" aria-label="Errores del archivo">
             {resultado.errores.map((e, i) => (
-              <li key={i} className="rounded-[18px] bg-mal-suave/60 px-4 py-3 text-[16px] [overflow-wrap:anywhere]">
+              <li key={i} className="rounded-[18px] bg-mal-suave/60 px-4 py-3 text-[17px] [overflow-wrap:anywhere]">
                 {textoError(e)}
               </li>
             ))}
@@ -97,7 +97,7 @@ export function Importador() {
           </p>
           <ul className="mt-4 flex flex-wrap gap-2">
             {Object.entries(ok.resumen).map(([k, r]) => (
-              <li key={k} className="num rounded-full bg-white/80 px-4 py-2 text-[15px]">
+              <li key={k} className="num rounded-full bg-white/80 px-4 py-2 text-[16px]">
                 <strong>{k}</strong>: {r.creados > 0 && `${r.creados} nuevos`}
                 {r.creados > 0 && (r.actualizados > 0 || r.iguales > 0) && " · "}
                 {r.actualizados > 0 && `${r.actualizados} con cambios`}
@@ -130,7 +130,7 @@ export function Importador() {
                     <tr key={v.producto}>
                       <td className="[overflow-wrap:anywhere]">
                         <span className="font-semibold">{v.producto}</span>
-                        {v.nuevo && <span className="ml-2 rounded-full bg-luvio-suave px-2 py-0.5 text-[13px] font-semibold text-luvio">Nuevo</span>}
+                        {v.nuevo && <span className="ml-2 rounded-full bg-luvio-suave px-2 py-0.5 text-[14px] font-semibold text-luvio">Nuevo</span>}
                       </td>
                       <td className="num text-right">{sol(v.costo)}</td>
                       <td className="num text-right">
@@ -138,7 +138,7 @@ export function Importador() {
                       </td>
                       <td className={cx("num text-right font-semibold", v.food_cost_max === null ? "text-tinta-3" : v.sobre_umbral ? "text-mal" : v.food_cost_max > ok.umbral - 5 ? "text-atento" : "text-bien")}>
                         {v.food_cost_max === null ? "—" : pct(v.food_cost_max)}
-                        {v.sobre_umbral && <span className="block text-[13px] font-normal">pasa tu límite de {ok.umbral} %</span>}
+                        {v.sobre_umbral && <span className="block text-[14px] font-normal">pasa tu límite de {ok.umbral} %</span>}
                       </td>
                     </tr>
                   ))}

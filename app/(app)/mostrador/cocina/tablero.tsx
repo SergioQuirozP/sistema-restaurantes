@@ -61,7 +61,7 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
               key={e.id}
               href={e.id ? `/mostrador/cocina?estacion=${e.id}` : "/mostrador/cocina"}
               aria-current={(estacion ?? "") === e.id ? "page" : undefined}
-              className={cx("presionable inline-flex min-h-11 items-center rounded-full px-4 text-[15px] font-semibold", (estacion ?? "") === e.id ? "bg-luvio text-white" : "bg-white/80 text-tinta-2 hover:text-tinta")}
+              className={cx("presionable inline-flex min-h-11 items-center rounded-full px-4 text-[16px] font-semibold", (estacion ?? "") === e.id ? "bg-luvio text-white" : "bg-white/80 text-tinta-2 hover:text-tinta")}
             >
               {e.nombre}
             </Link>
@@ -75,7 +75,7 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
           return (
             <section key={col.id} aria-label={col.texto} className="flex min-w-0 flex-col gap-3">
               <h2 className="flex items-center gap-2 px-1 text-[18px] font-bold">
-                {col.texto} <span className="rounded-full bg-white px-2.5 py-0.5 text-[14px] tabular-nums">{lista.length}</span>
+                {col.texto} <span className="rounded-full bg-white px-2.5 py-0.5 text-[15px] tabular-nums">{lista.length}</span>
               </h2>
               {lista.length === 0 && <p className="rounded-[24px] bg-white/50 px-4 py-8 text-center text-tinta-2">Nada por aquí.</p>}
               {lista.map((k) => {
@@ -97,7 +97,7 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
                       </div>
                       <span
                         className={cx(
-                          "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[15px] font-bold tabular-nums",
+                          "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[16px] font-bold tabular-nums",
                           tono === "mal" ? "bg-mal text-white" : tono === "atento" ? "bg-atento-suave text-atento" : tono === "bien" ? "bg-bien-suave text-bien" : "bg-white text-tinta",
                         )}
                       >
@@ -107,16 +107,16 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
                     <ul className="flex flex-col gap-1.5">
                       {k.items.map((i, n) => (
                         <li key={n} className={cx(i.anulado && "text-tinta-3 line-through")}>
-                          <p className="text-[17px] font-semibold">
+                          <p className="text-[18px] font-semibold">
                             {i.cantidad} × {i.nombre}
                             {i.anulado && " (anulado)"}
                           </p>
-                          {i.extras.length > 0 && <p className="text-[15px] text-tinta-2">+ {i.extras.join(", ")}</p>}
-                          {i.nota && <p className="text-[15px] font-semibold text-atento">» {i.nota}</p>}
+                          {i.extras.length > 0 && <p className="text-[16px] text-tinta-2">+ {i.extras.join(", ")}</p>}
+                          {i.nota && <p className="text-[16px] font-semibold text-atento">» {i.nota}</p>}
                         </li>
                       ))}
                     </ul>
-                    {k.nota && <p className="rounded-2xl bg-atento-suave px-3 py-2 text-[15px] font-semibold text-atento">Nota: {k.nota}</p>}
+                    {k.nota && <p className="rounded-2xl bg-atento-suave px-3 py-2 text-[16px] font-semibold text-atento">Nota: {k.nota}</p>}
                     <div className="flex gap-2">
                       {puedeCambiar && col.siguiente && (
                         <button
@@ -128,7 +128,7 @@ export function TableroCocina({ comandas, estaciones, estacion, umbral, puedeCam
                         </button>
                       )}
                       {puedeCambiar && col.id !== "pendiente" && (
-                        <button onClick={() => avanzar(k.id, col.id === "listo" ? "preparacion" : "pendiente")} disabled={pendiente} className="presionable min-h-12 rounded-full bg-white px-4 text-[15px] font-semibold text-tinta-2">
+                        <button onClick={() => avanzar(k.id, col.id === "listo" ? "preparacion" : "pendiente")} disabled={pendiente} className="presionable min-h-12 rounded-full bg-white px-4 text-[16px] font-semibold text-tinta-2">
                           Regresar
                         </button>
                       )}

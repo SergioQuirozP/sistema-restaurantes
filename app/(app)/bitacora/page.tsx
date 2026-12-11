@@ -113,7 +113,7 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
     <div>
       <Encabezado titulo="Configuración" proposito={PROPOSITO_CONFIG.proposito} clave={PROPOSITO_CONFIG.clave} />
       <Pestanas items={PESTANAS_CONFIG} activa="bitacora" etiqueta="Secciones de configuración" />
-      <p className="mb-5 max-w-3xl px-1 text-[16px] text-tinta-2">
+      <p className="mb-5 max-w-3xl px-1 text-[17px] text-tinta-2">
         Aquí queda <strong className="font-semibold text-tinta">quién cambió qué y cuándo</strong>, con el antes y el después. Es solo de lectura: nadie la puede borrar ni deshacer.
       </p>
 
@@ -187,7 +187,7 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
                         <div className="min-w-0">
                           <p className="font-semibold [overflow-wrap:anywhere]">{d.titulo}</p>
                           {d.cambios.length > 0 && (
-                            <ul className="mt-1.5 flex flex-col gap-0.5 text-[15px] text-tinta-2">
+                            <ul className="mt-1.5 flex flex-col gap-0.5 text-[16px] text-tinta-2">
                               {d.cambios.map((c, i) => (
                                 <li key={i} className="num [overflow-wrap:anywhere]">
                                   {c}
@@ -195,15 +195,15 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
                               ))}
                             </ul>
                           )}
-                          {f.motivo && <p className="mt-2 text-[15px] text-tinta-2">Motivo: <span className="font-semibold text-tinta">{f.motivo}</span></p>}
+                          {f.motivo && <p className="mt-2 text-[16px] text-tinta-2">Motivo: <span className="font-semibold text-tinta">{f.motivo}</span></p>}
                         </div>
-                        <div className="flex shrink-0 flex-wrap items-center gap-2 text-[14px] text-tinta-2 sm:flex-col sm:items-end">
+                        <div className="flex shrink-0 flex-wrap items-center gap-2 text-[15px] text-tinta-2 sm:flex-col sm:items-end">
                           <span className="num font-semibold text-tinta">{hora(f.creado_en)}</span>
                           <span>
                             {f.usuario_nombre}
                             {f.rol ? ` · ${NOMBRE_ROL_TITULO[f.rol] ?? f.rol}` : ""}
                           </span>
-                          {f.dispositivo && <Pildora tono="gris" className="text-[12px]">{f.dispositivo}</Pildora>}
+                          {f.dispositivo && <Pildora tono="gris" className="text-[13px]">{f.dispositivo}</Pildora>}
                         </div>
                       </div>
                     </li>

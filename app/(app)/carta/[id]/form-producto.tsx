@@ -213,7 +213,7 @@ export function FormProducto({
                       />
                       <span className="min-w-0">
                         <span className="block font-semibold [overflow-wrap:anywhere]">{g.nombre}</span>
-                        <span className="block text-[15px] text-tinta-2 [overflow-wrap:anywhere]">{g.detalle}</span>
+                        <span className="block text-[16px] text-tinta-2 [overflow-wrap:anywhere]">{g.detalle}</span>
                       </span>
                     </label>
                   </li>
@@ -262,7 +262,7 @@ export function FormProducto({
                   <li key={c.canal_id} className="grid items-center gap-3 rounded-[22px] bg-white/80 p-3 sm:grid-cols-[minmax(0,1fr)_160px_minmax(0,1.2fr)]">
                     <label htmlFor={`precio-${c.canal_id}`} className="font-semibold">
                       {c.canal}
-                      {c.comision > 0 && <span className="block text-[14px] font-normal text-tinta-2">Comisión {pct(c.comision)}</span>}
+                      {c.comision > 0 && <span className="block text-[15px] font-normal text-tinta-2">Comisión {pct(c.comision)}</span>}
                     </label>
                     <div className="relative">
                       <span className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 font-semibold text-tinta-2">S/</span>
@@ -276,7 +276,7 @@ export function FormProducto({
                         onChange={(e) => setPrecios(precios.map((x, k) => (k === i ? { ...x, precio: e.target.value } : x)))}
                       />
                     </div>
-                    <p className="num flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-tinta-2">
+                    <p className="num flex flex-wrap items-center gap-x-4 gap-y-1 text-[16px] text-tinta-2">
                       {ganas === null ? (
                         <span>No se vende en este canal</span>
                       ) : (
@@ -315,7 +315,7 @@ export function FormProducto({
                 )}
               </div>
             )}
-            <p className="mt-3 text-[14px] text-tinta-2">Cálculo rápido: no incluye la comisión del medio de pago. El número exacto está en Costeo.</p>
+            <p className="mt-3 text-[15px] text-tinta-2">Cálculo rápido: no incluye la comisión del medio de pago. El número exacto está en Costeo.</p>
           </Tarjeta>
         </form>
       )}

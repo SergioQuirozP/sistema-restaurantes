@@ -213,7 +213,7 @@ export function EditorMesas({ zonas, mesas: iniciales, puedeEditar }: { zonas: Z
             }}
           >
             <span className="num font-[family-name:var(--font-titulo)] text-[clamp(13px,2.2vw,22px)] leading-none font-bold">{m.numero}</span>
-            <span className="num hidden text-[12px] opacity-80 sm:block">{m.capacidad} pers.</span>
+            <span className="num hidden text-[13px] opacity-80 sm:block">{m.capacidad} pers.</span>
           </button>
         ))}
       </div>

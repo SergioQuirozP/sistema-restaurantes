@@ -34,6 +34,7 @@ export const NOMBRE_TABLA: Record<string, string> = {
   categorias_carta: "Categoría",
   producto_empaques: "Empaque",
   gastos_fijos: "Gasto fijo",
+  eventos: "Evento del calendario",
   productos: "Producto",
   producto_items: "Receta",
   producto_precios: "Precio",
@@ -118,7 +119,7 @@ function valor(campo: string, v: unknown): string {
 
 export function nombreDe(f: FilaBitacora): string | null {
   const d = { ...(f.antes ?? {}), ...(f.despues ?? {}) };
-  for (const k of ["nombre", "nombre_visible", "texto", "producto"]) {
+  for (const k of ["nombre", "nombre_visible", "texto", "producto", "titulo"]) {
     if (typeof d[k] === "string" && d[k]) return d[k] as string;
   }
   if (d.numero) return `Mesa ${d.numero}`;
