@@ -61,3 +61,20 @@ npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 10
 
 - Con `.env.local` presente, `npm run dev` usa Supabase. Sus usuarios de ejemplo están en `CREDENCIALES-TEMPORALES-NUBE.txt` (no se sube).
 - Para trabajar y correr las pruebas con la base local, renombra `.env.local` a `.env.local.off` y reinicia `npm run dev`. Las pruebas usan `CREDENCIALES-TEMPORALES.txt`.
+## Sistema unificado (prompt 1 rediseñado + prompt 2)
+
+**Menú de 5 apartados:** Inicio, Mostrador, Carta y Costos, Despensa y Configuración. Cada rol entra directo a lo suyo: el admin al Inicio, el cajero a Tomar pedido (y Caja), el mozo a Mesas y cocina a sus comandas.
+
+- **Carta y Costos:** una fila por plato (costo, precio de salón, ganancia neta y semáforo), con buscador, categorías y "Solo alertas". La ficha de cada plato muestra por canal: ingredientes, sub-recetas, empaques (editables por canal), IGV y comisiones, el resumen en cascada hasta la ganancia neta real y un simulador de precio. El semáforo mide el margen neto real (Configuración → Local e impuestos → Alertas y semáforo).
+- **Despensa:** Insumos, Sub-recetas y Proveedores en pestañas; aviso cuando un insumo sube y qué platos afecta.
+- **Mostrador:**
+  - Tomar pedido por canal con su precio, mesas con estado y tiempo, extras obligatorios y opcionales, notas de cocina, agotados bloqueados.
+  - Cobro en efectivo con vuelto, Yape, Plin, tarjeta o mixto. Anular pide motivo; después de cobrar, solo un admin o con su PIN. Todo queda en la bitácora.
+  - Cocina en vivo (se actualiza cada 5 s) por estación, con alerta ámbar y roja según los minutos configurados.
+  - Caja con apertura, caja chica y cierre por medio de pago (esperado, contado y diferencia), respetando la hora en que termina el día.
+  - Ticket, comanda y cierre en formato de 80 mm.
+- **Costo congelado:** al cobrar, cada plato guarda impuestos, insumos, empaques, comisión y ganancia de ese momento; si mañana sube un insumo, las ventas pasadas no cambian.
+- **Inicio:** saludo, ingresos, ganancia neta real, pedidos y platos, estado de caja (Hoy / Semana / Mes), platos activos, food cost promedio, alertas que llevan a la ficha y top de platos.
+- **Configuración:** Local e impuestos, Canales y pagos, Mesas y estaciones, Gastos fijos, Equipo y PIN, Bitácora (solo lectura, con el nombre exacto del plato, receta o insumo).
+
+Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir caja → salón y Rappi → cocina → cobrar → cerrar → Inicio y Bitácora).
