@@ -66,11 +66,7 @@ export function ListaCarta({
       .map(
         (c): Grupo<ProductoCarta> => ({
           id: c.id,
-          titulo: (
-            <>
-              {c.nombre} <span className="num text-[16px] font-medium text-tinta-2">({por.get(c.id)!.length})</span>
-            </>
-          ),
+          titulo: c.nombre,
           items: por.get(c.id)!,
         }),
       );

@@ -55,7 +55,18 @@ export function ListaAgrupada<T>(p: Props<T>) {
   return total > UMBRAL_VIRTUAL ? <ListaVirtual {...p} /> : <ListaCompleta {...p} />;
 }
 
-const CLASE_TITULO = "px-1 text-[20px] font-bold tracking-[-0.01em]";
+const CLASE_TITULO = "text-[20px] font-bold tracking-[-0.01em]";
+
+/** Título de grupo resaltado: píldora azul suave con un punto de color y la cantidad de filas. */
+function TituloGrupo({ titulo, cantidad, clase }: { titulo: ReactNode; cantidad: number; clase?: string }) {
+  return (
+    <span className={cx("inline-flex max-w-full items-center gap-2.5 rounded-full bg-luvio-suave py-1.5 pr-2 pl-3.5 text-luvio-hondo", clase)}>
+      <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-luvio" />
+      <span className="min-w-0 truncate">{titulo}</span>
+      <span className="num rounded-full bg-white px-2.5 py-0.5 text-[14px] font-bold text-luvio">{cantidad}</span>
+    </span>
+  );
+}
 
 function ListaCompleta<T>({ grupos, clave, render, dosColumnas = true, rol = "list", claseTitulo, etiqueta }: Props<T>) {
   const tanda = (g: Grupo<T>) => (
@@ -70,7 +81,11 @@ function ListaCompleta<T>({ grupos, clave, render, dosColumnas = true, rol = "li
     <div className="flex flex-col gap-7" aria-label={etiqueta}>
       {grupos.map((g) => (
         <section key={g.id}>
-          {g.titulo && <h2 className={cx("mb-3", claseTitulo ?? CLASE_TITULO)}>{g.titulo}</h2>}
+          {g.titulo && (
+            <h2 className="mb-3">
+              <TituloGrupo titulo={g.titulo} cantidad={g.items.length} clase={(claseTitulo ?? CLASE_TITULO).replace("px-1", "")} />
+            </h2>
+          )}
           {tanda(g)}
         </section>
       ))}
@@ -83,14 +98,14 @@ const Pieza = memo(function Pieza<T>({ item, render }: { item: T; render: (t: T)
   return <>{render(item)}</>;
 }) as <T>(p: { item: T; render: (t: T) => ReactNode }) => ReactNode;
 
-type FilaVirtual<T> = { tipo: "titulo"; clave: string; titulo: ReactNode; primera: boolean } | { tipo: "items"; clave: string; items: T[] };
+type FilaVirtual<T> = { tipo: "titulo"; clave: string; titulo: ReactNode; primera: boolean; cantidad: number } | { tipo: "items"; clave: string; items: T[] };
 
 function ListaVirtual<T>({ grupos, clave, render, dosColumnas = true, estimado = 92, rol = "list", claseTitulo, etiqueta, filasPorBloque = 1 }: Props<T>) {
   const columnas = useColumnas(dosColumnas);
   const filas = useMemo(() => {
     const r: FilaVirtual<T>[] = [];
     grupos.forEach((g, gi) => {
-      if (g.titulo) r.push({ tipo: "titulo", clave: `t-${g.id}`, titulo: g.titulo, primera: gi === 0 });
+      if (g.titulo) r.push({ tipo: "titulo", clave: `t-${g.id}`, titulo: g.titulo, primera: gi === 0, cantidad: g.items.length });
       const paso = columnas * filasPorBloque;
       for (let i = 0; i < g.items.length; i += paso) {
         const items = g.items.slice(i, i + paso);
@@ -139,7 +154,9 @@ function ListaVirtual<T>({ grupos, clave, render, dosColumnas = true, estimado =
             style={{ transform: `translateY(${vi.start - v.options.scrollMargin}px)` }}
           >
             {f.tipo === "titulo" ? (
-              <h2 className={cx(f.primera ? "pb-3" : "pt-7 pb-3", claseTitulo ?? CLASE_TITULO)}>{f.titulo}</h2>
+              <h2 className={f.primera ? "pb-3" : "pt-7 pb-3"}>
+                <TituloGrupo titulo={f.titulo} cantidad={f.cantidad} clase={(claseTitulo ?? CLASE_TITULO).replace("px-1", "")} />
+              </h2>
             ) : (
               <div role={rol} className={cx("grid gap-2 pb-2", columnas === 2 && "grid-cols-2")}>
                 {f.items.map((t) => (
