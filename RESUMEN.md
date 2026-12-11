@@ -20,15 +20,17 @@ Las claves de los usuarios de ejemplo quedan en `CREDENCIALES-TEMPORALES.txt` (n
 - Next.js (App Router) + TypeScript estricto + Tailwind.
 - La base se accede solo desde el servidor. En local usa PGlite (Postgres embebido en `.data/pglite`); en la nube usa Supabase por `DATABASE_URL`.
 - Cada consulta corre con el rol `authenticated` y el usuario en `request.jwt.claims`, igual que la API de Supabase: las políticas RLS son la barrera real.
-- Los cálculos de costeo existen en SQL (`v_costeo`) y en TypeScript (`lib/calculos/costeo.ts`); las pruebas verifican que den lo mismo en todos los productos y canales.
+- Todos los números se muestran con lib/formato.ts (pantallas y Excel): soles con 2 decimales, porcentajes con 1, cantidades en la unidad más legible.
+- Las funciones corren en São Paulo (gru1, en ercel.json), junto a la base. Cada página lee la sesión con una consulta y pide sus datos en paralelo; el costeo se guarda en caché hasta que cambia un precio o una receta.
+- Los cálculos de costeo existen en SQL (_costeo y la función rápida costeo()) y en TypeScript (`lib/calculos/costeo.ts`); las pruebas verifican que den lo mismo en todos los productos y canales.
 
 ## Pantallas
 
 - **Ingreso y PIN:** correo y contraseña una vez por equipo; luego cada persona entra con su PIN en "¿Quién eres?".
-- **Inicio:** resumen según el rol.
+- **Inicio:** la plata primero. Antes de vender muestra cuánto te queda por cada plato en el canal que más te deja (precio sin impuestos − insumos − comisión), con el detalle por canal al tocarlo, y alertas cortas. Cuando existan ventas mostrará ingresos, inversión en insumos, lo que te quedó y platos vendidos por día, semana o mes. Sale de la función `resumen_inicio` en la base. Cajero y mozo ven un saludo y un acceso a su pantalla.
 - **Costeo** (admin y soporte): ganancia y food cost por plato y canal, con semáforo, filtros y desglose de costo.
 - **Carta:** categorías, productos, receta con costo en vivo, combos, extras y precios por canal. Cajero y mozo solo ven precios y marcan agotados.
-- **Insumos, Sub-recetas y Proveedores:** lo que se compra, cuánto rinde y cuánto cuesta cada gramo, con historial.
+- **Insumos, Sub-recetas y Proveedores:** lo que se compra, cuánto rinde y cuánto cuesta, con historial. Los costos se leen por kg, litro o unidad (ej.: "S/ 2.80 por kg") y al pasar el cursor o mantener presionado se ve el valor exacto con 6 decimales.
 - **Importar Excel:** plantilla, revisión fila por fila, vista previa con costo y exportación en el mismo formato.
 - **Configuración y Bitácora:** datos del restaurante, canales, impuestos, umbrales, usuarios; y quién cambió qué.
 
@@ -47,6 +49,7 @@ npx tsx scripts/recorrer.ts --rol admin --rutas /costeo   # capturas en 1440, 10
 - Bloque 2: hecho (ingreso, PIN, roles, configuración, autorización del admin, bitácora).
 - Bloque 3: hecho (insumos, proveedores, sub-recetas, carta, costeo, importación y exportación Excel).
 - Bloque 4: hecho (44 pruebas unitarias y 16 de punta a punta en verde, capturas en `docs/capturas`, auditoría en AUDITORIA.md).
+- Correcciones 01: hecho. Navegación ~10 veces más rápida en Vercel (de ~3 s a ~0.3 s por sección), listas largas virtualizadas, números claros e Inicio con la plata primero. 56 pruebas unitarias y 18 de punta a punta en verde. Detalle y cifras en AUDITORIA.md.
 - Bloque 5: Supabase listo (proyecto "luvio-restaurantes" en luviostudio-org, São Paulo, con migraciones y datos de ejemplo). Código en GitHub (repositorio privado SergioQuirozP/sistema-restaurantes). Versión de prueba en Vercel: https://sistema-restaurantes-silk.vercel.app (equipo LUVIO, plan Hobby).
 
 ## Publicar una nueva versión en Vercel

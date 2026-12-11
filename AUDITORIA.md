@@ -127,3 +127,24 @@ Qué cambió:
 - Hojas y paneles animan solo `transform` y `opacity`, en 160–180 ms; con "reducir movimiento" no se mueven.
 
 **Lo que falta:** la meta de 60 FPS no se alcanza siempre en esta medición. El hilo principal queda libre (0 tareas largas en Insumos y Carta, el JavaScript del scroll suma menos de medio segundo en 6 s), y el resto del tiempo es dibujo de píxeles del navegador sin ventana. El resultado varía 5–8 FPS entre corridas en esta PC, y con la CPU sin frenar sale igual, así que el límite está en el dibujo y no en la app. Queda anotado en PENDIENTES para medirlo en un celular real.
+
+## Rendimiento – resultado final en Vercel publicado (10 dic 2026)
+
+Medido igual que al inicio (`scripts/medir.ts`, mediana de 3 rondas, desde esta PC en Perú) sobre https://sistema-restaurantes-silk.vercel.app, ahora con las funciones en São Paulo (`gru1`), junto a la base.
+
+| Sección | Antes: la pantalla responde al clic | Después: responde (esqueleto) | Antes: contenido completo | Después: contenido completo | Carga directa antes → después |
+|---|---|---|---|---|---|
+| Inicio | 3,039 ms | 7 ms | 3,039 ms | 317 ms | 3,225 → 457 ms |
+| Costeo | 3,402 ms | 14 ms | 3,402 ms | 314 ms | 3,607 → 342 ms |
+| Carta | 3,707 ms | 7 ms | 3,707 ms | 322 ms | 4,589 → 338 ms |
+| Insumos | 2,712 ms | 13 ms | 2,712 ms | 329 ms | 3,277 → 292 ms |
+| Sub-recetas | 3,400 ms | 13 ms | 3,400 ms | 314 ms | 3,657 → 322 ms |
+| Configuración | 2,360 ms | 17 ms | 2,360 ms | 323 ms | 2,458 → 319 ms |
+
+**Causa principal de la lentitud:** la función de Vercel corría en Washington y la base en São Paulo, con 13 a 22 idas a la base una detrás de otra (~130 ms cada una). Se arregló con la región `gru1` en `vercel.json`, una sola ida para la sesión, consultas en paralelo, `costeo()` 10 veces más rápido y caché. Resultado: de ~3 s a ~0.3 s por sección, unas 10 veces más rápido, y la pantalla reacciona al clic en menos de 20 ms.
+
+## Números claros e Inicio (Bloques 4 y 5)
+
+- Un solo módulo de formato (`lib/formato.ts`) para pantallas y Excel. Los cálculos guardan 6 decimales; solo cambia cómo se muestran. Hay una prueba que compara cada costo mostrado con el guardado y otra que confirma que `costeo()` da lo mismo que `v_costeo` en todos los platos y canales.
+- El Inicio sale de una sola función en la base, `resumen_inicio(restaurante, desde, hasta)`, que corre con los permisos de quien la llama (quien no ve el costeo recibe la lista vacía). Hoy entrega el modo "Antes de vender"; el prompt 2 le agrega las ventas del periodo y del periodo anterior.
+- Datos extremos (300 platos, nombres largos, food cost de millones por recetas mal cargadas): el Inicio se desbordaba a lo ancho en el celular por un porcentaje enorme; ahora muestra "más de 999 %" y nada se sale de la pantalla en Inicio, Insumos, Sub-recetas, Costeo ni Carta.
