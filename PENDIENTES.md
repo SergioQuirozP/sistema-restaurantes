@@ -25,5 +25,5 @@ Lo que depende de ti o de una decisión tuya. Todo lo demás quedó funcionando 
 - Definir si los extras (ej.: extra queso) descuentan insumos.
 - Definir qué hace el mostrador si se cae el internet.
 
-- El prompt 2 debe completar esumen_inicio con las ventas (ingresos, inversión en insumos con el costo congelado al vender, lo que te quedó, platos vendidos y ticket promedio, contra el periodo anterior) y la sección "Lo que salió de la caja" cuando exista ese módulo.
+- El prompt 2 debe completar `resumen_inicio` con las ventas (ingresos, inversión en insumos con el costo congelado al vender, lo que te quedó, platos vendidos y ticket promedio, contra el periodo anterior) y la sección "Lo que salió de la caja" cuando exista ese módulo.
 - El cargo "Empaque para llevar" se aplica por pedido: se conecta cuando exista el módulo de ventas.
