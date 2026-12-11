@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { sol } from "@/lib/formato";
 import { ListaAgrupada, normalizar, ponerEnDireccion, useBusqueda, type Grupo } from "@/components/lista-virtual";
-import { BotonEnlace, Campo, Entrada, Selector, Vacio, cx } from "@/components/ui";
+import { BotonEnlace, Campo, Entrada, Selector, Vacio, claseTono, cx, tonoGanancia } from "@/components/ui";
 import { SemaforoReal } from "@/components/semaforo-real";
 import { ConExacto } from "@/components/numero";
 import { exacto } from "@/lib/formato";
@@ -208,7 +208,7 @@ function Fila({ p, permisos, categoria }: { p: ProductoCarta; permisos: Permisos
           <Celda etiqueta="Costo total">{p.costo === null ? "—" : <ConExacto exacto={exacto(p.costo)}>{sol(p.costo)}</ConExacto>}</Celda>
           <Celda etiqueta={p.canalBase ? `Precio (${p.canalBase})` : "Precio salón"}>{p.precio === null ? <span className="text-atento">Sin precio</span> : sol(p.precio)}</Celda>
           <Celda etiqueta="Ganancia neta" fuerte>
-            <span className={p.ganancia !== null && Number(p.ganancia) < 0 ? "text-mal" : undefined}>{p.ganancia === null ? "—" : sol(p.ganancia)}</span>
+            <span className={p.ganancia === null ? undefined : claseTono(tonoGanancia(p.semaforo, p.ganancia))}>{p.ganancia === null ? "—" : sol(p.ganancia)}</span>
           </Celda>
           <span role="cell">{p.semaforo && <SemaforoReal semaforo={p.semaforo} margen={p.margen} />}</span>
         </>

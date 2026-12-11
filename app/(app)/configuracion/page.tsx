@@ -27,6 +27,16 @@ async function filas(tabla: string): Promise<FilaConfig[]> {
   return consultar((c, ctx) => c.q<FilaConfig>(`select * from ${def.tabla} where restaurante_id = $1 order by activo desc, ${def.orden}`, [ctx.restaurante.id]));
 }
 
+type Cliente = { q<T>(texto: string, params?: unknown[]): Promise<T[]> };
+/** Igual que filas() pero dentro de una transacción ya abierta (todas las lecturas en un solo viaje). */
+function filasEn(c: Cliente, rid: string, tabla: string): Promise<FilaConfig[]> {
+  const def = TABLAS[tabla];
+  return c.q<FilaConfig>(`select * from ${def.tabla} where restaurante_id = $1 order by activo desc, ${def.orden}`, [rid]);
+}
+function opcionesEn(c: Cliente, rid: string, tabla: "medios_pago" | "insumos") {
+  return c.q<{ valor: string; texto: string }>(`select id as valor, nombre as texto from ${tabla} where restaurante_id = $1 and activo order by nombre`, [rid]);
+}
+
 async function opciones(tabla: "medios_pago" | "insumos") {
   const r = await consultar((c, ctx) =>
     c.q<{ valor: string; texto: string }>(`select id as valor, nombre as texto from ${tabla} where restaurante_id = $1 and activo order by nombre`, [ctx.restaurante.id]),
@@ -53,11 +63,14 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
   let contenido: React.ReactNode = null;
 
   if (seccion === "local") {
-    const [[r], tasas, [u]] = await Promise.all([
-      consultar((c, x) => c.q<Fila>("select * from restaurantes where id = $1", [x.restaurante.id])),
-      filas("tasas_impuesto"),
-      consultar((c, x) => c.q<Fila>("select * from umbrales where restaurante_id = $1", [x.restaurante.id])),
-    ]);
+    // Una sola transacción para las tres lecturas: menos viajes a la base.
+    const [[r], tasas, [u]] = await consultar((c, x) =>
+      Promise.all([
+        c.q<Fila>("select * from restaurantes where id = $1", [x.restaurante.id]),
+        c.q<FilaConfig>(`select * from ${TABLAS.tasas_impuesto.tabla} where restaurante_id = $1 order by activo desc, ${TABLAS.tasas_impuesto.orden}`, [x.restaurante.id]),
+        c.q<Fila>("select * from umbrales where restaurante_id = $1", [x.restaurante.id]),
+      ]),
+    );
     contenido = (
       <div className="flex flex-col gap-6">
         <Seccion titulo="Datos del local" descripcion="Lo básico de tu negocio. Se usa en los cálculos de impuestos y en el cierre del día.">
@@ -72,14 +85,16 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
       </div>
     );
   } else if (seccion === "canales") {
-    const [medios, insumos, filasCanales, filasMedios, filasCargos, filasMotivos] = await Promise.all([
-      opciones("medios_pago"),
-      opciones("insumos"),
-      filas("canales"),
-      filas("medios_pago"),
-      filas("cargos_adicionales"),
-      filas("motivos"),
-    ]);
+    const [medios, insumos, filasCanales, filasMedios, filasCargos, filasMotivos] = await consultar((c, x) =>
+      Promise.all([
+        opcionesEn(c, x.restaurante.id, "medios_pago"),
+        opcionesEn(c, x.restaurante.id, "insumos"),
+        filasEn(c, x.restaurante.id, "canales"),
+        filasEn(c, x.restaurante.id, "medios_pago"),
+        filasEn(c, x.restaurante.id, "cargos_adicionales"),
+        filasEn(c, x.restaurante.id, "motivos"),
+      ]),
+    );
     contenido = (
       <div className="flex flex-col gap-6">
         <Seccion titulo={TABLAS.canales.titulo} descripcion={TABLAS.canales.descripcion}>
@@ -97,13 +112,11 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
       </div>
     );
   } else if (seccion === "mesas") {
-    const [zonas, mesas, estaciones] = await Promise.all([
-      filas("zonas"),
-      consultar((c, x) =>
-        c.q<Mesa>("select id, zona_id, numero, capacidad, pos_x, pos_y, forma, activo, es_ejemplo from mesas where restaurante_id = $1 order by numero", [x.restaurante.id]),
-      ),
-      filas("estaciones"),
-    ]);
+    const [zonas, mesas, estaciones] = await consultar((c, x) => Promise.all([
+      filasEn(c, x.restaurante.id, "zonas"),
+      c.q<Mesa>("select id, zona_id, numero, capacidad, pos_x, pos_y, forma, activo, es_ejemplo from mesas where restaurante_id = $1 order by numero", [x.restaurante.id]),
+      filasEn(c, x.restaurante.id, "estaciones"),
+    ]));
     const activas: Zona[] = zonas.filter((z) => z.activo).map((z) => ({ id: z.id, nombre: String(z.nombre) }));
     contenido = (
       <div className="flex flex-col gap-6">

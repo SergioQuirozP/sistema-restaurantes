@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition, type CSSProperties } from "react";
+import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { CalendarClock, ChevronLeft, ChevronRight, Clock, Handshake, MapPin, Plus, ShoppingBasket, Truck, Users, type LucideIcon } from "lucide-react";
 import { cancelarEvento, guardarEvento } from "@/app/acciones/calendario";
 import {
@@ -44,9 +44,6 @@ function useMinutoLima(): number | null {
   return useSyncExternalStore(suscribirMinuto, minutosAhoraLima, () => null);
 }
 
-const HORA_INI = 6;
-const HORA_FIN = 23;
-const ALTO_HORA = 64;
 
 interface Props {
   vista: "mes" | "semana";
@@ -108,7 +105,7 @@ export function VistaCalendario({ vista, fecha, hoy, desde, hasta, eventos, prov
   const siguiente = vista === "mes" ? sumarMeses(fecha, 1) : sumarDias(desde, 7);
 
   return (
-    <div className="grid gap-5 2xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid gap-5">
       <Lateral hoy={hoy} eventos={eventos} onEvento={setDetalle} />
       <section aria-label="Calendario" className="vidrio min-w-0 rounded-[var(--radius-tarjeta)] p-4 sm:p-6">
         {/* Barra de herramientas */}
@@ -218,16 +215,18 @@ function Pastilla({ e, onClick }: { e: Evento; onClick: () => void }) {
         ev.stopPropagation();
         onClick();
       }}
-      className="presionable flex w-full min-w-0 items-start gap-1.5 rounded-[8px] py-1 pr-1.5 pl-2 text-left text-[14px] leading-tight font-semibold"
-      style={{ background: E.suave, color: E.texto, boxShadow: `inset 3px 0 0 ${E.barra}` }}
+      className="presionable flex w-full min-w-0 flex-col rounded-[10px] py-1.5 pr-2 pl-3 text-left leading-tight hover:brightness-[0.97]"
+      style={{ background: E.suave, color: E.texto, boxShadow: `inset 4px 0 0 ${E.barra}` }}
       title={`${e.titulo} · ${textoHora(e)}`}
     >
-      {!e.todo_el_dia && <span className="num shrink-0 opacity-80">{e.hora}</span>}
-      <span className="line-clamp-2 min-w-0 break-words">{e.titulo}</span>
+      <span className="num flex items-center gap-1 text-[13px] font-semibold opacity-85">
+        <E.icono aria-hidden size={13} strokeWidth={2.3} className="shrink-0" />
+        {e.todo_el_dia ? "Todo el día" : horaLegible(e.hora)}
+      </span>
+      <span className="mt-0.5 line-clamp-2 text-[15px] font-bold [overflow-wrap:normal] [word-break:normal]">{e.titulo}</span>
     </button>
   );
 }
-
 function Mes({ fecha, hoy, desde, porDia, onEvento, onNuevo }: { fecha: string; hoy: string; desde: string; porDia: Map<string, Evento[]>; onEvento: (e: Evento) => void; onNuevo: (d: string) => void }) {
   const mes = fecha.slice(0, 7);
   const semanas = Math.ceil((aFecha(sumarDias(sumarMeses(fecha, 1), -1)).getTime() - aFecha(desde).getTime()) / 86400000 / 7 + 0.01);
@@ -261,7 +260,7 @@ function Mes({ fecha, hoy, desde, porDia, onEvento, onNuevo }: { fecha: string; 
                 onClick={() => (window.matchMedia("(min-width: 768px)").matches ? onNuevo(d) : setElegido(d))}
                 onKeyDown={(ev) => (ev.key === "Enter" || ev.key === " ") && (ev.preventDefault(), onNuevo(d))}
                 className={cx(
-                  "group relative flex min-h-[68px] cursor-pointer flex-col gap-1 border-cielo-2 p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-luvio md:min-h-[122px] md:p-2",
+                  "group relative flex min-h-[68px] cursor-pointer flex-col gap-1 border-cielo-2 p-1.5 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-luvio md:min-h-[150px] md:p-2",
                   i % 7 !== 6 && "border-r",
                   i < dias.length - 7 && "border-b",
                   fuera ? "bg-[#fafbfd]" : i % 7 >= 5 ? "bg-[#fbfcff]" : "bg-white",
@@ -324,154 +323,87 @@ function Mes({ fecha, hoy, desde, porDia, onEvento, onNuevo }: { fecha: string; 
 
 /* ------------------------------------------------------------------ Semana */
 
-function carriles(lista: Evento[]) {
-  const conHora = lista.filter((e) => !e.todo_el_dia).map((e) => ({ e, ini: minutos(e.hora), fin: e.hora_fin ? minutos(e.hora_fin) : minutos(e.hora) + 60 }));
-  const fines: number[] = [];
-  const res = conHora.map((x) => {
-    let c = fines.findIndex((f) => f <= x.ini);
-    if (c === -1) {
-      c = fines.length;
-      fines.push(x.fin);
-    } else fines[c] = x.fin;
-    return { ...x, carril: c };
-  });
-  return { items: res, total: Math.max(1, fines.length) };
-}
-
+/**
+ * Semana como tablero: una columna por día con sus eventos en orden de hora.
+ * Cada tarjeta muestra la hora, el tipo, el título completo y el proveedor o lugar.
+ */
 function Semana({ desde, hoy, porDia, onEvento, onNuevo }: { desde: string; hoy: string; porDia: Map<string, Evento[]>; onEvento: (e: Evento) => void; onNuevo: (d: string, h?: string) => void }) {
   const dias = Array.from({ length: 7 }, (_, i) => sumarDias(desde, i));
-  const horas = Array.from({ length: HORA_FIN - HORA_INI }, (_, i) => HORA_INI + i);
-  const caja = useRef<HTMLDivElement>(null);
   const ahora = useMinutoLima();
 
-  useEffect(() => {
-    // Empieza mostrando desde las 7 a. m.
-    if (caja.current) caja.current.scrollTop = (7 - HORA_INI) * ALTO_HORA;
-  }, []);
-
-  const hayTodoDia = dias.some((d) => (porDia.get(d) ?? []).some((e) => e.todo_el_dia));
-
   return (
-    <>
-      {/* Escritorio y tablet: grilla por horas */}
-      <div className="hidden overflow-hidden rounded-[18px] border border-cielo-2 md:block">
-        <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-cielo-2 bg-cielo">
-          <div />
-          {dias.map((d, i) => {
-            const esHoy = d === hoy;
-            return (
-              <div key={d} className="flex flex-col items-center gap-0.5 py-2.5">
-                <span className={cx("text-[14px] font-bold tracking-wide uppercase", esHoy ? "text-luvio" : "text-tinta-3")}>{DIAS_CORTOS[i]}</span>
-                <span className={cx("num grid size-9 place-items-center rounded-full text-[18px] font-bold", esHoy ? "bg-luvio text-white" : "text-tinta")}>{aFecha(d).getUTCDate()}</span>
-              </div>
-            );
-          })}
-        </div>
-        {hayTodoDia && (
-          <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-cielo-2">
-            <div className="py-2 pr-2 text-right text-[13px] font-semibold text-tinta-3">Todo el día</div>
-            {dias.map((d) => (
-              <div key={d} className="flex min-w-0 flex-col gap-1 border-l border-cielo-2 p-1">
-                {(porDia.get(d) ?? []).filter((e) => e.todo_el_dia).map((e) => (
-                  <Pastilla key={e.id} e={e} onClick={() => onEvento(e)} />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        <div ref={caja} className="relative max-h-[620px] overflow-y-auto">
-          <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))]" style={{ height: horas.length * ALTO_HORA }}>
-            <div className="relative">
-              {horas.map((h) => (
-                <span key={h} className="num absolute right-2 -translate-y-1/2 text-[13px] font-semibold text-tinta-3" style={{ top: (h - HORA_INI) * ALTO_HORA }}>
-                  {h === HORA_INI ? "" : horaLegible(`${String(h).padStart(2, "0")}:00`).replace(" ", " ")}
+    <ol className="grid gap-3 md:grid-cols-7 md:gap-2.5">
+      {dias.map((d, i) => {
+        const lista = porDia.get(d) ?? [];
+        const esHoy = d === hoy;
+        const pasado = d < hoy;
+        return (
+          <li
+            key={d}
+            className={cx(
+              "flex min-w-0 flex-col gap-2 rounded-[20px] p-2.5 md:min-h-[380px] max-md:flex-row max-md:items-start max-md:gap-3",
+              esHoy ? "bg-luvio-suave/60 ring-2 ring-luvio/25" : "bg-cielo",
+            )}
+          >
+            <div className={cx("flex shrink-0 items-center justify-between gap-2 px-1 pt-1 max-md:w-14 max-md:flex-col max-md:rounded-[14px] max-md:py-2", esHoy && "max-md:bg-luvio max-md:text-white")}>
+              <div className="flex flex-col max-md:items-center">
+                <span className={cx("text-[13px] font-bold tracking-wide uppercase", esHoy ? "text-luvio max-md:text-white/85" : "text-tinta-3")}>{DIAS_CORTOS[i]}</span>
+                <span className={cx("num text-[26px] leading-none font-bold", esHoy ? "text-luvio max-md:text-white" : pasado ? "text-tinta-3" : "text-tinta")}>
+                  {aFecha(d).getUTCDate()}
                 </span>
-              ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onNuevo(d)}
+                aria-label={`Agendar el ${fechaLarga(d)}`}
+                className="presionable grid size-8 place-items-center rounded-full bg-white text-luvio shadow-[var(--sombra-corta)] hover:bg-luvio hover:text-white max-md:hidden"
+              >
+                <Plus aria-hidden size={16} strokeWidth={2.4} />
+              </button>
             </div>
-            {dias.map((d) => {
-              const { items, total } = carriles(porDia.get(d) ?? []);
-              const esHoy = d === hoy;
-              return (
-                <div
-                  key={d}
-                  className={cx("relative border-l border-cielo-2", esHoy && "bg-luvio-suave/25")}
-                  style={{ backgroundImage: `repeating-linear-gradient(to bottom, transparent 0, transparent ${ALTO_HORA - 1}px, var(--color-cielo-2) ${ALTO_HORA - 1}px, var(--color-cielo-2) ${ALTO_HORA}px)` }}
-                  onClick={(ev) => {
-                    const y = ev.clientY - ev.currentTarget.getBoundingClientRect().top;
-                    const h = Math.min(HORA_FIN - 1, HORA_INI + Math.floor(y / ALTO_HORA));
-                    onNuevo(d, `${String(h).padStart(2, "0")}:00`);
-                  }}
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              {lista.length === 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onNuevo(d)}
+                  className="flex min-h-16 items-center justify-center rounded-[14px] border-2 border-dashed border-cielo-3/70 px-2 text-center text-[14px] font-semibold text-tinta-3 hover:border-luvio/40 hover:text-luvio md:min-h-28"
                 >
-                  {items.map(({ e, ini, fin, carril }) => {
-                    const E = ESTILO[e.tipo];
-                    const top = ((ini - HORA_INI * 60) / 60) * ALTO_HORA;
-                    const alto = Math.max(26, ((fin - ini) / 60) * ALTO_HORA - 3);
-                    const estilo: CSSProperties = {
-                      top,
-                      height: alto,
-                      left: `calc(${(carril / total) * 100}% + 3px)`,
-                      width: `calc(${100 / total}% - 6px)`,
-                      background: E.suave,
-                      color: E.texto,
-                      boxShadow: `inset 3px 0 0 ${E.barra}`,
-                    };
-                    return (
-                      <button
-                        key={e.id}
-                        type="button"
-                        onClick={(ev) => {
-                          ev.stopPropagation();
-                          onEvento(e);
-                        }}
-                        className="presionable absolute flex flex-col overflow-hidden rounded-[10px] py-1 pr-1.5 pl-2.5 text-left hover:brightness-[0.97]"
-                        style={estilo}
-                        title={`${e.titulo} · ${textoHora(e)}`}
-                      >
-                        <span className="truncate text-[14px] leading-tight font-bold">{e.titulo}</span>
-                        {alto > 40 && <span className="num truncate text-[13px] opacity-80">{textoHora(e)}</span>}
-                      </button>
-                    );
-                  })}
-                  {esHoy && ahora !== null && ahora >= HORA_INI * 60 && ahora < HORA_FIN * 60 && (
-                    <div aria-hidden className="pointer-events-none absolute inset-x-0 z-10 h-0.5 bg-mal" style={{ top: ((ahora - HORA_INI * 60) / 60) * ALTO_HORA }}>
-                      <span className="absolute -top-[5px] -left-[5px] size-3 rounded-full bg-mal" />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Celular: agenda día por día */}
-      <ol className="flex flex-col gap-3 md:hidden">
-        {dias.map((d, i) => {
-          const lista = porDia.get(d) ?? [];
-          const esHoy = d === hoy;
-          return (
-            <li key={d} className="flex gap-3">
-              <div className={cx("flex w-14 shrink-0 flex-col items-center rounded-[16px] py-2", esHoy ? "bg-luvio text-white" : "bg-cielo text-tinta")}>
-                <span className={cx("text-[13px] font-bold uppercase", esHoy ? "text-white/85" : "text-tinta-3")}>{DIAS_CORTOS[i]}</span>
-                <span className="num text-[22px] leading-none font-bold">{aFecha(d).getUTCDate()}</span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {lista.length ? (
-                  lista.map((e) => <FilaEvento key={e.id} e={e} onClick={() => onEvento(e)} />)
-                ) : (
-                  <button type="button" onClick={() => onNuevo(d)} className="flex min-h-14 items-center rounded-[16px] border border-dashed border-cielo-3 px-4 text-left text-[16px] text-tinta-3">
-                    Libre · toca para agendar
-                  </button>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </>
+                  Libre
+                </button>
+              ) : (
+                lista.map((e) => {
+                  const E = ESTILO[e.tipo];
+                  const enCurso = esHoy && ahora !== null && !e.todo_el_dia && minutos(e.hora) <= ahora && ahora < (e.hora_fin ? minutos(e.hora_fin) : minutos(e.hora) + 60);
+                  return (
+                    <button
+                      key={e.id}
+                      type="button"
+                      onClick={() => onEvento(e)}
+                      className="presionable flex w-full min-w-0 flex-col gap-1.5 rounded-[14px] bg-white p-2.5 text-left shadow-[var(--sombra-corta)] hover:shadow-[0_0_0_2px_var(--color-cielo-3)]"
+                      style={{ borderTop: `4px solid ${E.barra}` }}
+                    >
+                      <span className="flex items-center justify-between gap-1.5">
+                        <span className="num text-[14px] font-bold" style={{ color: E.texto }}>
+                          {e.todo_el_dia ? "Todo el día" : horaLegible(e.hora)}
+                        </span>
+                        <span className="grid size-7 shrink-0 place-items-center rounded-[8px]" style={{ background: E.suave, color: E.texto }}>
+                          <E.icono aria-hidden size={15} strokeWidth={2.2} />
+                        </span>
+                      </span>
+                      <span className="text-[15px] leading-snug font-bold text-tinta [overflow-wrap:normal]">{e.titulo}</span>
+                      {(e.proveedor || e.lugar) && <span className="line-clamp-1 text-[13px] text-tinta-2">{e.proveedor ?? e.lugar}</span>}
+                      {enCurso && <span className="self-start rounded-full bg-mal px-2 py-0.5 text-[12px] font-bold text-white">Ahora</span>}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
-
 /* ------------------------------------------------------------------ Piezas */
 
 function FilaEvento({ e, onClick, conFecha }: { e: Evento; onClick: () => void; conFecha?: boolean }) {
@@ -504,7 +436,7 @@ function Lateral({ hoy, eventos, onEvento }: { hoy: string; eventos: Evento[]; o
   const semana = eventos.filter((e) => e.fecha >= lunes && e.fecha <= sumarDias(lunes, 6));
 
   return (
-    <aside aria-label="Resumen de la agenda" className="grid min-w-0 content-start gap-5 md:grid-cols-2 xl:grid-cols-3 2xl:order-last 2xl:grid-cols-1">
+    <aside aria-label="Resumen de la agenda" className="grid min-w-0 content-start gap-5 md:grid-cols-2 xl:grid-cols-3">
       {/* Tarjeta de hoy, con el degradado azul de la marca */}
       <div className="relative min-w-0 overflow-hidden rounded-[var(--radius-tarjeta)] bg-[linear-gradient(135deg,#4c49ed_0%,#1814f3_60%,#0f0bc2_100%)] p-6 text-white shadow-[0_20px_40px_-22px_rgba(24,20,243,.9)]">
         <span aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full border-[28px] border-white/10" />
@@ -557,7 +489,7 @@ function Lateral({ hoy, eventos, onEvento }: { hoy: string; eventos: Evento[]; o
       <section aria-labelledby="titulo-proximos" className="vidrio hidden min-w-0 md:block rounded-[var(--radius-tarjeta)] p-5 md:col-span-2 xl:col-span-1">
         <h2 id="titulo-proximos" className="text-[19px] font-bold">Próximos</h2>
         {proximos.length ? (
-          <ol className="mt-3 flex flex-col gap-2 xl:max-2xl:[&>li:nth-child(n+4)]:hidden">
+          <ol className="mt-3 flex flex-col gap-2 xl:[&>li:nth-child(n+4)]:hidden">
             {proximos.map((e) => (
               <li key={e.id}>
                 <FilaEvento e={e} onClick={() => onEvento(e)} conFecha />

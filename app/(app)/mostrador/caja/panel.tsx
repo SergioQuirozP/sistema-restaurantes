@@ -215,7 +215,7 @@ function HojaCierre({ resumen, onCerrar, onListo }: { resumen: ResumenTurno; onC
                 <p className="font-semibold">{m.nombre}</p>
                 <p className="text-[15px] text-tinta-2">Debería haber {sol(esp)}</p>
                 {dif !== null && (
-                  <p className={cx("text-[15px] font-semibold", dif === 0 ? "text-bien" : dif > 0 ? "text-atento" : "text-mal")}>
+                  <p className={cx("text-[15px] font-semibold", dif === 0 ? "text-bien" : dif > 0 ? "text-tinta" : "text-mal")}>
                     {dif === 0 ? "Cuadra" : dif > 0 ? `Sobra ${sol(dif)}` : `Falta ${sol(-dif)}`}
                   </p>
                 )}

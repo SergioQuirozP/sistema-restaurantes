@@ -7,7 +7,7 @@ import { inicioPara } from "@/lib/navegacion";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
 import { costeoReal, type FilaReal } from "@/lib/datos/cache";
 import { hoyLima, pctCorto as pct, sol } from "@/lib/formato";
-import { BotonEnlace, cx } from "@/components/ui";
+import { BotonEnlace, claseTono, cx, type Tono } from "@/components/ui";
 import { SemaforoReal } from "@/components/semaforo-real";
 
 export const metadata: Metadata = { title: "Inicio" };
@@ -133,6 +133,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
           nota={margenReal === null ? "lo que realmente quedó" : `${pct(margenReal)} de lo cobrado`}
           destacado
           negativo={ventas.ganancia < 0}
+          tono={ventas.ganancia > 0 ? "bien" : ventas.ganancia < 0 ? "mal" : "neutro"}
         />
         <Kpi titulo="Pedidos" valor={ventas.pedidos.toLocaleString("en-US")} nota={`${ventas.platos.toLocaleString("en-US")} platos vendidos`} />
         <Kpi
@@ -173,7 +174,8 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
                           <span className="block text-[15px] text-tinta-2">
-                            En {f.canal}: {pierde ? `pierdes ${sol(Math.abs(Number(f.ganancia)))}` : `te quedan ${sol(f.ganancia)}`} por plato
+                            En {f.canal}: {pierde ? "pierdes " : "te quedan "}
+                            <span className="num font-bold text-mal">{sol(Math.abs(Number(f.ganancia)))}</span> por plato
                           </span>
                           <span className="mt-1.5 block sm:hidden">
                             <SemaforoReal semaforo={f.semaforo} margen={f.margen_pct} />
@@ -209,7 +211,9 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                   <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{t.nombre}</span>
                   <span className="shrink-0 text-right text-[16px]">
                     <span className="block font-bold tabular-nums">{t.cantidad} {t.cantidad === 1 ? "vendido" : "vendidos"}</span>
-                    <span className="block text-tinta-2 tabular-nums">te dejaron {sol(t.ganancia)}</span>
+                    <span className="block text-tinta-2 tabular-nums">
+                      te dejaron <span className={cx("font-bold", claseTono(t.ganancia > 0 ? "bien" : t.ganancia < 0 ? "mal" : "neutro"))}>{sol(t.ganancia)}</span>
+                    </span>
                   </span>
                 </li>
               ))}
@@ -228,7 +232,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
                         <span className="block font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
                         <span className="block text-[15px] text-tinta-2">mejor en {p.mejor!.canal}</span>
                       </span>
-                      <span className="font-bold tabular-nums">{sol(p.mejor!.ganancia)}</span>
+                      <span className={cx("font-bold tabular-nums", claseTono(Number(p.mejor!.ganancia) > 0 ? "bien" : "mal"))}>{sol(p.mejor!.ganancia)}</span>
                     </Link>
                   </li>
                 ))}
@@ -241,7 +245,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
   );
 }
 
-function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href }: { titulo: string; valor: string; nota?: string; destacado?: boolean; negativo?: boolean; pequeno?: boolean; href?: string }) {
+function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href, tono }: { titulo: string; valor: string; nota?: string; destacado?: boolean; negativo?: boolean; pequeno?: boolean; href?: string; tono?: Tono }) {
   const cuerpo = (
     <>
       <p className={cx("text-[16px] font-semibold", destacado ? "text-white/85" : "text-tinta-2")}>{titulo}</p>
@@ -249,12 +253,19 @@ function Kpi({ titulo, valor, nota, destacado, negativo, pequeno, href }: { titu
         className={cx(
           "num mt-1 font-[family-name:var(--font-titulo)] leading-[1.05] font-bold tracking-[-0.03em] [overflow-wrap:anywhere]",
           pequeno ? "text-[26px]" : "text-[30px] sm:text-[36px]",
-          negativo && !destacado && "text-mal",
+          !destacado && (tono ? claseTono(tono) : negativo && "text-mal"),
         )}
       >
         {valor}
       </p>
-      {nota && <p className={cx("mt-1 text-[15px]", destacado ? "text-white/85" : "text-tinta-2")}>{nota}</p>}
+      {nota &&
+        (destacado && tono && tono !== "neutro" ? (
+          <p className={cx("mt-2 inline-flex items-center gap-1 self-start rounded-full bg-white px-2.5 py-0.5 text-[15px] font-bold", claseTono(tono))}>
+            <span aria-hidden>{tono === "bien" ? "▲" : "▼"}</span> {nota}
+          </p>
+        ) : (
+          <p className={cx("mt-1 text-[15px]", destacado ? "text-white/85" : "text-tinta-2")}>{nota}</p>
+        ))}
     </>
   );
   const clase = cx(

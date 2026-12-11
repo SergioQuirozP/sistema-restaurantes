@@ -9,7 +9,7 @@ import { guardarEmpaques, guardarPrecios } from "@/app/acciones/carta";
 import { ponerEnDireccion } from "@/components/lista-virtual";
 import { ConExacto } from "@/components/numero";
 import { SemaforoReal } from "@/components/semaforo-real";
-import { Aviso, Boton, Entrada, Selector, Tarjeta, cx } from "@/components/ui";
+import { Aviso, Boton, Entrada, Selector, Tarjeta, claseTono, cx, tonoGanancia } from "@/components/ui";
 
 export interface DatosFicha {
   ingredientes: {
@@ -239,7 +239,7 @@ function Cascada({ f, canal }: { f: FilaReal; canal: string }) {
         <div className="mt-2 flex items-baseline justify-between gap-4 rounded-[18px] bg-white/80 px-4 py-3">
           <dt className="font-bold">= Ganancia neta real</dt>
           <dd className="text-right">
-            <span className={cx("block text-[26px] leading-none font-bold tracking-[-0.02em]", pierde && "text-mal")}>{sol(f.ganancia)}</span>
+            <span className={cx("block text-[26px] leading-none font-bold tracking-[-0.02em]", claseTono(pierde ? "mal" : tonoGanancia(f.semaforo, f.ganancia)))}>{sol(f.ganancia)}</span>
             <span className="mt-1 block text-[15px] text-tinta-2">{pctCorto(f.margen_pct)} de margen neto</span>
           </dd>
         </div>
@@ -314,7 +314,7 @@ function Simulador({
             <>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-semibold">Ganarías</span>
-                <span className={cx("num text-[24px] leading-none font-bold", sim.ganancia < 0 && "text-mal")}>{sol(sim.ganancia)}</span>
+                <span className={cx("num text-[24px] leading-none font-bold", claseTono(tonoGanancia(sim.semaforo, sim.ganancia)))}>{sol(sim.ganancia)}</span>
               </div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[16px] text-tinta-2">
                 <SemaforoReal semaforo={sim.semaforo} margen={sim.margen} />

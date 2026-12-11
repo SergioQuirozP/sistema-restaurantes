@@ -31,7 +31,8 @@ export function usaMostrador(rol: Rol): boolean {
 export function menuPara(rol: Rol): ItemNav[] {
   const m: ItemNav[] = [];
   if (puedeVerCosteo(rol)) m.push(INICIO);
-  if (usaMostrador(rol)) m.push(MOSTRADOR);
+  // El enlace va directo a la primera pestaña del rol: así no hay una redirección extra (más rápido).
+  if (usaMostrador(rol)) m.push({ ...MOSTRADOR, href: puede(rol, "tomar_pedidos") ? (rol === "mozo" ? "/mostrador/pedido?canal=mesas" : "/mostrador/pedido") : puede(rol, "cocina") ? "/mostrador/cocina" : "/mostrador/caja" });
   if (puedeVerCosteo(rol) || puede(rol, "marcar_agotado")) m.push(CARTA);
   if (puedeVerCosteo(rol)) m.push(DESPENSA);
   if (puedeVerCalendario(rol)) m.push(CALENDARIO);

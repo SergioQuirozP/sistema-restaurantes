@@ -36,6 +36,24 @@ export function BotonEnlace({
   return <Link {...p} className={claseBoton(variante, className)} />;
 }
 
+export type Tono = "bien" | "mal" | "neutro";
+
+/** Color de un número: verde si va bien, rojo si va peor de lo esperado, negro si es neutro. */
+export function claseTono(t: Tono | null | undefined): string {
+  return t === "bien" ? "text-bien" : t === "mal" ? "text-mal" : "text-tinta";
+}
+
+/**
+ * Tono de una ganancia según el semáforo del margen neto real:
+ * pérdida o semáforo rojo = rojo; semáforo verde = verde; ajustado o sin datos = negro.
+ */
+export function tonoGanancia(semaforo: string | null | undefined, valor?: number | string | null): Tono {
+  if (valor !== null && valor !== undefined && Number(valor) < 0) return "mal";
+  if (semaforo === "rojo") return "mal";
+  if (semaforo === "verde") return "bien";
+  return "neutro";
+}
+
 export function Tarjeta({ className, ...p }: ComponentProps<"section">) {
   return <section {...p} className={cx("vidrio rounded-[var(--radius-tarjeta)] p-5 sm:p-7", className)} />;
 }
