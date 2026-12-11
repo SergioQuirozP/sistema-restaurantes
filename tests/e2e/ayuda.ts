@@ -37,7 +37,9 @@ export async function elegirPersona(page: Page, nombre: string, pin: string) {
 export async function entrar(page: Page, clave: string) {
   const c = await abrirSesion(page, clave);
   await elegirPersona(page, c.nombre, c.pin);
-  await page.waitForURL(/inicio/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Hola");
+  // Cada rol entra directo a lo suyo: admin al Inicio, cajero y mozo al Mostrador, cocina a Cocina.
+  await page.waitForURL(/inicio|mostrador|carta/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (page.url().includes("/inicio")) await expect(page.getByRole("heading", { level: 1 })).toContainText("Hola");
   return c;
 }

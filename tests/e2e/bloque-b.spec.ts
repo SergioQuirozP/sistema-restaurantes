@@ -3,21 +3,31 @@ import { expect, test } from "@playwright/test";
 import { entrar } from "./ayuda";
 
 test.describe("Bloque B: carta, costeo e importación", () => {
-  test("costeo: los 4 indicadores, ordenar por food cost y ver el desglose", async ({ page }) => {
+  test("Carta y Costos: una fila por plato y ficha por canal con cascada y simulador", async ({ page }) => {
     await entrar(page, "admin");
     await page.goto("/costeo");
-    for (const t of ["Food cost promedio", "Platos sobre el límite", "Mejor margen", "Peor margen"]) await expect(page.getByText(t)).toBeVisible();
-    await page.getByRole("link", { name: /Food cost/ }).first().click();
-    await expect(page).toHaveURL(/orden=food_cost/);
-    await page.getByRole("table", { name: "Costeo por plato y canal" }).getByRole("rowheader").getByRole("link").first().click();
-    await expect(page).toHaveURL(/\/costeo\/[0-9a-f-]{36}/);
-    await expect(page.getByText("el más pesado")).toBeVisible();
+    await expect(page).toHaveURL(/\/carta$/);
+    await expect(page.getByRole("heading", { name: "Carta y Costos" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Importar \/ Exportar Excel/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Hamburguesa clásica/ })).toHaveCount(1);
+    await page.getByRole("link", { name: /^Hamburguesa clásica/ }).click();
+    await expect(page).toHaveURL(/\/carta\/[0-9a-f-]{36}/);
+    await page.getByRole("tab", { name: /Rappi/ }).click();
+    await expect(page.getByText("Resumen en Rappi")).toBeVisible();
+    await expect(page.getByText("= Ganancia neta real")).toBeVisible();
+    await expect(page.getByText("Empaques en Rappi")).toBeVisible();
+    const ganarias = page.getByText("Ganarías").locator("..");
+    const antes = await ganarias.textContent();
+    await page.getByLabel("Precio de prueba (S/)").fill("40");
+    await expect(ganarias).not.toHaveText(antes ?? "");
   });
 
   test("el editor de receta recalcula el costo mientras escribes", async ({ page }) => {
     await entrar(page, "admin");
     await page.goto("/carta");
-    await page.getByRole("link", { name: /Hamburguesa clásica/ }).first().click();
+    await page.getByRole("link", { name: /^Hamburguesa clásica/ }).click();
+    await page.getByRole("link", { name: "Editar receta y precios" }).click();
+    await expect(page).toHaveURL(/\/editar$/);
     const total = page.getByText(/^Costo total:/);
     const antes = await total.textContent();
     await page.getByLabel("Cantidad").nth(1).fill("240");
@@ -29,8 +39,12 @@ test.describe("Bloque B: carta, costeo e importación", () => {
 
   test("cambiar un precio pide motivo y queda en la bitácora", async ({ page }) => {
     await entrar(page, "admin");
-    await page.goto("/carta");
-    await page.getByRole("link", { name: /Salchipapa clásica/ }).first().click();
+    const abrir = async () => {
+      await page.goto("/carta");
+      await page.getByRole("link", { name: /^Salchipapa clásica/ }).click();
+      await page.getByRole("link", { name: "Editar receta y precios" }).click();
+    };
+    await abrir();
     const rappi = page.getByLabel(/^Rappi/);
     const original = await rappi.inputValue();
     const nuevo = (Number(original) + 1).toFixed(2);
@@ -41,14 +55,12 @@ test.describe("Bloque B: carta, costeo e importación", () => {
     await page.goto("/bitacora");
     await expect(page.getByText(new RegExp(`Precio de Salchipapa clásica en Rappi: S/ ${original.replace(".", "\\.")} → S/ ${nuevo.replace(".", "\\.")}`)).first()).toBeVisible();
     // Deja el precio como estaba
-    await page.goto("/carta");
-    await page.getByRole("link", { name: /Salchipapa clásica/ }).first().click();
+    await abrir();
     await page.getByLabel(/^Rappi/).fill(original);
     await page.getByLabel("Motivo del cambio de precio").fill("Vuelve al precio original");
     await page.getByRole("button", { name: "Guardar precios" }).click();
     await expect(page.getByText(/1 precio actualizado/)).toBeVisible();
   });
-
   test("importar: un archivo con errores muestra todos los errores y no guarda", async ({ page }) => {
     await entrar(page, "admin");
     await page.goto("/importar");
@@ -83,13 +95,15 @@ test.describe("Bloque B: carta, costeo e importación", () => {
   test("el cajero ve la carta y marca agotado, pero no edita recetas ni precios", async ({ page }) => {
     await entrar(page, "cajero");
     await page.goto("/carta");
-    await expect(page.getByRole("link", { name: "Nuevo producto" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Nuevo plato" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Importar/ })).toHaveCount(0);
     const sw = page.getByRole("switch", { name: /Mazamorra morada/ });
-    await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "true");
     await sw.click();
     await expect(sw).toHaveAttribute("aria-checked", "false");
-    await page.goto("/costeo");
-    await expect(page).toHaveURL(/\/inicio/);
+    await sw.click();
+    await expect(sw).toHaveAttribute("aria-checked", "true");
+    await page.goto("/inicio");
+    await expect(page).toHaveURL(/\/mostrador/);
   });
 });

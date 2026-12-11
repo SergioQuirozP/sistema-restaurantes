@@ -3,11 +3,13 @@ import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede } from "@/lib/auth/permisos";
 import { describir, NOMBRE_TABLA, type FilaBitacora } from "@/lib/bitacora/describir";
 import { hora } from "@/lib/formato";
-import { BotonEnlace, Campo, DatoEjemplo, Encabezado, Entrada, Pildora, Selector, Tarjeta, Vacio, claseBoton } from "@/components/ui";
+import { BotonEnlace, Campo, Encabezado, Entrada, Pildora, Selector, Tarjeta, Vacio, claseBoton } from "@/components/ui";
 import { NOMBRE_ROL_TITULO } from "@/components/nombres";
 import type { Rol } from "@/lib/auth/permisos";
+import { Pestanas } from "@/components/pestanas";
+import { PESTANAS_CONFIG, PROPOSITO_CONFIG } from "@/lib/config/pestanas";
 
-export const metadata = { title: "Bitácora" };
+export const metadata = { title: "Configuración · Bitácora" };
 
 const POR_PAGINA = 40;
 
@@ -22,6 +24,7 @@ const ACCIONES: { valor: string; texto: string }[] = [
   { valor: "autorizacion_rechazada", texto: "Autorización rechazada" },
   { valor: "cambiar_pin", texto: "Cambió un PIN" },
   { valor: "pin_bloqueado", texto: "PIN bloqueado" },
+  { valor: "borrar_ejemplos", texto: "Borró datos de ejemplo" },
 ];
 
 interface Fila extends FilaBitacora {
@@ -76,7 +79,9 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
     }
     p.push(POR_PAGINA * pagina + 1);
     const filas = await c.q<Fila>(
-      `select id, accion, tabla, antes, despues, usuario_nombre, rol, motivo, dispositivo, es_ejemplo, creado_en
+      `select id, accion, tabla, antes, despues, usuario_nombre, rol, motivo, dispositivo, es_ejemplo, creado_en,
+              case when tabla in ('producto_items', 'subreceta_items', 'combo_componentes', 'producto_modificadores', 'producto_empaques', 'modificadores', 'mesas')
+                   then public.contexto_bitacora(tabla, registro_id) end as contexto
          from bitacora where ${cond.join(" and ")} order by creado_en desc, id desc limit $${p.length}`,
       p,
     );
@@ -106,11 +111,11 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
 
   return (
     <div>
-      <Encabezado
-        titulo="Bitácora"
-        proposito="Aquí queda {clave}, con el antes y el después. Nadie la puede borrar. Ej.: quién subió el precio de la hamburguesa en Rappi y por qué."
-        clave="quién cambió qué y cuándo"
-      />
+      <Encabezado titulo="Configuración" proposito={PROPOSITO_CONFIG.proposito} clave={PROPOSITO_CONFIG.clave} />
+      <Pestanas items={PESTANAS_CONFIG} activa="bitacora" etiqueta="Secciones de configuración" />
+      <p className="mb-5 max-w-3xl px-1 text-[16px] text-tinta-2">
+        Aquí queda <strong className="font-semibold text-tinta">quién cambió qué y cuándo</strong>, con el antes y el después. Es solo de lectura: nadie la puede borrar ni deshacer.
+      </p>
 
       <Tarjeta className="mb-6">
         <form method="get" action="/bitacora" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto_auto] lg:items-end">
@@ -199,7 +204,6 @@ export default async function Bitacora({ searchParams }: PageProps<"/bitacora">)
                             {f.rol ? ` · ${NOMBRE_ROL_TITULO[f.rol] ?? f.rol}` : ""}
                           </span>
                           {f.dispositivo && <Pildora tono="gris" className="text-[12px]">{f.dispositivo}</Pildora>}
-                          <DatoEjemplo si={f.es_ejemplo} />
                         </div>
                       </div>
                     </li>

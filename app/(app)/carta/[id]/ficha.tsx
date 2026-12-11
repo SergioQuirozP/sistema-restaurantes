@@ -76,7 +76,7 @@ export function FichaCostos({ productoId, editar, inicial, grupos, datos }: { pr
         </div>
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)] xl:items-start">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(340px,1fr)] xl:items-start">
         <div className="flex min-w-0 flex-col gap-6">
           <Bloque numero={1} titulo="Ingredientes directos" total={directos.reduce((s, i) => s + n(i.subtotal), 0) + datos.combo.reduce((s, i) => s + n(i.subtotal), 0)}>
             {directos.length === 0 && datos.combo.length === 0 ? (
@@ -133,7 +133,7 @@ export function FichaCostos({ productoId, editar, inicial, grupos, datos }: { pr
             {f.precio === null ? (
               <p className="text-tinta-2">Sin precio en este canal.</p>
             ) : (
-              <dl className="num grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-[16px]">
+              <dl className="num grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 text-[16px] [&_dt]:whitespace-normal">
                 <dt className="text-tinta-2">IGV e IPM incluidos en el precio ({pct(f.tasa_total_pct)})</dt>
                 <dd className="text-right">{sol(f.impuesto)}</dd>
                 <dt className="text-tinta-2">

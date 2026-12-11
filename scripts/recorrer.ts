@@ -49,7 +49,7 @@ export async function entrar(page: Page, clave: string) {
   }
   await page.getByRole("button", { name: new RegExp(c.nombre) }).first().click();
   for (const d of c.pin) await page.keyboard.press(d);
-  await page.waitForURL(/inicio/);
+  await page.waitForURL(/inicio|mostrador|carta/);
 }
 
 async function main() {

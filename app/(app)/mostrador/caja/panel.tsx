@@ -1,0 +1,239 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Printer, ArrowDownLeft, ArrowUpRight, Ban } from "lucide-react";
+import { Boton, Entrada, Aviso, Tarjeta, cx, claseBoton } from "@/components/ui";
+import { sol, hora, fecha } from "@/lib/formato";
+import type { ResumenTurno } from "@/lib/mostrador/caja";
+import { abrirCaja, moverCaja, cerrarCaja, anularPedido } from "@/app/acciones/mostrador";
+import { CampoF, HojaAnular } from "../pedido/pos";
+import { Hoja } from "@/components/hoja";
+
+export interface VentaTurno {
+  id: string;
+  numero: number;
+  estado: "abierto" | "cobrado" | "anulado";
+  total: string;
+  canal: string;
+  mesa: string | null;
+  en: string | null;
+  medios: string | null;
+  anulado_motivo: string | null;
+}
+
+export function PanelCaja({ resumen, ventas, ultimo, motivos, esAdmin }: { resumen: ResumenTurno | null; ventas: VentaTurno[]; ultimo: { id: string; cerrado_en: string } | null; motivos: string[]; esAdmin: boolean }) {
+  const router = useRouter();
+  const [pendiente, iniciar] = useTransition();
+  const [aviso, setAviso] = useState<{ tono: "bien" | "mal"; texto: string } | null>(null);
+  const [monto, setMonto] = useState("");
+  const [mov, setMov] = useState<{ tipo: "ingreso" | "egreso"; monto: string; motivo: string }>({ tipo: "egreso", monto: "", motivo: "" });
+  const [cerrando, setCerrando] = useState(false);
+  const [anular, setAnular] = useState<VentaTurno | null>(null);
+
+  const correr = (f: () => Promise<{ ok: boolean; error?: string; mensaje?: string }>, despues?: () => void) =>
+    iniciar(async () => {
+      const r = await f();
+      if (!r.ok) return setAviso({ tono: "mal", texto: r.error ?? "No se pudo." });
+      setAviso({ tono: "bien", texto: r.mensaje ?? "Listo." });
+      despues?.();
+      router.refresh();
+    });
+
+  if (!resumen) {
+    return (
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Tarjeta className="flex flex-col gap-4">
+          <h2 className="text-[24px] font-bold tracking-[-0.02em]">La caja está cerrada</h2>
+          <p className="text-tinta-2">Cuenta el sencillo con el que empiezas el día y ábrela. Mientras esté cerrada no se puede cobrar.</p>
+          <CampoF etiqueta="Monto inicial (S/)" ayuda="El sencillo para dar vuelto. Ej.: 150.00">
+            {(a) => <Entrada {...a} inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="0.00" />}
+          </CampoF>
+          {aviso && <Aviso tono={aviso.tono}>{aviso.texto}</Aviso>}
+          <Boton disabled={pendiente} onClick={() => correr(() => abrirCaja(monto || "0"), () => setMonto(""))}>
+            {pendiente ? "Abriendo…" : "Abrir caja"}
+          </Boton>
+        </Tarjeta>
+        {ultimo && (
+          <Tarjeta className="flex flex-col gap-3">
+            <h2 className="text-[20px] font-bold">Último cierre</h2>
+            <p className="text-tinta-2">Cerrado el {fecha(ultimo.cerrado_en)} a las {hora(ultimo.cerrado_en)}.</p>
+            <a href={`/imprimir/cierre/${ultimo.id}`} target="_blank" rel="noopener" className={claseBoton("secundario")}>
+              <Printer className="size-5" aria-hidden /> Imprimir resumen del cierre
+            </a>
+          </Tarjeta>
+        )}
+      </div>
+    );
+  }
+
+  const efectivo = resumen.medios.find((m) => m.codigo === "efectivo");
+  return (
+    <div className="flex flex-col gap-5">
+      {aviso && <Aviso tono={aviso.tono}>{aviso.texto}</Aviso>}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Dato titulo="Efectivo en caja" valor={sol(efectivo?.esperado ?? 0)} detalle={`Empezó con ${sol(resumen.monto_inicial)}`} fuerte />
+        <Dato titulo="Vendido en este turno" valor={sol(resumen.ventas)} detalle={`${resumen.pedidos} pedidos${resumen.anulados ? ` · ${resumen.anulados} anulados` : ""}`} />
+        <Dato titulo="Caja abierta" valor={hora(resumen.abierto_en)} detalle={`Por ${resumen.abierto_por}`} />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <Tarjeta className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-[20px] font-bold">Ventas del turno</h2>
+          {ventas.length === 0 ? (
+            <p className="py-6 text-center text-tinta-2">Todavía no hay ventas en este turno.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-tinta/8">
+              {ventas.map((v) => (
+                <li key={v.id} className={cx("flex flex-wrap items-center gap-x-3 gap-y-1 py-3", v.estado === "anulado" && "opacity-60")}>
+                  <span className="w-16 font-bold tabular-nums">N.º {v.numero}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="font-semibold">{v.mesa ? `Mesa ${v.mesa}` : v.canal}</span>
+                    <span className="block text-[14px] text-tinta-2">
+                      {v.en ? hora(v.en) : ""} · {v.estado === "anulado" ? `Anulado: ${v.anulado_motivo}` : (v.medios ?? "")}
+                    </span>
+                  </span>
+                  <span className={cx("font-semibold tabular-nums", v.estado === "anulado" && "line-through")}>{sol(v.total)}</span>
+                  <a href={`/imprimir/ticket/${v.id}`} target="_blank" rel="noopener" className="presionable grid size-10 place-items-center rounded-full text-tinta-2 hover:bg-white" aria-label={`Reimprimir ticket ${v.numero}`}>
+                    <Printer className="size-[18px]" />
+                  </a>
+                  {v.estado === "cobrado" && (
+                    <button onClick={() => setAnular(v)} className="presionable grid size-10 place-items-center rounded-full text-mal hover:bg-mal-suave" aria-label={`Anular venta ${v.numero}`}>
+                      <Ban className="size-[18px]" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tarjeta>
+
+        <div className="flex flex-col gap-5">
+          <Tarjeta className="flex flex-col gap-4">
+            <h2 className="text-[20px] font-bold">Caja chica</h2>
+            <div role="radiogroup" aria-label="Tipo de movimiento" className="grid grid-cols-2 gap-2">
+              {(["egreso", "ingreso"] as const).map((t) => (
+                <button
+                  key={t}
+                  role="radio"
+                  aria-checked={mov.tipo === t}
+                  onClick={() => setMov({ ...mov, tipo: t })}
+                  className={cx("presionable inline-flex min-h-12 items-center justify-center gap-2 rounded-full font-semibold", mov.tipo === t ? "bg-tinta text-white" : "bg-white text-tinta-2")}
+                >
+                  {t === "egreso" ? <ArrowUpRight className="size-5" aria-hidden /> : <ArrowDownLeft className="size-5" aria-hidden />}
+                  {t === "egreso" ? "Sale dinero" : "Entra dinero"}
+                </button>
+              ))}
+            </div>
+            <CampoF etiqueta="Monto (S/)">{(a) => <Entrada {...a} inputMode="decimal" value={mov.monto} onChange={(e) => setMov({ ...mov, monto: e.target.value })} placeholder="0.00" />}</CampoF>
+            <CampoF etiqueta="Motivo" ayuda="Ej.: compra de gas, cambio de sencillo">
+              {(a) => <Entrada {...a} value={mov.motivo} maxLength={200} onChange={(e) => setMov({ ...mov, motivo: e.target.value })} />}
+            </CampoF>
+            <Boton variante="suave" disabled={pendiente} onClick={() => correr(() => moverCaja(mov.tipo, mov.monto, mov.motivo), () => setMov({ ...mov, monto: "", motivo: "" }))}>
+              Registrar
+            </Boton>
+            {resumen.movimientos.length > 0 && (
+              <ul className="flex flex-col gap-1.5 border-t border-tinta/10 pt-3 text-[15px]">
+                {resumen.movimientos.map((m, i) => (
+                  <li key={i} className="flex justify-between gap-3">
+                    <span className="min-w-0">
+                      {hora(m.en)} · {m.motivo}
+                    </span>
+                    <span className={cx("font-semibold whitespace-nowrap tabular-nums", m.tipo === "egreso" ? "text-mal" : "text-bien")}>
+                      {m.tipo === "egreso" ? "−" : "+"} {sol(m.monto)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Tarjeta>
+          <Boton variante="peligro" onClick={() => setCerrando(true)}>
+            Cerrar caja y cuadrar
+          </Boton>
+        </div>
+      </div>
+
+      {cerrando && <HojaCierre resumen={resumen} onCerrar={() => setCerrando(false)} onListo={(turno) => {
+        setCerrando(false);
+        window.open(`/imprimir/cierre/${turno}`, "_blank", "noopener");
+        router.refresh();
+      }} />}
+      {anular && (
+        <HojaAnular
+          que={`la venta N.º ${anular.numero} (${sol(anular.total)})`}
+          motivos={motivos}
+          conPin={!esAdmin}
+          onCerrar={() => setAnular(null)}
+          onAnular={async (motivo, pin) => {
+            const r = await anularPedido(anular.id, motivo, pin);
+            if (!r.ok) return r.error;
+            setAnular(null);
+            setAviso({ tono: "bien", texto: r.mensaje ?? "Anulado." });
+            router.refresh();
+            return null;
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Dato({ titulo, valor, detalle, fuerte }: { titulo: string; valor: string; detalle: string; fuerte?: boolean }) {
+  return (
+    <div className={cx("rounded-[28px] p-5", fuerte ? "bg-luvio text-white shadow-[0_16px_32px_-18px_rgba(31,79,224,.8)]" : "vidrio")}>
+      <p className={cx("text-[15px] font-semibold", fuerte ? "text-white/80" : "text-tinta-2")}>{titulo}</p>
+      <p className="mt-1 text-[30px] font-bold tracking-[-0.02em] tabular-nums">{valor}</p>
+      <p className={cx("text-[14px]", fuerte ? "text-white/80" : "text-tinta-2")}>{detalle}</p>
+    </div>
+  );
+}
+
+function HojaCierre({ resumen, onCerrar, onListo }: { resumen: ResumenTurno; onCerrar: () => void; onListo: (turno: string) => void }) {
+  const [contado, setContado] = useState<Record<string, string>>({});
+  const [notas, setNotas] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  async function cerrar() {
+    if (!contado.efectivo?.trim()) return setError("Cuenta el efectivo y escribe cuánto hay.");
+    setOcupado(true);
+    setError(null);
+    const r = await cerrarCaja(contado, notas);
+    setOcupado(false);
+    if (!r.ok) return setError(r.error);
+    onListo(r.datos!.turno);
+  }
+  return (
+    <Hoja titulo="Cerrar caja" descripcion="Cuenta lo que hay y escríbelo. Si un medio cuadra, puedes dejarlo vacío." onCerrar={onCerrar} ancho="max-w-xl">
+      <ul className="flex flex-col gap-3">
+        {resumen.medios.map((m) => {
+          const esp = Number(m.esperado);
+          const c = contado[m.codigo];
+          const dif = c && c.trim() !== "" ? Math.round((Number(c.replace(",", ".")) - esp) * 100) / 100 : null;
+          return (
+            <li key={m.codigo} className="grid grid-cols-[minmax(0,1fr)_140px] items-end gap-3 rounded-[20px] bg-white/70 p-3">
+              <div>
+                <p className="font-semibold">{m.nombre}</p>
+                <p className="text-[14px] text-tinta-2">Debería haber {sol(esp)}</p>
+                {dif !== null && (
+                  <p className={cx("text-[14px] font-semibold", dif === 0 ? "text-bien" : dif > 0 ? "text-atento" : "text-mal")}>
+                    {dif === 0 ? "Cuadra" : dif > 0 ? `Sobra ${sol(dif)}` : `Falta ${sol(-dif)}`}
+                  </p>
+                )}
+              </div>
+              <CampoF etiqueta="Contado">
+                {(a) => <Entrada {...a} inputMode="decimal" value={c ?? ""} placeholder={esp.toFixed(2)} onChange={(e) => setContado({ ...contado, [m.codigo]: e.target.value })} />}
+              </CampoF>
+            </li>
+          );
+        })}
+      </ul>
+      <CampoF etiqueta="Notas del cierre" ayuda="Opcional. Ej.: faltó S/ 2 de sencillo">
+        {(a) => <Entrada {...a} value={notas} maxLength={300} onChange={(e) => setNotas(e.target.value)} />}
+      </CampoF>
+      {error && <Aviso tono="mal">{error}</Aviso>}
+      <Boton variante="peligro" onClick={cerrar} disabled={ocupado}>
+        {ocupado ? "Cerrando…" : "Cerrar caja e imprimir resumen"}
+      </Boton>
+    </Hoja>
+  );
+}

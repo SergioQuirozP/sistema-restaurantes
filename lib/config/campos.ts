@@ -90,6 +90,24 @@ export const CAMPOS_RESTAURANTE: DefCampo[] = [
 
 export const CAMPOS_UMBRALES: DefCampo[] = [
   {
+    campo: "margen_neto_min_pct",
+    etiqueta: "Margen neto mínimo (rojo debajo)",
+    tipo: "pct",
+    min: 0,
+    max: 100,
+    requerido: true,
+    ayuda: "Lo que te queda después de IGV, insumos, empaques y comisión, sobre el precio sin impuestos. Debajo de esto el plato sale en rojo. Ej.: 25",
+  },
+  {
+    campo: "margen_neto_ok_pct",
+    etiqueta: "Margen neto saludable (verde desde)",
+    tipo: "pct",
+    min: 0,
+    max: 100,
+    requerido: true,
+    ayuda: "Desde este margen el plato sale en verde; entre los dos, ámbar. Ej.: 40",
+  },
+  {
     campo: "food_cost_max_pct",
     etiqueta: "Food cost máximo",
     tipo: "pct",

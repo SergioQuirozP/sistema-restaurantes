@@ -10,6 +10,8 @@ export interface FilaBitacora {
   tabla: string | null;
   antes: Record<string, unknown> | null;
   despues: Record<string, unknown> | null;
+  /** Nombres del plato, sub-receta o insumo al que pertenece la fila (public.contexto_bitacora). */
+  contexto?: Record<string, string> | null;
 }
 
 export const NOMBRE_TABLA: Record<string, string> = {
@@ -29,6 +31,9 @@ export const NOMBRE_TABLA: Record<string, string> = {
   subrecetas: "Sub-receta",
   subreceta_items: "Ingrediente de sub-receta",
   categorias: "Categoría",
+  categorias_carta: "Categoría",
+  producto_empaques: "Empaque",
+  gastos_fijos: "Gasto fijo",
   productos: "Producto",
   producto_items: "Receta",
   producto_precios: "Precio",
@@ -96,7 +101,7 @@ const ETIQUETA_CAMPO: Record<string, string> = {
   contacto: "Contacto",
 };
 
-const IGNORAR = new Set(["id", "restaurante_id", "es_ejemplo", "user_id", "medio_pago_referencia_id", "insumo_id", "proveedor_id", "categoria_id", "estacion_id"]);
+const IGNORAR = new Set(["id", "restaurante_id", "es_ejemplo", "user_id", "medio_pago_referencia_id", "insumo_id", "proveedor_id", "categoria_id", "estacion_id", "producto_id", "canal_id", "subreceta_id", "subreceta_hija_id", "grupo_id", "combo_id", "ajuste_insumo_id", "ajuste_subreceta_id", "registrado_por"]);
 const DINERO = new Set(["precio", "precio_defecto", "precio_compra", "comision_fija"]);
 const PCT = new Set(["comision_pct", "tasa_igv", "tasa_ipm", "tasa_igv_compras", "food_cost_max_pct", "subida_costo_insumo_pct", "rendimiento_pct"]);
 
@@ -120,11 +125,43 @@ export function nombreDe(f: FilaBitacora): string | null {
   return null;
 }
 
+/** Frase exacta para filas que cuelgan de otra (ingrediente de una receta, empaque de un plato…). */
+function sujetoConContexto(f: FilaBitacora): string | null {
+  const c = f.contexto ?? {};
+  switch (f.tabla) {
+    case "producto_items":
+      return c.producto ? `ingrediente "${c.componente ?? "?"}" en la receta de "${c.producto}"` : null;
+    case "subreceta_items":
+      return c.subreceta ? `ingrediente "${c.componente ?? "?"}" en la sub-receta "${c.subreceta}"` : null;
+    case "combo_componentes":
+      return c.combo ? `"${c.componente ?? "?"}" dentro del combo "${c.combo}"` : null;
+    case "producto_modificadores":
+      return c.producto ? `extras "${c.componente ?? "?"}" en "${c.producto}"` : null;
+    case "producto_empaques":
+      return c.producto ? `empaque "${c.componente ?? "?"}" de "${c.producto}" en ${c.canal ?? "un canal"}` : null;
+    case "modificadores": {
+      const n = nombreDe(f);
+      return n && c.grupo ? `extra "${n}" del grupo "${c.grupo}"` : null;
+    }
+    case "mesas": {
+      const n = nombreDe(f);
+      return n && c.zona ? `${n} (${c.zona})` : null;
+    }
+    case "gastos_fijos": {
+      const d = { ...(f.antes ?? {}), ...(f.despues ?? {}) };
+      return `gasto fijo "${d.descripcion ?? d.categoria ?? "?"}"`;
+    }
+    default:
+      return null;
+  }
+}
+
 /** Título corto y lista de cambios legibles. */
 export function describir(f: FilaBitacora): { titulo: string; cambios: string[] } {
   const que = f.tabla ? (NOMBRE_TABLA[f.tabla] ?? f.tabla) : "";
-  const nombre = nombreDe(f);
-  const sujeto = nombre ? (que && !nombre.startsWith(que) ? `${que.toLowerCase()} "${nombre}"` : nombre) : (que || "registro").toLowerCase();
+  const exacto = sujetoConContexto(f);
+  const nombre = exacto ?? nombreDe(f);
+  const sujeto = exacto ?? (nombre ? (que && !nombre.startsWith(que) ? `${que.toLowerCase()} "${nombre}"` : nombre) : (que || "registro").toLowerCase());
   const a = f.antes ?? {};
   const d = f.despues ?? {};
 
@@ -142,6 +179,8 @@ export function describir(f: FilaBitacora): { titulo: string; cambios: string[] 
       return { titulo: `PIN de admin incorrecto al pedir autorización: ${d.accion}`, cambios: [] };
     case "cambiar_pin":
       return { titulo: `Se cambió el PIN de ${d.nombre_visible}`, cambios: [] };
+    case "borrar_ejemplos":
+      return { titulo: `Se borraron los datos de ejemplo: ${d.platos ?? 0} platos y ${d.insumos ?? 0} insumos`, cambios: [] };
     case "pin_bloqueado":
       return { titulo: `PIN de ${d.nombre_visible} bloqueado 5 minutos por 5 intentos fallidos`, cambios: [] };
     case "crear":
@@ -167,7 +206,7 @@ export function describir(f: FilaBitacora): { titulo: string; cambios: string[] 
         cambios.push(`${et}: ${valor(k, a[k])} → ${valor(k, d[k])}`);
       }
       if (cambios.length === 1 && !cambios[0].startsWith("Se movió")) {
-        return { titulo: `${nombre ?? que}: ${cambios[0].replace(/^([^:]+): /, (m, et) => `${et.toLowerCase()} `)}`, cambios: [] };
+        return { titulo: `${exacto ? exacto.charAt(0).toUpperCase() + exacto.slice(1) : (nombre ?? que)}: ${cambios[0].replace(/^([^:]+): /, (m, et) => `${et.toLowerCase()} `)}`, cambios: [] };
       }
       return { titulo: `Se editó ${sujeto}`, cambios };
     }

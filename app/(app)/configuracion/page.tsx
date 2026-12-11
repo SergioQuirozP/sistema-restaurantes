@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { obtenerMotor } from "@/lib/db/servidor";
@@ -7,6 +6,9 @@ import { puede, ROLES, type Rol } from "@/lib/auth/permisos";
 import { TABLAS } from "@/lib/config/tablas";
 import { CAMPOS_RESTAURANTE, CAMPOS_UMBRALES } from "@/lib/config/campos";
 import { Encabezado, Seccion, cx } from "@/components/ui";
+import { Pestanas } from "@/components/pestanas";
+import { PESTANAS_CONFIG, PROPOSITO_CONFIG } from "@/lib/config/pestanas";
+import { sol } from "@/lib/formato";
 import { EditorTabla, type FilaConfig } from "@/components/editor-tabla";
 import { NOMBRE_ROL_TITULO } from "@/components/nombres";
 import { FormUnico } from "./form-unico";
@@ -15,18 +17,8 @@ import { Usuarios, type PersonaFila } from "./usuarios";
 
 export const metadata = { title: "Configuración" };
 
-const SECCIONES = [
-  { id: "local", texto: "Local" },
-  { id: "impuestos", texto: "Impuestos" },
-  { id: "canales", texto: "Canales y pagos" },
-  { id: "mesas", texto: "Zonas y mesas" },
-  { id: "cocina", texto: "Estaciones" },
-  { id: "cargos", texto: "Cargos y motivos" },
-  { id: "umbrales", texto: "Umbrales" },
-  { id: "personas", texto: "Personas" },
-  { id: "permisos", texto: "Permisos" },
-] as const;
-type IdSeccion = (typeof SECCIONES)[number]["id"];
+const SECCIONES = PESTANAS_CONFIG.filter((p) => p.id !== "bitacora").map((p) => ({ id: p.id }));
+type IdSeccion = "local" | "canales" | "mesas" | "gastos" | "equipo";
 
 type Fila = Record<string, string | number | boolean | null>;
 
@@ -54,26 +46,40 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
   const ctx = await requerirOperador();
   if (!puede(ctx.operador.rol, "configuracion")) redirect("/inicio");
   const sp = await searchParams;
-  const seccion: IdSeccion = (SECCIONES.find((s) => s.id === sp.seccion)?.id ?? "local") as IdSeccion;
+  const pedida = sp.seccion === "personas" || sp.seccion === "permisos" ? "equipo" : sp.seccion === "impuestos" || sp.seccion === "umbrales" ? "local" : sp.seccion === "cocina" ? "mesas" : sp.seccion === "cargos" ? "canales" : sp.seccion;
+  const seccion: IdSeccion = (SECCIONES.find((s) => s.id === pedida)?.id ?? "local") as IdSeccion;
   const editar = true;
 
   let contenido: React.ReactNode = null;
 
   if (seccion === "local") {
-    const [r] = await consultar((c, x) => c.q<Fila>("select * from restaurantes where id = $1", [x.restaurante.id]));
+    const [[r], tasas, [u]] = await Promise.all([
+      consultar((c, x) => c.q<Fila>("select * from restaurantes where id = $1", [x.restaurante.id])),
+      filas("tasas_impuesto"),
+      consultar((c, x) => c.q<Fila>("select * from umbrales where restaurante_id = $1", [x.restaurante.id])),
+    ]);
     contenido = (
-      <Seccion titulo="Datos del local" descripcion="Lo básico de tu negocio. Se usa en los cálculos de impuestos y en el cierre del día.">
-        <FormUnico tipo="restaurante" campos={CAMPOS_RESTAURANTE} valores={r} puedeEditar={editar} />
-      </Seccion>
-    );
-  } else if (seccion === "impuestos") {
-    contenido = (
-      <Seccion titulo={TABLAS.tasas_impuesto.titulo} descripcion={TABLAS.tasas_impuesto.descripcion}>
-        <EditorTabla def={TABLAS.tasas_impuesto} filas={await filas("tasas_impuesto")} puedeEditar={editar} />
-      </Seccion>
+      <div className="flex flex-col gap-6">
+        <Seccion titulo="Datos del local" descripcion="Lo básico de tu negocio. Se usa en los cálculos de impuestos y en el cierre del día.">
+          <FormUnico tipo="restaurante" campos={CAMPOS_RESTAURANTE} valores={r} puedeEditar={editar} />
+        </Seccion>
+        <Seccion titulo={TABLAS.tasas_impuesto.titulo} descripcion={TABLAS.tasas_impuesto.descripcion}>
+          <EditorTabla def={TABLAS.tasas_impuesto} filas={tasas} puedeEditar={editar} />
+        </Seccion>
+        <Seccion titulo="Alertas y semáforo" descripcion="Los límites que pintan un plato en verde, ámbar o rojo. Ej.: con mínimo 25 %, un plato que te deja 20 % de su precio sin impuestos sale en rojo.">
+          {u ? <FormUnico tipo="umbrales" campos={CAMPOS_UMBRALES} valores={u} puedeEditar={editar} /> : <p>No hay umbrales para este local.</p>}
+        </Seccion>
+      </div>
     );
   } else if (seccion === "canales") {
-    const [medios, filasCanales, filasMedios] = await Promise.all([opciones("medios_pago"), filas("canales"), filas("medios_pago")]);
+    const [medios, insumos, filasCanales, filasMedios, filasCargos, filasMotivos] = await Promise.all([
+      opciones("medios_pago"),
+      opciones("insumos"),
+      filas("canales"),
+      filas("medios_pago"),
+      filas("cargos_adicionales"),
+      filas("motivos"),
+    ]);
     contenido = (
       <div className="flex flex-col gap-6">
         <Seccion titulo={TABLAS.canales.titulo} descripcion={TABLAS.canales.descripcion}>
@@ -82,14 +88,21 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
         <Seccion titulo={TABLAS.medios_pago.titulo} descripcion={TABLAS.medios_pago.descripcion}>
           <EditorTabla def={TABLAS.medios_pago} filas={filasMedios} puedeEditar={editar} />
         </Seccion>
+        <Seccion titulo={TABLAS.cargos_adicionales.titulo} descripcion={TABLAS.cargos_adicionales.descripcion}>
+          <EditorTabla def={TABLAS.cargos_adicionales} filas={filasCargos} refs={{ insumo_id: insumos }} puedeEditar={editar} />
+        </Seccion>
+        <Seccion titulo={TABLAS.motivos.titulo} descripcion={TABLAS.motivos.descripcion}>
+          <EditorTabla def={TABLAS.motivos} filas={filasMotivos} puedeEditar={editar} />
+        </Seccion>
       </div>
     );
   } else if (seccion === "mesas") {
-    const [zonas, mesas] = await Promise.all([
+    const [zonas, mesas, estaciones] = await Promise.all([
       filas("zonas"),
       consultar((c, x) =>
         c.q<Mesa>("select id, zona_id, numero, capacidad, pos_x, pos_y, forma, activo, es_ejemplo from mesas where restaurante_id = $1 order by numero", [x.restaurante.id]),
       ),
+      filas("estaciones"),
     ]);
     const activas: Zona[] = zonas.filter((z) => z.activo).map((z) => ({ id: z.id, nombre: String(z.nombre) }));
     contenido = (
@@ -100,34 +113,19 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
         <Seccion titulo={TABLAS.zonas.titulo} descripcion={TABLAS.zonas.descripcion}>
           <EditorTabla def={TABLAS.zonas} filas={zonas} puedeEditar={editar} />
         </Seccion>
-      </div>
-    );
-  } else if (seccion === "cocina") {
-    contenido = (
-      <Seccion titulo={TABLAS.estaciones.titulo} descripcion={TABLAS.estaciones.descripcion}>
-        <EditorTabla def={TABLAS.estaciones} filas={await filas("estaciones")} puedeEditar={editar} />
-      </Seccion>
-    );
-  } else if (seccion === "cargos") {
-    const [insumos, filasCargos, filasMotivos] = await Promise.all([opciones("insumos"), filas("cargos_adicionales"), filas("motivos")]);
-    contenido = (
-      <div className="flex flex-col gap-6">
-        <Seccion titulo={TABLAS.cargos_adicionales.titulo} descripcion={TABLAS.cargos_adicionales.descripcion}>
-          <EditorTabla def={TABLAS.cargos_adicionales} filas={filasCargos} refs={{ insumo_id: insumos }} puedeEditar={editar} />
-        </Seccion>
-        <Seccion titulo={TABLAS.motivos.titulo} descripcion={TABLAS.motivos.descripcion}>
-          <EditorTabla def={TABLAS.motivos} filas={filasMotivos} puedeEditar={editar} />
+        <Seccion titulo={TABLAS.estaciones.titulo} descripcion={TABLAS.estaciones.descripcion}>
+          <EditorTabla def={TABLAS.estaciones} filas={estaciones} puedeEditar={editar} />
         </Seccion>
       </div>
     );
-  } else if (seccion === "umbrales") {
-    const [u] = await consultar((c, x) => c.q<Fila>("select * from umbrales where restaurante_id = $1", [x.restaurante.id]));
+  } else if (seccion === "gastos") {
+    const gastos = await filas("gastos_fijos");
+    const total = gastos.filter((g) => g.activo).reduce((s, g) => s + Number(g.monto_mensual ?? 0), 0);
     contenido = (
-      <Seccion titulo="Umbrales y alertas" descripcion="Los límites que hacen que algo se pinte en ámbar o rojo. Ej.: un plato con food cost de 38 % sale en rojo si tu límite es 35 %.">
-        {u ? <FormUnico tipo="umbrales" campos={CAMPOS_UMBRALES} valores={u} puedeEditar={editar} /> : <p>No hay umbrales para este local.</p>}
+      <Seccion titulo={TABLAS.gastos_fijos.titulo} descripcion={`${TABLAS.gastos_fijos.descripcion} Hoy suman ${sol(total)} al mes.`}>
+        <EditorTabla def={TABLAS.gastos_fijos} filas={gastos} puedeEditar={editar} />
       </Seccion>
-    );
-  } else if (seccion === "personas") {
+    );  } else if (seccion === "equipo") {
     const personas = await consultar((c, x) =>
       c.q<Omit<PersonaFila, "correo"> & { user_id: string }>(
         "select id, user_id, nombre_visible, rol, avatar, activo, es_ejemplo, bloqueado_hasta from usuarios_restaurante where restaurante_id = $1 order by activo desc, nombre_visible",
@@ -149,7 +147,7 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
         <Usuarios personas={lista} rolActual={ctx.operador.rol} />
       </Seccion>
     );
-  } else if (seccion === "permisos") {
+    const personasContenido = contenido;
     const matriz = await consultar((c) =>
       c.q<{ accion: string; descripcion: string; rol: Rol; nivel: string; detalle: string | null; orden: number }>(
         "select accion, descripcion, rol, nivel, detalle, orden from permisos_rol order by orden, rol",
@@ -157,6 +155,8 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
     );
     const acciones = [...new Map(matriz.map((m) => [m.accion, m])).values()];
     contenido = (
+      <div className="flex flex-col gap-6">
+      {personasContenido}
       <Seccion
         titulo="Qué puede hacer cada rol"
         descripcion="Así decide el sistema qué ve cada persona. Lo que un rol no puede hacer ni siquiera le aparece en pantalla."
@@ -195,31 +195,14 @@ export default async function Configuracion({ searchParams }: PageProps<"/config
           </table>
         </div>
       </Seccion>
+      </div>
     );
   }
 
   return (
     <div>
-      <Encabezado
-        titulo="Configuración"
-        proposito="Aquí ajustas {clave}: impuestos, canales, mesas, personas y alertas. Ej.: si Rappi sube su comisión, la cambias aquí y el costeo se actualiza."
-        clave="cómo funciona tu local"
-      />
-      <nav aria-label="Secciones de configuración" className="mb-6 -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 lg:flex-wrap lg:overflow-visible">
-        {SECCIONES.map((s) => (
-          <Link
-            key={s.id}
-            href={`/configuracion?seccion=${s.id}`}
-            aria-current={seccion === s.id ? "page" : undefined}
-            className={cx(
-              "presionable inline-flex min-h-12 shrink-0 items-center rounded-full px-5 font-semibold whitespace-nowrap",
-              seccion === s.id ? "bg-tinta text-white" : "bg-white/75 text-tinta-2 hover:bg-white hover:text-tinta",
-            )}
-          >
-            {s.texto}
-          </Link>
-        ))}
-      </nav>
+      <Encabezado titulo="Configuración" proposito={PROPOSITO_CONFIG.proposito} clave={PROPOSITO_CONFIG.clave} />
+      <Pestanas items={PESTANAS_CONFIG} activa={seccion} etiqueta="Secciones de configuración" />
       <div className="entrada">{contenido}</div>
     </div>
   );

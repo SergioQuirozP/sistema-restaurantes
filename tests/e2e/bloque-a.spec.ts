@@ -13,18 +13,33 @@ test.describe("Bloque A: ingreso, roles, configuración y bitácora", () => {
     await elegirPersona(page, c.nombre, c.pin === "0000" ? "1111" : "0000");
     await expect(page.getByText(/PIN incorrecto\. Te quedan \d intentos?\./)).toBeVisible();
     for (const d of c.pin) await page.keyboard.press(d);
-    await page.waitForURL(/inicio/);
+    await page.waitForURL(/mostrador\/pedido/);
   });
 
-  test("el mozo no ve costos ni configuración, y no puede entrar por la dirección", async ({ page }) => {
+  test("el mozo entra directo a Mesas, solo ve el Mostrador y no puede entrar por la dirección", async ({ page }) => {
     await entrar(page, "mozo");
+    await expect(page).toHaveURL(/mostrador\/pedido\?canal=mesas/);
     const menu = page.getByRole("navigation").first();
-    await expect(page.getByRole("link", { name: "Carta" }).first()).toBeVisible();
-    for (const n of ["Costeo", "Configuración", "Bitácora", "Insumos"]) {
+    await expect(menu.getByRole("link", { name: "Mostrador", exact: true })).toBeVisible();
+    for (const n of ["Inicio", "Carta y Costos", "Despensa", "Configuración"]) {
       await expect(menu.getByRole("link", { name: n, exact: true })).toHaveCount(0);
     }
+    await expect(page.getByRole("link", { name: "Caja" })).toHaveCount(0);
     await page.goto("/configuracion");
-    await expect(page).toHaveURL(/\/inicio/);
+    await expect(page).toHaveURL(/\/mostrador/);
+    await page.goto("/mostrador/caja");
+    await expect(page).toHaveURL(/\/mostrador\/pedido/);
+  });
+
+  test("el menú del admin tiene exactamente 5 apartados", async ({ page }) => {
+    await entrar(page, "admin");
+    const menu = page.getByRole("navigation").first();
+    for (const n of ["Inicio", "Mostrador", "Carta y Costos", "Despensa", "Configuración"]) {
+      await expect(menu.getByRole("link", { name: n, exact: true })).toBeVisible();
+    }
+    for (const n of ["Costeo", "Insumos", "Sub-recetas", "Proveedores", "Importar Excel", "Bitácora"]) {
+      await expect(menu.getByRole("link", { name: n, exact: true })).toHaveCount(0);
+    }
   });
 
   test("Cambiar de usuario siempre está a la mano y vuelve a ¿Quién eres?", async ({ page }) => {
@@ -74,7 +89,7 @@ test.describe("Bloque A: ingreso, roles, configuración y bitácora", () => {
     await entrar(page, "admin");
     await page.goto("/configuracion?seccion=local");
     await page.locator("#restaurante-ruc").fill("12345");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await page.getByRole("button", { name: "Guardar cambios" }).first().click();
     await expect(page.getByText("El RUC debe tener 11 dígitos.")).toBeVisible();
   });
 

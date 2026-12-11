@@ -12,7 +12,7 @@ export function mensajeDeError(e: unknown): string {
   const msg = err.message ?? "";
   switch (err.code) {
     case "42501":
-      return /^(Solo|No tienes)/.test(msg) ? msg : "No tienes permiso para hacer esto. Pídeselo al admin.";
+      return /^(Solo|No tienes|Para anular|El PIN)/.test(msg) ? msg : "No tienes permiso para hacer esto. Pídeselo al admin.";
     case "23505":
       return "Ya existe uno con ese nombre. Usa otro nombre o edita el que ya está.";
     case "23503":

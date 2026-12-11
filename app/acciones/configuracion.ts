@@ -144,7 +144,9 @@ export async function guardarUmbrales(valores: Record<string, Valor>): Promise<R
       cols.push(c.campo);
       datos.push(await convertirCampo(c, valores[c.campo]));
     }
-    if (Number(datos[2]) <= Number(datos[1])) throw new ErrorCampo("La alerta roja debe ser después de la ámbar. Ej.: ámbar 15 min, roja 25 min.");
+    const v = (campo: string) => Number(datos[cols.indexOf(campo)]);
+    if (v("cocina_alerta_rojo_min") <= v("cocina_alerta_ambar_min")) throw new ErrorCampo("La alerta roja debe ser después de la ámbar. Ej.: ámbar 15 min, roja 25 min.");
+    if (v("margen_neto_ok_pct") < v("margen_neto_min_pct")) throw new ErrorCampo("El margen saludable debe ser igual o mayor que el mínimo. Ej.: mínimo 25 %, saludable 40 %.");
     await consultar(async (c, ctx) => {
       const sets = cols.map((col, i) => `${col} = $${i + 1}`).join(", ");
       const filas = await c.q(`update umbrales set ${sets} where restaurante_id = $${cols.length + 1} returning id`, [...datos, ctx.restaurante.id]);
