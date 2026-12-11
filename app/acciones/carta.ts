@@ -340,3 +340,61 @@ export async function cambiarAgotado(productoId: string, agotado: boolean): Prom
     return manejar(e);
   }
 }
+
+// ---------------- Datos de ejemplo ----------------
+
+/** Borra la carta, la despensa y los gastos de ejemplo de este local (no toca personas, canales ni bitácora). */
+export async function borrarDatosEjemplo(): Promise<Resultado> {
+  try {
+    const [r] = await consultar((c, ctx) => c.q<{ res: { platos: number; insumos: number } }>("select borrar_datos_ejemplo($1) as res", [ctx.restaurante.id]));
+    refrescar();
+    return { ok: true, mensaje: `Listo: se borraron ${r.res.platos} platos y ${r.res.insumos} insumos de ejemplo.` };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+// ---------------- Empaques por canal ----------------
+
+/**
+ * Deja exactamente estos empaques para el plato en cada canal indicado.
+ * Solo cambia lo que cambió (así la bitácora muestra lo justo).
+ */
+export async function guardarEmpaques(productoId: string, canalIds: string[], items: { insumo_id: string; cantidad: string }[]): Promise<Resultado> {
+  try {
+    if (!UUID.test(productoId)) throw new ErrorDato("Plato no válido.");
+    if (!canalIds.length || canalIds.some((c) => !UUID.test(c))) throw new ErrorDato("Canal no válido.");
+    const lista = new Map<string, number>();
+    for (const it of items) {
+      if (!UUID.test(it.insumo_id)) throw new ErrorDato("Elige un empaque de la lista.");
+      if (lista.has(it.insumo_id)) throw new ErrorDato("Ese empaque ya está en la lista; cambia su cantidad.");
+      lista.set(it.insumo_id, numero(it.cantidad, "Cantidad", { mayorQueCero: true, max: 1000, decimales: 3 }));
+    }
+    await consultar(async (c, x) => {
+      for (const canal of canalIds) {
+        const actuales = await c.q<{ id: string; insumo_id: string; cantidad: string }>(
+          "select id, insumo_id, cantidad from producto_empaques where producto_id = $1 and canal_id = $2 and activo",
+          [productoId, canal],
+        );
+        for (const a of actuales) {
+          const nueva = lista.get(a.insumo_id);
+          if (nueva === undefined) await c.q("update producto_empaques set activo = false where id = $1", [a.id]);
+          else if (Number(a.cantidad) !== nueva) await c.q("update producto_empaques set cantidad = $2 where id = $1", [a.id, nueva]);
+        }
+        for (const [insumo, cantidad] of lista) {
+          if (actuales.some((a) => a.insumo_id === insumo)) continue;
+          await c.q("insert into producto_empaques (restaurante_id, producto_id, canal_id, insumo_id, cantidad) values ($1, $2, $3, $4, $5)", [
+            x.restaurante.id,
+            productoId,
+            canal,
+            insumo,
+            cantidad,
+          ]);
+        }
+      }
+    });
+    refrescar();
+    return { ok: true, mensaje: "Empaques guardados. El costo del plato en ese canal ya se actualizó." };
+  } catch (e) {
+    return manejar(e);
+  }
+}

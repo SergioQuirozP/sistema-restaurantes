@@ -416,3 +416,7 @@ insert into public.gastos_fijos (restaurante_id, categoria, descripcion, monto_m
   ('11111111-1111-4111-8111-111111111111', 'marketing', 'Redes sociales', 600.00, true, date '2026-01-01', true),
   ('11111111-1111-4111-8111-111111111111', 'contador', 'Estudio contable', 400.00, true, date '2026-01-01', true),
   ('11111111-1111-4111-8111-111111111111', 'software', 'Sistema y licencias', 150.00, true, date '2026-01-01', true);
+
+
+-- Empaques por canal (para llevar, delivery y apps)
+select private.sembrar_empaques_ejemplo('11111111-1111-4111-8111-111111111111');

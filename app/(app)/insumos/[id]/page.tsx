@@ -3,7 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerCosteo, puedeVerInsumos } from "@/lib/auth/permisos";
 import { aUnidadGrande, fecha, pct, unidadGrande } from "@/lib/formato";
-import { DatoEjemplo, Encabezado, Pildora, Seccion } from "@/components/ui";
+import { Encabezado, Pildora, Seccion } from "@/components/ui";
+import { AlertasSubida } from "@/components/alerta-subida";
+import type { AlertaSubida } from "@/lib/despensa";
 import { GraficoLinea } from "@/components/grafico-linea";
 import { FormInsumo } from "../form-insumo";
 import { opcionesInsumo } from "../datos";
@@ -32,10 +34,13 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
       [id],
     );
     const op = await opcionesInsumo(c, x.restaurante.id);
-    return { i, historial, usos, subs, op };
+    const alertas = puedeVerCosteo(x.operador.rol)
+      ? ((await c.q<{ a: AlertaSubida[] }>("select public.alertas_subida_insumos($1) as a", [x.restaurante.id]))[0]?.a ?? []).filter((a) => a.insumo_id === id)
+      : [];
+    return { i, historial, usos, subs, op, alertas };
   });
   if (!datos) notFound();
-  const { i, historial, usos, subs, op } = datos;
+  const { i, historial, usos, subs, op, alertas } = datos;
   const s = (k: string) => (i[k] === null || i[k] === undefined ? "" : String(Number(i[k]) || i[k]));
   const uso = String(i.unidad_uso);
   const primero = historial[0];
@@ -48,14 +53,14 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
         titulo={String(i.nombre)}
         proposito={`Aquí ves {clave} y en qué platos se usa. Ej.: si sube su precio, sabes al toque qué platos revisar.`}
         clave={`cuánto te cuesta cada ${unidadGrande(uso)}`}
-        volver={{ href: "/insumos", texto: "Volver a insumos" }}
+        volver={{ href: "/insumos", texto: "Volver a la despensa" }}
         acciones={puedeEditar ? <BotonActivo tabla="insumos" id={id} activo={i.activo === true} /> : undefined}
       />
       <div className="mb-6 flex flex-wrap gap-2">
         <Pildora>{String(i.categoria)}</Pildora>
         {i.activo === false && <Pildora tono="gris">Desactivado</Pildora>}
-        <DatoEjemplo si={i.es_ejemplo === true} />
       </div>
+      <AlertasSubida alertas={alertas} compacta />
 
       <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
         <Seccion titulo="Ficha del insumo" descripcion={puedeEditar ? "Si cambias el precio o el rendimiento, todas las recetas que lo usan se recalculan solas." : "Solo el admin puede cambiar estos datos."}>
@@ -105,7 +110,7 @@ export default async function DetalleInsumo({ params }: PageProps<"/insumos/[id]
               {usos.map((u) => (
                 <li key={u.producto_id}>
                   <Link
-                    href={puedeVerCosteo(ctx.operador.rol) ? `/costeo/${u.producto_id}` : `/carta/${u.producto_id}`}
+                    href={`/carta/${u.producto_id}`}
                     className="presionable flex min-h-12 items-center justify-between gap-3 rounded-[18px] bg-white/75 px-4 py-2 hover:bg-white"
                   >
                     <span className="font-semibold [overflow-wrap:anywhere]">{u.producto}</span>

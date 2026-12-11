@@ -163,14 +163,10 @@ h3 {
   }
 }
 
-/* Frase clave resaltada como texto seleccionado. */
+/* Frase clave: texto limpio en negrita, sin fondo de color. */
 .resaltado {
-  background: var(--color-luvio);
-  color: #fff;
-  padding: 0.04em 0.28em;
-  border-radius: 0.3em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  color: var(--color-tinta);
+  font-weight: 650;
 }
 
 /* Presión de botones: respuesta inmediata. */

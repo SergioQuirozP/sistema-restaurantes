@@ -5,9 +5,11 @@ import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerInsumos } from "@/lib/auth/permisos";
 import { cantidadLegible, costoPorUnidadGrande, exacto } from "@/lib/formato";
 import { ConExacto } from "@/components/numero";
-import { BotonEnlace, DatoEjemplo, Encabezado, Vacio } from "@/components/ui";
+import { BotonEnlace, Encabezado, Vacio, cx } from "@/components/ui";
+import { Pestanas } from "@/components/pestanas";
+import { PESTANAS_DESPENSA, PROPOSITO_DESPENSA } from "@/lib/despensa";
 
-export const metadata = { title: "Sub-recetas" };
+export const metadata = { title: "Despensa · Sub-recetas" };
 
 export default async function Subrecetas() {
   const ctx = await requerirOperador();
@@ -29,9 +31,9 @@ export default async function Subrecetas() {
   return (
     <div>
       <Encabezado
-        titulo="Sub-recetas"
-        proposito="Aquí armas {clave} que luego usas en varios platos. Ej.: el aderezo del broaster: 1 kg cuesta S/ 8.40, y cada plato usa 50 g."
-        clave="las preparaciones base"
+        titulo="Despensa"
+        proposito={PROPOSITO_DESPENSA.proposito}
+        clave={PROPOSITO_DESPENSA.clave}
         acciones={
           puedeEditar ? (
             <BotonEnlace href="/subrecetas/nueva">
@@ -40,30 +42,40 @@ export default async function Subrecetas() {
           ) : undefined
         }
       />
+      <Pestanas items={PESTANAS_DESPENSA} activa="subrecetas" etiqueta="Secciones de la despensa" />
       {lista.length === 0 ? (
-        <Vacio titulo="Todavía no tienes sub-recetas" texto="Crea las salsas, aderezos y masas que preparas antes del servicio." />
+        <Vacio titulo="Todavía no tienes sub-recetas" texto="Crea las salsas, aderezos y masas que preparas antes del servicio. Ej.: el aderezo del broaster." />
       ) : (
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <div role="table" aria-label="Sub-recetas" className="flex flex-col gap-2">
+          <div role="row" className={cx("hidden px-5 pb-1 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
+            <span role="columnheader">Preparación</span>
+            <span role="columnheader">Rinde</span>
+            <span role="columnheader" className="text-right">Costo</span>
+            <span role="columnheader" className="text-right">Ingredientes</span>
+            <span role="columnheader" className="text-right">Se usa en</span>
+          </div>
           {lista.map((s) => (
-            <li key={s.id}>
-              <Link href={`/subrecetas/${s.id}`} className="fila presionable flex h-full flex-col gap-3 rounded-[24px] p-5">
-                <p className="text-[19px] font-bold [overflow-wrap:anywhere]">{s.nombre}</p>
-                <p className="num text-[28px] leading-none font-bold tracking-[-0.02em]">
-                  <ConExacto exacto={exacto(s.costo, s.rendimiento_unidad)}>{costoPorUnidadGrande(s.costo, s.rendimiento_unidad)}</ConExacto>
-                </p>
-                <p className="num mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-tinta-2">
-                  <span>
-                    Rinde {cantidadLegible(s.rendimiento_cantidad, s.rendimiento_unidad)}
-                  </span>
-                  <span>{s.ingredientes} ingredientes</span>
-                  <span>{s.usos === 0 ? "Sin usar" : `Se usa en ${s.usos}`}</span>
-                  <DatoEjemplo si={s.es_ejemplo} />
-                </p>
-              </Link>
-            </li>
+            <Link key={s.id} href={`/subrecetas/${s.id}`} role="row" className={cx("fila presionable flex flex-col gap-1 rounded-[18px] px-4 py-3 sm:px-5", COLUMNAS)}>
+              <span role="cell" className="font-semibold [overflow-wrap:anywhere]">{s.nombre}</span>
+              <span role="cell" className="num text-[15px] text-tinta-2">
+                <span className="md:hidden">Rinde </span>
+                {cantidadLegible(s.rendimiento_cantidad, s.rendimiento_unidad)}
+              </span>
+              <span role="cell" className="num font-semibold md:text-right">
+                <ConExacto exacto={exacto(s.costo, s.rendimiento_unidad)}>{costoPorUnidadGrande(s.costo, s.rendimiento_unidad)}</ConExacto>
+              </span>
+              <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+                {s.ingredientes} <span className="md:hidden">ingredientes</span>
+              </span>
+              <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+                {s.usos === 0 ? "Sin usar" : `${s.usos} ${s.usos === 1 ? "plato" : "platos"}`}
+              </span>
+            </Link>
           ))}
-        </ul>
+        </div>
       )}
     </div>
   );
 }
+
+const COLUMNAS = "md:grid md:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)_minmax(0,1.3fr)_110px_110px] md:items-center md:gap-4";

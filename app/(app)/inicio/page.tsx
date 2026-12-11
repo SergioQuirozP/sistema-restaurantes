@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Receipt, TrendingDown } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
-import { menuPara } from "@/lib/navegacion";
+import { redirect } from "next/navigation";
+import { inicioPara } from "@/lib/navegacion";
 import { puedeVerCosteo } from "@/lib/auth/permisos";
 import { hoyLima, pctCorto as pct, sol } from "@/lib/formato";
 import { BotonEnlace, Tarjeta, cx } from "@/components/ui";
@@ -67,24 +68,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
   const sp = await searchParams;
   const periodo = PERIODOS.find((p) => p.id === sp.periodo) ?? PERIODOS[0];
 
-  if (!puedeVerCosteo(operador.rol)) {
-    const primero = menuPara(operador.rol).find((i) => i.href !== "/inicio");
-    return (
-      <>
-        <Saludo nombre={primerNombre} texto={`Estás en ${restaurante.nombre}. Lo que puedes hacer está en el menú.`} />
-        {primero && (
-          <Tarjeta className="entrada-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[18px]">
-              Empieza por <strong>{primero.texto}</strong>.
-            </p>
-            <BotonEnlace href={primero.href}>
-              Ir a {primero.texto} <ArrowRight aria-hidden size={18} />
-            </BotonEnlace>
-          </Tarjeta>
-        )}
-      </>
-    );
-  }
+  if (!puedeVerCosteo(operador.rol)) redirect(inicioPara(operador.rol));
 
   const { desde, hasta } = rango(periodo.id);
   const [{ r }] = await consultar((c, x) => c.q<{ r: Resumen }>("select public.resumen_inicio($1, $2::date, $3::date) as r", [x.restaurante.id, desde, hasta]));

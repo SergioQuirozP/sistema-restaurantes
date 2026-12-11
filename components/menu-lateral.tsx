@@ -3,20 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import {
-  BookOpenText,
-  ChartNoAxesColumn,
-  FileSpreadsheet,
-  History,
-  House,
-  Layers,
-  Menu,
-  Settings,
-  Truck,
-  Wheat,
-  X,
-} from "lucide-react";
-import type { ItemNav } from "@/lib/navegacion";
+import { BookOpenText, ConciergeBell, House, Menu, Package, Settings, X } from "lucide-react";
+import { estaActivo, type ItemNav } from "@/lib/navegacion";
 import { cx } from "./ui";
 import { Avatar, NOMBRE_ROL_TITULO } from "./nombres";
 import type { Rol } from "@/lib/auth/permisos";
@@ -24,20 +12,15 @@ import { cambiarDeUsuario } from "@/app/acciones/sesion";
 
 const ICONOS = {
   inicio: House,
-  costeo: ChartNoAxesColumn,
+  mostrador: ConciergeBell,
   carta: BookOpenText,
-  insumos: Wheat,
-  subrecetas: Layers,
-  proveedores: Truck,
-  importar: FileSpreadsheet,
+  despensa: Package,
   configuracion: Settings,
-  bitacora: History,
 } as const;
 
 interface Props {
   items: ItemNav[];
   restaurante: string;
-  esEjemplo: boolean;
   operador: { nombre: string; rol: Rol; avatar: string };
 }
 
@@ -46,7 +29,7 @@ function Enlaces({ items, alNavegar }: { items: ItemNav[]; alNavegar?: () => voi
   return (
     <ul className="flex flex-col gap-1">
       {items.map((it) => {
-        const activo = ruta === it.href || ruta.startsWith(`${it.href}/`);
+        const activo = estaActivo(it, ruta);
         const Icono = ICONOS[it.icono];
         return (
           <li key={it.href}>
@@ -88,7 +71,7 @@ function TarjetaOperador({ operador }: { operador: Props["operador"] }) {
   );
 }
 
-export function MenuLateral({ items, restaurante, esEjemplo, operador }: Props) {
+export function MenuLateral({ items, restaurante, operador }: Props) {
   // Se cierra al tocar un enlace (alNavegar), no con un efecto al cambiar de ruta.
   const [abierto, setAbierto] = useState(false);
 
@@ -102,7 +85,6 @@ export function MenuLateral({ items, restaurante, esEjemplo, operador }: Props) 
             <p className="mt-0.5 line-clamp-2 font-[family-name:var(--font-titulo)] text-[21px] leading-tight font-bold tracking-[-0.02em] break-words">
               {restaurante}
             </p>
-            {esEjemplo && <p className="mt-1 text-[13px] font-semibold text-atento">Restaurante de ejemplo</p>}
           </div>
           <nav aria-label="Menú principal" className="min-h-0 overflow-y-auto">
             <Enlaces items={items} />

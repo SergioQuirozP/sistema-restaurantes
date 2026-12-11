@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { cantidadLegible, costoPorUnidadGrande, exacto, pct, sol } from "@/lib/formato";
 import { ConExacto } from "@/components/numero";
 import { ListaAgrupada, normalizar, ponerEnDireccion, useBusqueda, type Grupo } from "@/components/lista-virtual";
-import { BotonEnlace, Campo, DatoEjemplo, Entrada, Pildora, Selector, Vacio, cx } from "@/components/ui";
+import { BotonEnlace, Campo, Entrada, Pildora, Selector, Vacio, cx } from "@/components/ui";
 
 export interface FilaInsumo {
   id: string;
@@ -117,7 +117,10 @@ export function ListaInsumos({
           accion={puedeEditar && !filtrando ? <BotonEnlace href="/importar" variante="secundario">Importar desde Excel</BotonEnlace> : undefined}
         />
       ) : (
-        <ListaAgrupada grupos={grupos} clave={claveInsumo} render={verInsumo} estimado={96} etiqueta="Insumos" />
+        <div role="table" aria-label="Insumos">
+          <Cabecera />
+          <ListaAgrupada grupos={grupos} clave={claveInsumo} render={verInsumo} estimado={58} dosColumnas={false} rol="rowgroup" claseTitulo="px-1 text-[17px] font-bold" />
+        </div>
       )}
     </>
   );
@@ -126,31 +129,43 @@ export function ListaInsumos({
 const claveInsumo = (f: FilaInsumo) => f.id;
 const verInsumo = (f: FilaInsumo) => <Insumo f={f} />;
 
+/** Columnas de la tabla: en celular cada fila se apila; desde md se alinean en columnas. */
+const COLUMNAS = "md:grid md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_88px_minmax(0,1.2fr)_minmax(0,1.3fr)] md:items-center md:gap-4";
+
+function Cabecera() {
+  return (
+    <div role="row" className={cx("hidden px-5 pb-2 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", COLUMNAS)}>
+      <span role="columnheader">Insumo</span>
+      <span role="columnheader">Lo compras a</span>
+      <span role="columnheader" className="text-right">Rinde</span>
+      <span role="columnheader" className="text-right">Costo limpio</span>
+      <span role="columnheader">Proveedor</span>
+    </div>
+  );
+}
+
 function Insumo({ f }: { f: FilaInsumo }) {
   return (
-    <div role="listitem">
-      <Link href={`/insumos/${f.id}`} className={cx("fila presionable flex h-full flex-col gap-2 rounded-[22px] px-4 py-3 sm:px-5", !f.activo && "opacity-60")}>
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{f.nombre}</p>
-          <p className="num shrink-0 text-right font-semibold">
-            <ConExacto exacto={exacto(f.costo_actual, f.unidad_uso)}>{costoPorUnidadGrande(f.costo_actual, f.unidad_uso)}</ConExacto>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-tinta-2">
-          <span className="num">
-            Compras {sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}
-          </span>
-          <span className="num">Rinde {pct(f.rendimiento_pct)}</span>
-          {Number(f.stock_minimo) > 0 && (
-            <span className="num">
-              Mínimo {cantidadLegible(f.stock_minimo, f.unidad_uso)}
-            </span>
-          )}
-          {f.proveedor && <span className="[overflow-wrap:anywhere]">{f.proveedor}</span>}
-          {!f.activo && <Pildora tono="gris">Desactivado</Pildora>}
-          <DatoEjemplo si={f.es_ejemplo} />
-        </div>
-      </Link>
-    </div>
+    <Link
+      href={`/insumos/${f.id}`}
+      role="row"
+      className={cx("fila presionable flex flex-col gap-1 rounded-[18px] px-4 py-3 sm:px-5", COLUMNAS, !f.activo && "opacity-60")}
+    >
+      <span role="cell" className="flex min-w-0 items-center gap-2 font-semibold [overflow-wrap:anywhere]">
+        {f.nombre}
+        {!f.activo && <Pildora tono="gris">Desactivado</Pildora>}
+      </span>
+      <span role="cell" className="num text-[15px] text-tinta-2">
+        {sol(f.precio_compra)} por {cantidadLegible(f.cantidad_compra, f.unidad_compra)}
+      </span>
+      <span role="cell" className="num text-[15px] text-tinta-2 md:text-right">
+        <span className="md:hidden">Rinde </span>
+        {pct(f.rendimiento_pct)}
+      </span>
+      <span role="cell" className="num font-semibold md:text-right">
+        <ConExacto exacto={exacto(f.costo_actual, f.unidad_uso)}>{costoPorUnidadGrande(f.costo_actual, f.unidad_uso)}</ConExacto>
+      </span>
+      <span role="cell" className="truncate text-[15px] text-tinta-2">{f.proveedor ?? "—"}</span>
+    </Link>
   );
 }

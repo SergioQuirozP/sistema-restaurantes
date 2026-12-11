@@ -56,3 +56,60 @@ const costeoGuardado = unstable_cache(
 export function costeoCarta(userId: string, restauranteId: string) {
   return costeoGuardado(userId, restauranteId, hoyLima());
 }
+
+/** Una fila por plato y canal: precio, IGV, receta, empaques, comisión y ganancia real. */
+export interface FilaReal {
+  producto_id: string;
+  producto: string;
+  categoria_id: string;
+  categoria: string;
+  tipo: string;
+  agotado: boolean;
+  canal_id: string;
+  canal_codigo: string;
+  canal: string;
+  canal_orden: number;
+  tasa_total_pct: string;
+  precio: string | null;
+  precio_neto: string | null;
+  impuesto: string | null;
+  costo_receta: string;
+  costo_empaque: string;
+  comision_canal: string | null;
+  comision_medio: string | null;
+  ganancia: string | null;
+  margen_pct: string | null;
+  food_cost_pct: string | null;
+  food_cost_max_pct: string;
+  semaforo: "verde" | "ambar" | "rojo" | "sin_precio";
+  es_ejemplo: boolean;
+}
+
+const costeoRealGuardado = unstable_cache(
+  async (userId: string, restauranteId: string, fecha: string) => {
+    const motor = await obtenerMotor();
+    // costeo_real() también comprueba en la base que sea admin o soporte.
+    return comoUsuario(motor, { userId }, (c) => c.q<FilaReal>("select * from public.costeo_real($1, $2::date)", [restauranteId, fecha]));
+  },
+  ["costeo-real-v1"],
+  { tags: [ETIQUETA_DATOS], revalidate: 600 },
+);
+
+export function costeoReal(userId: string, restauranteId: string) {
+  return costeoRealGuardado(userId, restauranteId, hoyLima());
+}
+
+const hayEjemplosGuardado = unstable_cache(
+  async (userId: string, restauranteId: string) => {
+    const motor = await obtenerMotor();
+    const [r] = await comoUsuario(motor, { userId }, (c) => c.q<{ hay: boolean }>("select public.hay_datos_ejemplo($1) as hay", [restauranteId]));
+    return Boolean(r?.hay);
+  },
+  ["hay-ejemplos-v1"],
+  { tags: [ETIQUETA_DATOS], revalidate: 600 },
+);
+
+/** ¿Quedan platos, insumos o proveedores de ejemplo? (solo lo ve el admin o el soporte) */
+export function hayDatosEjemplo(userId: string, restauranteId: string) {
+  return hayEjemplosGuardado(userId, restauranteId);
+}

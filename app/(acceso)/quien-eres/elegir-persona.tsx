@@ -7,6 +7,7 @@ import { TecladoPin } from "@/components/teclado-pin";
 import { Avatar, NOMBRE_ROL_TITULO } from "@/components/nombres";
 import { Boton, cx } from "@/components/ui";
 import type { Rol } from "@/lib/auth/permisos";
+import { inicioPara } from "@/lib/navegacion";
 
 interface Persona {
   id: string;
@@ -28,7 +29,7 @@ export default function ElegirPersona({ personas }: { personas: Persona[] }) {
     setError(null);
     const r = await entrarConPin(elegida.id, pin);
     if (r.ok) {
-      router.replace("/inicio");
+      router.replace(inicioPara(elegida.rol));
       router.refresh();
       return true;
     }

@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { sol } from "@/lib/formato";
 import { ListaAgrupada, normalizar, ponerEnDireccion, useBusqueda, type Grupo } from "@/components/lista-virtual";
-import { BotonEnlace, Campo, DatoEjemplo, Entrada, Pildora, Semaforo, Vacio } from "@/components/ui";
+import { BotonEnlace, Campo, Entrada, Selector, Vacio, cx } from "@/components/ui";
+import { SemaforoReal } from "@/components/semaforo-real";
+import { ConExacto } from "@/components/numero";
+import { exacto } from "@/lib/formato";
 import { InterruptorAgotado } from "./agotado";
-
-const TIPO: Record<string, string> = { plato: "Plato", bebida: "Bebida", combo: "Combo", menu: "Menú" };
 
 export interface ProductoCarta {
   id: string;
@@ -14,9 +15,17 @@ export interface ProductoCarta {
   categoria_id: string;
   tipo: string;
   agotado: boolean;
-  es_ejemplo: boolean;
-  precios: { canal: string; precio: string }[];
-  fc: { food_cost_pct: string | null; food_cost_max_pct: string } | null;
+  /** Precio base (Salón, o el primer canal con precio). */
+  precio: string | null;
+  /** Nombre del canal base cuando no es Salón. */
+  canalBase: string | null;
+  /** Receta + empaques del canal base. */
+  costo: string | null;
+  ganancia: string | null;
+  margen: string | null;
+  semaforo: "verde" | "ambar" | "rojo" | "sin_precio" | null;
+  /** Algún canal en rojo, ámbar o sin precio. */
+  alerta: boolean;
 }
 
 interface Permisos {
@@ -25,13 +34,33 @@ interface Permisos {
   agotar: boolean;
 }
 
-export function ListaCarta({ categorias, productos, inicial, permisos }: { categorias: { id: string; nombre: string }[]; productos: ProductoCarta[]; inicial: string; permisos: Permisos }) {
-  const { texto, setTexto, busqueda } = useBusqueda(inicial);
+export function ListaCarta({
+  categorias,
+  productos,
+  inicial,
+  permisos,
+}: {
+  categorias: { id: string; nombre: string }[];
+  productos: ProductoCarta[];
+  inicial: { q: string; categoria: string; alertas: boolean };
+  permisos: Permisos;
+}) {
+  const { texto, setTexto, busqueda } = useBusqueda(inicial.q);
+  const [cat, setCat] = useState(inicial.categoria);
+  const [soloAlertas, setSoloAlertas] = useState(inicial.alertas);
   const indice = useMemo(() => productos.map((p) => ({ p, n: normalizar(p.nombre) })), [productos]);
+  const nombreCat = useMemo(() => new Map(categorias.map((c) => [c.id, c.nombre])), [categorias]);
+  const conAlerta = useMemo(() => productos.filter((p) => p.alerta).length, [productos]);
+
   const grupos = useMemo(() => {
     const q = normalizar(busqueda);
     const por = new Map<string, ProductoCarta[]>();
-    for (const { p, n } of indice) if (!q || n.includes(q)) por.set(p.categoria_id, [...(por.get(p.categoria_id) ?? []), p]);
+    for (const { p, n } of indice) {
+      if (q && !n.includes(q)) continue;
+      if (cat && p.categoria_id !== cat) continue;
+      if (soloAlertas && !p.alerta) continue;
+      por.set(p.categoria_id, [...(por.get(p.categoria_id) ?? []), p]);
+    }
     return categorias
       .filter((c) => por.has(c.id))
       .map(
@@ -39,20 +68,26 @@ export function ListaCarta({ categorias, productos, inicial, permisos }: { categ
           id: c.id,
           titulo: (
             <>
-              {c.nombre} <span className="num text-[16px] font-medium text-tinta-2">({por.get(c.id)!.length})</span>
+              {c.nombre} <span className="num text-[15px] font-medium text-tinta-2">({por.get(c.id)!.length})</span>
             </>
           ),
           items: por.get(c.id)!,
         }),
       );
-  }, [indice, busqueda, categorias]);
+  }, [indice, busqueda, cat, soloAlertas, categorias]);
   const total = grupos.reduce((s, g) => s + g.items.length, 0);
-  const ver = useCallback((p: ProductoCarta) => <Producto p={p} permisos={permisos} />, [permisos]);
+  const filtrando = Boolean(texto || cat || soloAlertas);
+  const ver = useCallback((p: ProductoCarta) => <Fila p={p} permisos={permisos} categoria={nombreCat.get(p.categoria_id) ?? ""} />, [permisos, nombreCat]);
+  const columnas = permisos.verCosto ? COLUMNAS_COSTO : COLUMNAS_SIMPLE;
 
   return (
     <>
-      <form role="search" onSubmit={(e) => e.preventDefault()} className="vidrio mb-6 flex flex-col gap-3 rounded-[var(--radius-tarjeta)] p-4 sm:p-5">
-        <Campo etiqueta="Buscar en la carta" htmlFor="c-q">
+      <form
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+        className="vidrio mb-6 grid gap-4 rounded-[var(--radius-tarjeta)] p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[2fr_1fr_auto] lg:items-end"
+      >
+        <Campo etiqueta="Buscar plato" htmlFor="c-q">
           <Entrada
             id="c-q"
             type="search"
@@ -66,16 +101,75 @@ export function ListaCarta({ categorias, productos, inicial, permisos }: { categ
             placeholder="Ej.: broaster"
           />
         </Campo>
+        <Campo etiqueta="Categoría" htmlFor="c-cat">
+          <Selector
+            id="c-cat"
+            value={cat}
+            onChange={(e) => {
+              setCat(e.target.value);
+              ponerEnDireccion({ categoria: e.target.value });
+            }}
+          >
+            <option value="">Todas</option>
+            {categorias.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </Selector>
+        </Campo>
+        {permisos.verCosto && (
+          <label className="flex min-h-12 cursor-pointer items-center gap-2 self-end rounded-full bg-white/70 px-4 font-semibold sm:col-span-2 lg:col-span-1">
+            <input
+              type="checkbox"
+              checked={soloAlertas}
+              onChange={(e) => {
+                setSoloAlertas(e.target.checked);
+                ponerEnDireccion({ alertas: e.target.checked ? "1" : "" });
+              }}
+              className="size-5 accent-[var(--color-luvio)]"
+            />
+            Solo alertas <span className="num font-medium text-tinta-2">({conAlerta})</span>
+          </label>
+        )}
       </form>
+
+      <p className="mb-3 px-1 text-[15px] text-tinta-2" aria-live="polite">
+        <span className="num font-semibold text-tinta">{total}</span> {total === 1 ? "plato" : "platos"}
+      </p>
 
       {total === 0 ? (
         <Vacio
-          titulo={texto ? "No hay productos con ese nombre" : "Tu carta está vacía"}
-          texto={texto ? "Prueba con otra palabra." : "Crea tus categorías y productos, o súbelos con la plantilla de Excel."}
-          accion={permisos.editar && !texto ? <BotonEnlace href="/importar" variante="secundario">Importar desde Excel</BotonEnlace> : undefined}
+          titulo={filtrando ? "No hay platos con esos filtros" : "Tu carta está vacía"}
+          texto={filtrando ? "Prueba con otra palabra o quita los filtros." : "Crea tus categorías y platos, o súbelos con la plantilla de Excel."}
+          accion={permisos.editar && !filtrando ? <BotonEnlace href="/importar" variante="secundario">Importar desde Excel</BotonEnlace> : undefined}
         />
       ) : (
-        <ListaAgrupada grupos={grupos} clave={claveProducto} render={ver} estimado={permisos.agotar ? 150 : 100} claseTitulo="px-1 text-[22px] font-bold tracking-[-0.01em]" etiqueta="Carta" />
+        <div role="table" aria-label="Carta">
+          <div role="row" className={cx("hidden px-5 pb-2 text-[13px] font-semibold tracking-wide text-tinta-3 uppercase", columnas)}>
+            <span role="columnheader">Plato</span>
+            {permisos.agotar ? <span role="columnheader">Estado</span> : <span aria-hidden />}
+            {permisos.verCosto && (
+              <>
+                <span role="columnheader" className="text-right">Costo total</span>
+                <span role="columnheader" className="text-right">Precio salón</span>
+                <span role="columnheader" className="text-right">Ganancia neta</span>
+                <span role="columnheader">Margen</span>
+              </>
+            )}
+            {!permisos.verCosto && <span role="columnheader" className="text-right">Precio</span>}
+          </div>
+          <ListaAgrupada
+            grupos={grupos}
+            clave={claveProducto}
+            render={ver}
+            estimado={60}
+            dosColumnas={false}
+            rol="rowgroup"
+            claseTitulo="px-1 text-[17px] font-bold"
+            etiqueta="Platos"
+          />
+        </div>
       )}
     </>
   );
@@ -83,43 +177,53 @@ export function ListaCarta({ categorias, productos, inicial, permisos }: { categ
 
 const claveProducto = (p: ProductoCarta) => p.id;
 
-function Producto({ p, permisos }: { p: ProductoCarta; permisos: Permisos }) {
-  const contenido = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="font-semibold [overflow-wrap:anywhere]">{p.nombre}</p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[14px] text-tinta-2">
-            {TIPO[p.tipo]}
-            {p.agotado && <Pildora tono="mal">Agotado</Pildora>}
-            <DatoEjemplo si={p.es_ejemplo} />
-          </p>
-        </div>
-        {p.fc && <Semaforo valor={p.fc.food_cost_pct} umbral={p.fc.food_cost_max_pct} />}
-      </div>
-      <p className="num mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-tinta-2">
-        {p.precios.length === 0 ? (
-          <span className="font-semibold text-atento">Sin precios todavía</span>
-        ) : (
-          p.precios.map((x) => (
-            <span key={x.canal}>
-              {x.canal} <strong className="text-tinta">{sol(x.precio)}</strong>
-            </span>
-          ))
-        )}
-      </p>
-    </>
+const COLUMNAS_COSTO =
+  "md:grid md:grid-cols-[minmax(0,2.4fr)_150px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_150px] md:items-center md:gap-4";
+const COLUMNAS_SIMPLE = "md:grid md:grid-cols-[minmax(0,3fr)_170px_minmax(0,1fr)] md:items-center md:gap-4";
+
+function Fila({ p, permisos, categoria }: { p: ProductoCarta; permisos: Permisos; categoria: string }) {
+  const abrir = permisos.verCosto || permisos.editar;
+  const nombre = (
+    <span className="flex min-w-0 flex-col">
+      <span className="font-semibold [overflow-wrap:anywhere]">{p.nombre}</span>
+      <span className="text-[14px] text-tinta-2">{categoria}</span>
+    </span>
   );
   return (
-    <div role="listitem" className="fila flex h-full flex-col gap-3 rounded-[22px] px-4 py-3 sm:px-5">
-      {permisos.editar || permisos.verCosto ? (
-        <Link href={`/carta/${p.id}`} className="block rounded-[14px] hover:text-luvio">
-          {contenido}
-        </Link>
+    <div role="row" className={cx("fila relative flex flex-col gap-2 rounded-[18px] px-4 py-3 sm:px-5", permisos.verCosto ? COLUMNAS_COSTO : COLUMNAS_SIMPLE, p.agotado && "bg-white/55")}>
+      <span role="cell" className="min-w-0">
+        {abrir ? (
+          <Link href={`/carta/${p.id}`} className="block rounded-[10px] hover:text-luvio after:absolute after:inset-0 after:rounded-[18px] after:content-['']">
+            {nombre}
+          </Link>
+        ) : (
+          nombre
+        )}
+      </span>
+      <span role="cell" className="relative z-10">
+        {permisos.agotar ? <InterruptorAgotado productoId={p.id} agotado={p.agotado} nombre={p.nombre} compacto /> : p.agotado ? <span className="font-semibold text-mal">Agotado</span> : null}
+      </span>
+      {permisos.verCosto ? (
+        <>
+          <Celda etiqueta="Costo total">{p.costo === null ? "—" : <ConExacto exacto={exacto(p.costo)}>{sol(p.costo)}</ConExacto>}</Celda>
+          <Celda etiqueta={p.canalBase ? `Precio (${p.canalBase})` : "Precio salón"}>{p.precio === null ? <span className="text-atento">Sin precio</span> : sol(p.precio)}</Celda>
+          <Celda etiqueta="Ganancia neta" fuerte>
+            <span className={p.ganancia !== null && Number(p.ganancia) < 0 ? "text-mal" : undefined}>{p.ganancia === null ? "—" : sol(p.ganancia)}</span>
+          </Celda>
+          <span role="cell">{p.semaforo && <SemaforoReal semaforo={p.semaforo} margen={p.margen} />}</span>
+        </>
       ) : (
-        <div>{contenido}</div>
+        <Celda etiqueta="Precio">{p.precio === null ? "—" : sol(p.precio)}</Celda>
       )}
-      {permisos.agotar && <InterruptorAgotado productoId={p.id} agotado={p.agotado} nombre={p.nombre} />}
     </div>
+  );
+}
+
+function Celda({ etiqueta, fuerte, children }: { etiqueta: string; fuerte?: boolean; children: React.ReactNode }) {
+  return (
+    <span role="cell" className={cx("num flex items-baseline justify-between gap-3 md:block md:text-right", fuerte ? "font-bold" : "text-tinta")}>
+      <span className="text-[14px] font-normal text-tinta-2 md:hidden">{etiqueta}</span>
+      {children}
+    </span>
   );
 }

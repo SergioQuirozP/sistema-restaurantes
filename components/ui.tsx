@@ -41,7 +41,7 @@ export function Tarjeta({ className, ...p }: ComponentProps<"section">) {
 }
 
 /**
- * Título grande + línea de propósito con ejemplo. `clave` es la frase que va resaltada en azul.
+ * Título grande + línea de propósito con ejemplo. `clave` es la frase que va en negrita (sin fondo).
  * Ej.: proposito="Aquí ves {clave} en cada canal. Ej.: ..." clave="cuánto ganas por plato".
  */
 export function Encabezado({
@@ -72,7 +72,7 @@ export function Encabezado({
         <h1 className="text-[34px] leading-[1.05] font-bold tracking-[-0.035em] text-balance text-tinta [overflow-wrap:anywhere] sm:text-[52px]">{titulo}</h1>
         <p className="mt-4 text-[18px] leading-relaxed text-tinta-2 sm:text-[19px]">
           {antes}
-          <span className="resaltado font-semibold">{clave}</span>
+          <strong className="font-semibold text-tinta">{clave}</strong>
           {despues}
         </p>
       </div>
@@ -166,13 +166,10 @@ export function Pildora({ tono = "cielo", children, className }: { tono?: "cielo
   );
 }
 
-export function DatoEjemplo({ si }: { si: boolean | null | undefined }) {
-  if (!si) return null;
-  return (
-    <Pildora tono="atento" className="text-[13px]">
-      Dato de ejemplo
-    </Pildora>
-  );
+/** Ya no se marca cada fila: una sola barra arriba avisa que hay datos de ejemplo (components/barra-ejemplo). */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function DatoEjemplo(_: { si: boolean | null | undefined }) {
+  return null;
 }
 
 /** Semáforo de food cost: verde dentro del umbral, ámbar a 5 puntos o menos, rojo encima. */

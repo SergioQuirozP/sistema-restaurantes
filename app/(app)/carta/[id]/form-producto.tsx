@@ -66,7 +66,7 @@ export function FormProducto({
       if (!r.ok) return setMensaje({ tono: "mal", texto: r.error });
       setMensaje({ tono: "bien", texto: r.mensaje ?? "Guardado." });
       setMotivo("");
-      if (!id && r.datos) router.push(`/carta/${r.datos.id}`);
+      if (!id && r.datos) router.push(`/carta/${r.datos.id}/editar`);
       else router.refresh();
     });
   }
