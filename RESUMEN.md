@@ -93,3 +93,11 @@ Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir c
 - **Despensa**: columna "Stock actual" con aviso bajo el mínimo y "Registrar compra" (suma al stock; si el precio cambió, actualiza el costo con la misma regla de IGV y avisa qué platos se afectan). Tabla `compras`, función `registrar_compra`.
 - **WhatsApp**: "Pedir por WhatsApp" en Proveedores (con lo que está bajo el mínimo ya escrito) y "Enviar por WhatsApp / Copiar texto" con el resumen de caja (ventas por medio, diferencia, ganancia estimada solo para el admin, anulaciones).
 - Pruebas: 79 unitarias y 25 de punta a punta. En producción, "Simular día" respondió en 0.9 s al primer clic.
+## Análisis del negocio (13 de diciembre de 2026)
+
+- Inicio tiene dos pestañas: **Resumen** y **Análisis del negocio** (`/inicio/analisis`, solo admin y soporte). Función `analisis_negocio`.
+- **Resultados del mes:** ventas, menos IGV, insumos, empaques y comisiones = lo que dejan los platos; menos los gastos fijos de los días que van del mes = ganancia real.
+- **Punto de equilibrio:** gastos fijos del mes ÷ margen de lo vendido. Muestra cuánto hay que vender al día, cuánto se vende en promedio y la proyección al cierre del mes.
+- **¿Cuándo vendes más?:** mapa de calor con la venta promedio por día de la semana y hora (últimas 4 semanas), mejor hora, día más fuerte y día más flojo.
+- **¿Qué platos te convienen más?:** ingeniería de menú (Kasavana y Smith): Estrellas, Caballitos de batalla, Joyas escondidas y Para revisar, con gráfico (escritorio) y listas.
+- "Simular día en operación" ahora también carga 4 semanas de historial (unos 870 pedidos cobrados, sin caja ni pagos) con `private.sembrar_historial_ejemplo`. "Quitar simulación" lo borra.
