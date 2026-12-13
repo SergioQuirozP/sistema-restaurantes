@@ -8,5 +8,6 @@ export function pestanasMostrador(rol: Rol): Pestana[] {
   if (puede(rol, "tomar_pedidos")) p.push({ id: "pedido", texto: rol === "mozo" ? "Mesas y pedidos" : "Tomar pedido", href: "/mostrador/pedido" });
   if (puede(rol, "cocina")) p.push({ id: "cocina", texto: "Cocina", href: "/mostrador/cocina" });
   if (puede(rol, "caja")) p.push({ id: "caja", texto: "Caja", href: "/mostrador/caja" });
+  if (p.length > 0) p.push({ id: "tareas", texto: "Tareas", href: "/mostrador/tareas" });
   return p;
 }

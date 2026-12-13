@@ -35,8 +35,11 @@ export default async function Pagina() {
       return { resumen: r, texto: r ? textoCierre({ local: ctx.restaurante.nombre, resumen: r, ganancia: esAdmin ? Number(x.ganancia ?? 0) : null, anuladosMonto: Number(x.anulados) }) : null };
     };
     if (!abierto) {
-      const t = ultimo ? (await texto(ultimo.id)).texto : null;
-      return { resumen: null, ventas: [] as VentaTurno[], platosTurno: [] as PlatoTurno[], ultimo: ultimo ? { ...ultimo, texto: t } : null, motivos: motivos.map((m) => m.texto), textoTurno: null };
+      const [t, [{ avance }]] = await Promise.all([
+        ultimo ? texto(ultimo.id).then((x) => x.texto) : Promise.resolve(null),
+        c.q<{ avance: Record<string, { total: number; listas: number; rehacer: number }> }>("select avance_tareas($1) as avance", [rid]),
+      ]);
+      return { apertura: avance?.apertura ?? null, resumen: null, ventas: [] as VentaTurno[], platosTurno: [] as PlatoTurno[], ultimo: ultimo ? { ...ultimo, texto: t } : null, motivos: motivos.map((m) => m.texto), textoTurno: null };
     }
     const [{ resumen, texto: textoTurno }, ventas] = await Promise.all([
       texto(abierto.id),

@@ -93,6 +93,13 @@ Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir c
 - **Despensa**: columna "Stock actual" con aviso bajo el mínimo y "Registrar compra" (suma al stock; si el precio cambió, actualiza el costo con la misma regla de IGV y avisa qué platos se afectan). Tabla `compras`, función `registrar_compra`.
 - **WhatsApp**: "Pedir por WhatsApp" en Proveedores (con lo que está bajo el mínimo ya escrito) y "Enviar por WhatsApp / Copiar texto" con el resumen de caja (ventas por medio, diferencia, ganancia estimada solo para el admin, anulaciones).
 - Pruebas: 79 unitarias y 25 de punta a punta. En producción, "Simular día" respondió en 0.9 s al primer clic.
+## Tareas del equipo y fichas de receta (13 de diciembre de 2026)
+
+- **Mostrador → Tareas** (`/mostrador/tareas`): listas de apertura y cierre por área (cocina, barra, salón, baños, caja, almacén), cada tarea con su estándar "Cómo se hace". Cualquiera del equipo marca (`marcar_tarea`); el admin aprueba o manda a rehacer con nota (`revisar_tarea`, queda en la bitácora). El admin edita la lista en la misma pantalla. Lista inicial: `private.sembrar_tareas_base`.
+- Inicio muestra "Apertura de hoy: X de Y tareas listas" y Caja avisa si faltan tareas antes de abrir (`avance_tareas`). "Simular día" deja la apertura casi lista con baños para rehacer.
+- **Ficha para cocina** (`/receta/plato/{id}` y `/receta/subreceta/{id}`): hoja A4 con ingredientes y cantidades, sin costos; el admin escribe los pasos (columna `preparacion`) y se imprime.
+- Migración `20261213000800_tareas_equipo`. Prueba: `tests/unit/tareas.test.ts`.
+
 ## Stock automático, pagos a proveedores y análisis más claro (13 de diciembre de 2026)
 
 - **Stock por venta:** al cobrar un pedido, el trigger `pedidos_mover_stock` descuenta los insumos de la receta (directos, sub-recetas a cualquier nivel, combos y empaque del canal), en la unidad de uso del insumo. Si se anula un pedido cobrado, el stock vuelve. `simular_dia` no gasta stock.

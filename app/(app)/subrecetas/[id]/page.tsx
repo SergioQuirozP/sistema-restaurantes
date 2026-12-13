@@ -2,7 +2,8 @@ import { notFound, redirect } from "next/navigation";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerInsumos } from "@/lib/auth/permisos";
 import { componentesReceta } from "@/lib/calculos/componentes";
-import { DatoEjemplo, Encabezado, Tarjeta } from "@/components/ui";
+import { DatoEjemplo, Encabezado, Tarjeta, claseBoton } from "@/components/ui";
+import { Printer } from "lucide-react";
 import { BotonActivo } from "@/components/boton-activo";
 import { FormSubreceta } from "../form-subreceta";
 
@@ -52,7 +53,16 @@ export default async function EditarSubreceta({ params }: PageProps<"/subrecetas
         proposito="Aquí defines {clave} y cuánto rinde. Ej.: 1 kg de salsa sale de 800 g de mayonesa, 150 g de ají y 50 g de limón."
         clave="qué lleva la preparación"
         volver={{ href: "/subrecetas", texto: "Volver a sub-recetas" }}
-        acciones={!nueva && puedeEditar ? <BotonActivo tabla="subrecetas" id={id} activo={r.s!.activo} /> : undefined}
+        acciones={
+          !nueva ? (
+            <>
+              <a href={`/receta/subreceta/${id}`} target="_blank" rel="noopener" className={claseBoton("secundario")}>
+                <Printer aria-hidden size={17} strokeWidth={1.75} /> Ficha para cocina
+              </a>
+              {puedeEditar && <BotonActivo tabla="subrecetas" id={id} activo={r.s!.activo} />}
+            </>
+          ) : undefined
+        }
       />
       {!nueva && <div className="mb-5"><DatoEjemplo si={r.s!.es_ejemplo} /></div>}
       <Tarjeta>

@@ -430,3 +430,5 @@ update public.canales set comision_fija = 4.00 where restaurante_id = '11111111-
 -- Stock de ejemplo: la mayoría con stock de sobra y unos pocos por debajo del mínimo.
 update public.insumos set stock_actual = round(stock_minimo * case when abs(hashtext(nombre)) % 7 = 0 then 0.6 else 1.5 + (abs(hashtext(nombre)) % 15) / 10.0 end, 3)
  where es_ejemplo and stock_actual = 0 and stock_minimo > 0 and restaurante_id = '11111111-1111-4111-8111-111111111111';
+-- Lista inicial de tareas de apertura y cierre.
+select private.sembrar_tareas_base('11111111-1111-4111-8111-111111111111');

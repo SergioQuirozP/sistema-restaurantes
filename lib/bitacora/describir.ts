@@ -34,6 +34,7 @@ export const NOMBRE_TABLA: Record<string, string> = {
   categorias_carta: "Categoría",
   producto_empaques: "Empaque",
   gastos_fijos: "Gasto fijo",
+  tareas: "Tarea de apertura o cierre",
   eventos: "Evento del calendario",
   productos: "Producto",
   producto_items: "Receta",
@@ -186,6 +187,11 @@ export function describir(f: FilaBitacora): { titulo: string; cambios: string[] 
       return {
         titulo: `Compra de ${d.insumo}: ${d.cantidad} ${d.unidad} por ${sol(String(d.precio))} a ${d.proveedor}${d.con_factura ? " (con factura)" : " (sin factura)"}`,
         cambios: d.costo_antes !== d.costo_despues ? ["El costo del insumo cambió con esta compra"] : [],
+      };
+    case "revisar_tarea":
+      return {
+        titulo: d.aprobada ? `Aprobó la tarea "${d.tarea}" hecha por ${d.hecho_por}` : `Mandó a rehacer la tarea "${d.tarea}" hecha por ${d.hecho_por}`,
+        cambios: d.nota ? [`Nota: ${d.nota}`] : [],
       };
     case "pagar_compra":
       return { titulo: `Pagó a ${d.proveedor} ${sol(String(d.monto))} por la compra de ${d.insumo}`, cambios: [] };

@@ -27,6 +27,7 @@ const ACCIONES: { valor: string; texto: string }[] = [
   { valor: "borrar_ejemplos", texto: "Borró datos de ejemplo" },
   { valor: "registrar_compra", texto: "Registró una compra" },
   { valor: "pagar_compra", texto: "Pagó a un proveedor" },
+  { valor: "revisar_tarea", texto: "Revisó una tarea del equipo" },
   { valor: "simular_dia", texto: "Simuló un día" },
 ];
 

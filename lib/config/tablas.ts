@@ -57,7 +57,37 @@ export const OPCIONES_MOTIVO = [
   { valor: "ajuste", texto: "Ajuste de inventario" },
 ];
 
+export const OPCIONES_MOMENTO = [
+  { valor: "apertura", texto: "Apertura" },
+  { valor: "cierre", texto: "Cierre" },
+];
+
+export const OPCIONES_AREA = [
+  { valor: "cocina", texto: "Cocina" },
+  { valor: "barra", texto: "Barra" },
+  { valor: "salon", texto: "Salón" },
+  { valor: "banos", texto: "Baños" },
+  { valor: "caja", texto: "Caja" },
+  { valor: "almacen", texto: "Almacén" },
+];
+
 export const TABLAS: Record<string, DefTabla> = {
+  tareas: {
+    tabla: "tareas",
+    titulo: "Tareas de apertura y cierre",
+    singular: "tarea",
+    descripcion: "Lo que se revisa todos los días al abrir y al cerrar. En \"Cómo se hace\" escribe el estándar, así todos lo hacen igual.",
+    orden: "momento, area, orden, texto",
+    crear: true,
+    columnaNombre: "texto",
+    campos: [
+      { campo: "momento", etiqueta: "Cuándo", tipo: "opcion", opciones: OPCIONES_MOMENTO, requerido: true, enLista: true, ancho: "corto" },
+      { campo: "area", etiqueta: "Área", tipo: "opcion", opciones: OPCIONES_AREA, requerido: true, enLista: true, ancho: "corto" },
+      { campo: "texto", etiqueta: "Tarea", tipo: "texto", requerido: true, ayuda: "Corta. Ej.: Baños limpios y con insumos", enLista: true, ancho: "largo" },
+      { campo: "estandar", etiqueta: "Cómo se hace", tipo: "texto", ayuda: "El estándar del local. Ej.: Espejo sin manchas, piso seco, papel y jabón llenos.", ancho: "largo" },
+      { campo: "orden", etiqueta: "Orden", tipo: "entero", min: 0, max: 999, ayuda: "Posición dentro del área.", ancho: "corto" },
+    ],
+  },
   tasas_impuesto: {
     tabla: "tasas_impuesto",
     titulo: "Tasas de impuesto",

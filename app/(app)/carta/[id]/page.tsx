@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
-import { Pencil } from "lucide-react";
+import { Pencil, Printer } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { puede, puedeVerCosteo } from "@/lib/auth/permisos";
 import { costeoReal } from "@/lib/datos/cache";
 import { agruparCanales } from "@/lib/carta/canales";
-import { BotonEnlace, Encabezado, Pildora } from "@/components/ui";
+import { BotonEnlace, Encabezado, Pildora, claseBoton } from "@/components/ui";
 import { InterruptorAgotado } from "../agotado";
 import { FichaCostos, type DatosFicha } from "./ficha";
 
@@ -85,6 +85,9 @@ export default async function FichaPlato({ params, searchParams }: PageProps<"/c
         acciones={
           <>
             {puede(rol, "marcar_agotado") && <InterruptorAgotado productoId={id} agotado={datos.p.agotado} nombre={datos.p.nombre} />}
+            <a href={`/receta/plato/${id}`} target="_blank" rel="noopener" className={claseBoton("secundario")}>
+              <Printer aria-hidden size={17} strokeWidth={1.75} /> Ficha para cocina
+            </a>
             {editar && (
               <BotonEnlace href={`/carta/${id}/editar`} variante="secundario">
                 <Pencil aria-hidden size={17} strokeWidth={1.75} /> Editar receta y precios

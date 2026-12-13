@@ -39,6 +39,7 @@ export function PanelCaja({
   motivos,
   esAdmin,
   textoTurno,
+  apertura = null,
 }: {
   resumen: ResumenTurno | null;
   ventas: VentaTurno[];
@@ -47,6 +48,7 @@ export function PanelCaja({
   motivos: string[];
   esAdmin: boolean;
   textoTurno: string | null;
+  apertura?: { total: number; listas: number; rehacer: number } | null;
 }) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
@@ -71,6 +73,14 @@ export function PanelCaja({
         <Tarjeta className="flex flex-col gap-4">
           <h2 className="text-[24px] font-bold tracking-[-0.02em]">La caja está cerrada</h2>
           <p className="text-tinta-2">Cuenta el sencillo con el que empiezas el día y ábrela. Mientras esté cerrada no se puede cobrar.</p>
+          {apertura && apertura.total > 0 && apertura.listas < apertura.total && (
+            <Aviso tono="atento">
+              Antes de abrir: faltan <strong>{apertura.total - apertura.listas}</strong> de {apertura.total} tareas de apertura.{" "}
+              <a href="/mostrador/tareas" className="font-semibold underline">
+                Ver la lista
+              </a>
+            </Aviso>
+          )}
           <CampoF etiqueta="Monto inicial (S/)" ayuda="El sencillo para dar vuelto. Ej.: 150.00">
             {(a) => <Entrada {...a} inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} placeholder="0.00" />}
           </CampoF>

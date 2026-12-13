@@ -29,6 +29,12 @@ test.describe("Listo para demos: simular un día en operación", () => {
     await expect(page.getByRole("heading", { name: "Por pagar" })).toBeVisible();
     await expect(page.getByText(/Vencido hace 2 días/)).toBeVisible();
 
+    // Tareas de apertura: baños para rehacer, con la nota del encargado.
+    await page.goto("/mostrador/tareas");
+    await expect(page.getByText(/de \d+ tareas listas/)).toBeVisible();
+    await expect(page.getByText(/Rehacer.*papel toalla/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Aprobar" }).first()).toBeVisible();
+
     // Caja abierta con S/ 150 y el resumen para WhatsApp.
     await page.goto("/mostrador/caja");
     await expect(page.getByText("Empezó con S/ 150.00")).toBeVisible();
