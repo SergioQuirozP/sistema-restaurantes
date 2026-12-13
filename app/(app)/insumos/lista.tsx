@@ -119,6 +119,7 @@ export function ListaInsumos({
             </span>
           </>
         )}
+        {" · "}El stock sube con cada compra y baja solo con cada venta.
       </p>
 
       {total === 0 ? (

@@ -26,6 +26,7 @@ const ACCIONES: { valor: string; texto: string }[] = [
   { valor: "pin_bloqueado", texto: "PIN bloqueado" },
   { valor: "borrar_ejemplos", texto: "Borró datos de ejemplo" },
   { valor: "registrar_compra", texto: "Registró una compra" },
+  { valor: "pagar_compra", texto: "Pagó a un proveedor" },
   { valor: "simular_dia", texto: "Simuló un día" },
 ];
 

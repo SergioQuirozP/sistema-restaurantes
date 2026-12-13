@@ -7,13 +7,15 @@ import { Encabezado, Seccion } from "@/components/ui";
 import { Pestanas } from "@/components/pestanas";
 import { PESTANAS_DESPENSA, PROPOSITO_DESPENSA } from "@/lib/despensa";
 import { PedirWhatsApp, type ProveedorWhatsApp } from "./whatsapp";
+import { PorPagar, type PagoPendiente } from "./por-pagar";
+import { hoyLima } from "@/lib/formato";
 
 export const metadata = { title: "Despensa · Proveedores" };
 
 export default async function Proveedores() {
   const ctx = await requerirOperador();
   if (!puedeVerInsumos(ctx.operador.rol)) redirect("/inicio");
-  const [filas, faltantes] = await consultar((c, x) =>
+  const [filas, faltantes, [{ pagos }]] = await consultar((c, x) =>
     Promise.all([
       c.q<FilaConfig>(
         `select p.*, (select count(*) from insumos i where i.proveedor_id = p.id and i.activo)::int as insumos
@@ -28,6 +30,7 @@ export default async function Proveedores() {
           order by i.nombre`,
         [x.restaurante.id],
       ),
+      c.q<{ pagos: PagoPendiente[] | null }>("select pagos_pendientes($1) as pagos", [x.restaurante.id]),
     ]),
   );
   const paraWhatsApp: ProveedorWhatsApp[] = filas
@@ -42,6 +45,11 @@ export default async function Proveedores() {
     <div>
       <Encabezado titulo="Despensa" proposito={PROPOSITO_DESPENSA.proposito} clave={PROPOSITO_DESPENSA.clave} />
       <Pestanas items={PESTANAS_DESPENSA} activa="proveedores" etiqueta="Secciones de la despensa" />
+      {(pagos ?? []).length > 0 && (
+        <Seccion titulo="Por pagar" descripcion="Compras al crédito. Cada pago también aparece como recordatorio en el Calendario.">
+          <PorPagar pagos={pagos ?? []} hoy={hoyLima()} puedePagar={ctx.operador.rol === "admin" || ctx.operador.rol === "soporte"} />
+        </Seccion>
+      )}
       {paraWhatsApp.some((p) => p.telefono) && (
         <Seccion titulo="Pedir por WhatsApp" descripcion="Abre WhatsApp con el pedido ya escrito. Lo que está por debajo del stock mínimo va solo en el mensaje.">
           <PedirWhatsApp proveedores={paraWhatsApp} local={ctx.restaurante.nombre} />

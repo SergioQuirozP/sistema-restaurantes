@@ -422,16 +422,19 @@ export async function registrarCompra(datos: {
   cantidad: string;
   precio: string;
   conFactura: boolean;
+  pagaEl?: string | null;
 }): Promise<Resultado<ResultadoCompra>> {
   try {
     if (!UUID.test(String(datos.insumoId ?? ""))) throw new ErrorDato("Elige el insumo que compraste.");
     if (datos.proveedorId && !UUID.test(String(datos.proveedorId))) throw new ErrorDato("Ese proveedor no es válido.");
     const cantidad = numero(datos.cantidad, "Cantidad comprada", { mayorQueCero: true, max: 999999, decimales: 3 });
     const precio = numero(datos.precio, "Precio pagado", { mayorQueCero: true, max: 9999999, decimales: 2 });
+    const pagaEl = datos.pagaEl ? String(datos.pagaEl) : null;
+    if (pagaEl && !/^\d{4}-\d{2}-\d{2}$/.test(pagaEl)) throw new ErrorDato("La fecha de pago no es válida.");
     const [r] = await consultar((c, ctx) =>
       c.q<{ res: { insumo: string; stock: string; unidad_uso: string; costo_antes: string; costo_despues: string; subio: boolean; bajo: boolean; platos: string[] } }>(
-        "select registrar_compra($1, $2, $3, $4, $5, $6) as res",
-        [ctx.restaurante.id, datos.insumoId, datos.proveedorId || null, cantidad, precio, Boolean(datos.conFactura)],
+        "select registrar_compra($1, $2, $3, $4, $5, $6, $7::date) as res",
+        [ctx.restaurante.id, datos.insumoId, datos.proveedorId || null, cantidad, precio, Boolean(datos.conFactura), pagaEl],
       ),
     );
     refrescar();
@@ -441,6 +444,18 @@ export async function registrarCompra(datos: {
       datos: { ...x, stock: Number(x.stock), costo_antes: Number(x.costo_antes), costo_despues: Number(x.costo_despues), platos: x.platos ?? [] },
       mensaje: `Compra registrada: ${x.insumo}.`,
     };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+
+/** Marca como pagada una compra al crédito (y quita su recordatorio del calendario). */
+export async function marcarCompraPagada(compraId: string): Promise<Resultado> {
+  try {
+    if (!UUID.test(String(compraId ?? ""))) throw new ErrorDato("Esa compra no es válida.");
+    await consultar((c, ctx) => c.q("select marcar_compra_pagada($1, $2)", [ctx.restaurante.id, compraId]));
+    refrescar();
+    return { ok: true, mensaje: "Pago registrado." };
   } catch (e) {
     return manejar(e);
   }

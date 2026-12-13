@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, TrendingDown } from "lucide-react";
+import { ArrowRight, CalendarClock, TrendingDown } from "lucide-react";
 import { consultar, requerirOperador } from "@/lib/auth/contexto";
 import { redirect } from "next/navigation";
 import { inicioPara } from "@/lib/navegacion";
@@ -76,7 +76,7 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
 
   const { desde, hasta } = rango(periodo.id);
   const mes = rango("mes");
-  const [filas, [[{ v }], [{ m }], [metas]]] = await Promise.all([
+  const [filas, [[{ v }], [{ m }], [metas], [{ pagos }]]] = await Promise.all([
     costeoReal(operador.userId, restaurante.id),
     consultar((c, x) =>
       Promise.all([
@@ -90,9 +90,12 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
           "select meta_ventas_mes as ventas, meta_ganancia_mes as ganancia, meta_pedidos_mes as pedidos from umbrales where restaurante_id = $1",
           [x.restaurante.id],
         ),
+        c.q<{ pagos: { paga_el: string; monto: string }[] | null }>("select pagos_pendientes($1) as pagos", [x.restaurante.id]),
       ]),
     ),
   ]);
+  const porPagar = pagos ?? [];
+  const vencidos = porPagar.filter((p) => p.paga_el <= hoyLima()).length;
   const hoyTexto = hoyLima();
   const dia = Number(hoyTexto.slice(8, 10));
   const diasMes = new Date(Date.UTC(Number(hoyTexto.slice(0, 4)), Number(hoyTexto.slice(5, 7)), 0)).getUTCDate();
@@ -175,6 +178,17 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
       <div className="grid gap-5 xl:grid-cols-2">
         <div className="flex flex-col gap-3">
           <MetasDelMes datos={datosMetas} dia={dia} diasMes={diasMes} puedeEditar={operador.rol === "admin"} />
+          {porPagar.length > 0 && (
+            <Link href="/proveedores" className={cx("vidrio presionable flex items-center gap-3 rounded-[20px] px-4 py-3", vencidos ? "hover:shadow-[0_0_0_2px_var(--color-mal)]" : "hover:shadow-[0_0_0_2px_var(--color-luvio)]")}>
+              <CalendarClock aria-hidden className={cx("size-5 shrink-0", vencidos ? "text-mal" : "text-atento")} />
+              <span className="min-w-0 flex-1 text-[16px]">
+                <span className="num font-bold">{porPagar.length}</span> {porPagar.length === 1 ? "pago" : "pagos"} a proveedores por{" "}
+                <span className="num font-bold">{sol(porPagar.reduce((s, p) => s + Number(p.monto), 0))}</span>
+                {vencidos > 0 && <span className="font-semibold text-mal"> · {vencidos} {vencidos === 1 ? "vence hoy o ya venció" : "vencen hoy o ya vencieron"}</span>}
+              </span>
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-tinta-3" />
+            </Link>
+          )}
           {alertas.length > 0 && (
             <Link href="/carta?alertas=1" className="vidrio presionable flex items-center gap-3 rounded-[20px] px-4 py-3 hover:shadow-[0_0_0_2px_var(--color-mal)]">
               <TrendingDown aria-hidden className="size-5 shrink-0 text-mal" />

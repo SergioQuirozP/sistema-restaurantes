@@ -187,6 +187,8 @@ export function describir(f: FilaBitacora): { titulo: string; cambios: string[] 
         titulo: `Compra de ${d.insumo}: ${d.cantidad} ${d.unidad} por ${sol(String(d.precio))} a ${d.proveedor}${d.con_factura ? " (con factura)" : " (sin factura)"}`,
         cambios: d.costo_antes !== d.costo_despues ? ["El costo del insumo cambió con esta compra"] : [],
       };
+    case "pagar_compra":
+      return { titulo: `Pagó a ${d.proveedor} ${sol(String(d.monto))} por la compra de ${d.insumo}`, cambios: [] };
     case "simular_dia":
       return { titulo: `Se simuló un día en operación: ${d.pedidos ?? 0} ventas y ${d.mesas ?? 0} mesas ocupadas (datos de ejemplo)`, cambios: [] };
     case "pin_bloqueado":

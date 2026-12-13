@@ -21,11 +21,20 @@ export interface VentaTurno {
   en: string | null;
   medios: string | null;
   anulado_motivo: string | null;
+  platos: string | null;
+}
+
+export interface PlatoTurno {
+  producto_id: string;
+  nombre: string;
+  cantidad: number;
+  total: string;
 }
 
 export function PanelCaja({
   resumen,
   ventas,
+  platosTurno,
   ultimo,
   motivos,
   esAdmin,
@@ -33,6 +42,7 @@ export function PanelCaja({
 }: {
   resumen: ResumenTurno | null;
   ventas: VentaTurno[];
+  platosTurno: PlatoTurno[];
   ultimo: { id: string; cerrado_en: string; texto: string | null } | null;
   motivos: string[];
   esAdmin: boolean;
@@ -95,7 +105,39 @@ export function PanelCaja({
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <Tarjeta className="flex min-w-0 flex-col gap-4">
-          <h2 className="text-[20px] font-bold">Ventas del turno</h2>
+          <h2 className="text-[20px] font-bold">Platos vendidos en el turno</h2>
+          {platosTurno.length === 0 ? (
+            <p className="text-tinta-2">Todavía no se ha vendido nada.</p>
+          ) : (
+            <div className="overflow-hidden rounded-[18px] border border-cielo-2">
+              <table className="w-full text-[16px]">
+                <thead className="bg-cielo text-left text-[14px] text-tinta-2">
+                  <tr>
+                    <th scope="col" className="px-4 py-2 font-semibold">Plato</th>
+                    <th scope="col" className="px-3 py-2 text-right font-semibold">Cant.</th>
+                    <th scope="col" className="px-4 py-2 text-right font-semibold">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-cielo-2">
+                  {platosTurno.map((p) => (
+                    <tr key={p.producto_id}>
+                      <td className="px-4 py-2 [overflow-wrap:anywhere]">{p.nombre}</td>
+                      <td className="px-3 py-2 text-right font-semibold tabular-nums">{p.cantidad}</td>
+                      <td className="px-4 py-2 text-right tabular-nums">{sol(p.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-cielo font-bold">
+                  <tr>
+                    <th scope="row" className="px-4 py-2 text-left">Total</th>
+                    <td className="px-3 py-2 text-right tabular-nums">{platosTurno.reduce((s, p) => s + Number(p.cantidad), 0)}</td>
+                    <td className="px-4 py-2 text-right tabular-nums">{sol(platosTurno.reduce((s, p) => s + Number(p.total), 0))}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+          <h2 className="mt-2 text-[20px] font-bold">Pedidos del turno</h2>
           {ventas.length === 0 ? (
             <p className="py-6 text-center text-tinta-2">Todavía no hay ventas en este turno.</p>
           ) : (
@@ -105,6 +147,7 @@ export function PanelCaja({
                   <span className="w-16 font-bold tabular-nums">N.º {v.numero}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{v.mesa ? `Mesa ${v.mesa}` : v.canal}</span>
+                    {v.platos && <span className="block text-[15px] [overflow-wrap:anywhere]">{v.platos}</span>}
                     <span className="block text-[15px] text-tinta-2">
                       {v.en ? hora(v.en) : ""} · {v.estado === "anulado" ? `Anulado: ${v.anulado_motivo}` : (v.medios ?? "")}
                     </span>

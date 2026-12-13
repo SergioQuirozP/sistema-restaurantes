@@ -7,11 +7,21 @@ import { cx } from "@/components/ui";
 
 const CORTO = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-/** Un solo tono (azul de la marca), de claro a oscuro según la venta. Sin venta: gris. */
-function color(v: number, max: number) {
-  if (v <= 0 || max <= 0) return "var(--color-cielo)";
-  const p = Math.round(12 + (v / max) * 88);
-  return `color-mix(in oklab, var(--color-luvio) ${p}%, #eef0ff)`;
+type Nivel = "vacio" | "flojo" | "normal" | "fuerte";
+
+/** Tres niveles frente al promedio de las horas con venta: flojo (naranja), normal (azul) y fuerte (verde). */
+const NIVELES: Record<Nivel, { fondo: string; texto: string; titulo: string; detalle: string }> = {
+  flojo: { fondo: "#f9b26b", texto: "#4a2600", titulo: "Hora floja", detalle: "menos de 3/4 del promedio" },
+  normal: { fondo: "#7f9cf5", texto: "#0b1a5c", titulo: "Hora normal", detalle: "cerca del promedio" },
+  fuerte: { fondo: "#1f9d6b", texto: "#ffffff", titulo: "Hora fuerte", detalle: "más de 1 1/4 del promedio" },
+  vacio: { fondo: "var(--color-cielo)", texto: "var(--color-tinta-3)", titulo: "Sin ventas", detalle: "local cerrado o sin pedidos" },
+};
+
+function nivel(v: number, promedio: number): Nivel {
+  if (v <= 0) return "vacio";
+  if (v < promedio * 0.75) return "flojo";
+  if (v > promedio * 1.25) return "fuerte";
+  return "normal";
 }
 
 export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
@@ -27,16 +37,18 @@ export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
   const fila = activa ? mapa.filas.find((f) => f.dow === activa.dow) : null;
   const celda = fila?.celdas.find((c) => c.hora === activa?.hora);
   const cols = `3.25rem repeat(${mapa.horas.length}, minmax(0, 1fr))`;
+  const conVenta = mapa.filas.flatMap((f) => f.celdas.map((c) => c.promedio)).filter((v) => v > 0);
+  const promedio = conVenta.length ? conVenta.reduce((s, v) => s + v, 0) / conVenta.length : 0;
 
   return (
     <div className="flex flex-col gap-4">
       <ul className="grid gap-2 sm:grid-cols-3">
         {mapa.mejor && (
-          <Dato titulo="Tu mejor hora" valor={`${mapa.mejor.dia}, ${textoHora(mapa.mejor.hora)}`} nota={`${sol(mapa.mejor.promedio)} en esa hora, en promedio`} />
+          <Dato titulo="Tu mejor hora" valor={`${mapa.mejor.dia}, ${textoHora(mapa.mejor.hora)}`} nota={`${sol(mapa.mejor.promedio)} en esa hora, en promedio`} nivel="fuerte" />
         )}
-        {mapa.mejorDia && <Dato titulo="Tu día más fuerte" valor={mapa.mejorDia.dia} nota={`${sol(mapa.mejorDia.promedio)} al día, en promedio`} />}
+        {mapa.mejorDia && <Dato titulo="Tu día más fuerte" valor={mapa.mejorDia.dia} nota={`${sol(mapa.mejorDia.promedio)} al día, en promedio`} nivel="fuerte" />}
         {mapa.peorDia && (
-          <Dato titulo="Tu día más flojo" valor={mapa.peorDia.dia} nota={`${sol(mapa.peorDia.promedio)} al día. Una promoción ese día puede ayudar.`} />
+          <Dato titulo="Tu día más flojo" valor={mapa.peorDia.dia} nota={`${sol(mapa.peorDia.promedio)} al día. Una promoción ese día puede ayudar.`} nivel="flojo" />
         )}
       </ul>
 
@@ -56,14 +68,17 @@ export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
               <span className="self-center pr-2 text-[14px] font-semibold text-tinta-2">{CORTO[f.dow - 1]}</span>
               {f.celdas.map((c) => {
                 const on = activa?.dow === f.dow && activa.hora === c.hora;
+                const n = NIVELES[nivel(c.promedio, promedio)];
                 return (
                   <span
                     key={c.hora}
                     onMouseEnter={(e) => elegir(e, f.dow, c.hora)}
                     onClick={(e) => elegir(e, f.dow, c.hora, true)}
-                    className={cx("h-9 rounded-[4px] sm:h-10", on && "outline-2 outline-offset-1 outline-tinta")}
-                    style={{ background: color(c.promedio, mapa.max) }}
-                  />
+                    className={cx("grid h-9 place-items-center rounded-[6px] sm:h-11", on && "outline-2 outline-offset-1 outline-tinta")}
+                    style={{ background: n.fondo, color: n.texto }}
+                  >
+                    {c.promedio > 0 && <span className="hidden text-[12px] font-semibold tabular-nums xl:inline">{Math.round(c.promedio)}</span>}
+                  </span>
                 );
               })}
             </div>
@@ -82,6 +97,7 @@ export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
               {fila.dia}, {textoHora(celda.hora)}
             </p>
             <p className="num tabular-nums">{sol(celda.promedio)} en promedio</p>
+            <p className="font-semibold">{NIVELES[nivel(celda.promedio, promedio)].titulo}</p>
             <p className="text-tinta-2 tabular-nums">
               {celda.pedidos} {celda.pedidos === 1 ? "pedido" : "pedidos"} en {fila.veces} {fila.dia.toLowerCase()}s
             </p>
@@ -89,11 +105,19 @@ export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
         )}
       </div>
 
-      <div className="flex items-center gap-3 text-[14px] text-tinta-2" aria-hidden>
-        <span>Menos</span>
-        <span className="h-2.5 w-40 rounded-full" style={{ background: `linear-gradient(90deg, ${color(0.01, 1)}, ${color(1, 1)})` }} />
-        <span>Más ({sol(mapa.max)} por hora)</span>
-      </div>
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]" aria-label="Qué significa cada color">
+        {(["fuerte", "normal", "flojo", "vacio"] as Nivel[]).map((k) => (
+          <li key={k} className="flex items-center gap-2">
+            <span className="size-4 shrink-0 rounded-[4px] border border-tinta/10" style={{ background: NIVELES[k].fondo }} aria-hidden />
+            <span>
+              <span className="font-semibold">{NIVELES[k].titulo}</span> <span className="text-tinta-2">· {NIVELES[k].detalle}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="-mt-2 text-[14px] text-tinta-2">
+        Promedio de una hora con ventas: <span className="num font-semibold tabular-nums">{sol(promedio)}</span>. Los números dentro de cada cuadro son soles por hora.
+      </p>
 
       <div className="sr-only">
       <table>
@@ -124,9 +148,9 @@ export function MapaCalorVista({ mapa }: { mapa: MapaCalor }) {
   );
 }
 
-function Dato({ titulo, valor, nota }: { titulo: string; valor: string; nota: string }) {
+function Dato({ titulo, valor, nota, nivel: nv }: { titulo: string; valor: string; nota: string; nivel: Nivel }) {
   return (
-    <li className="rounded-[20px] bg-cielo px-4 py-3">
+    <li className="rounded-[20px] border-l-[6px] bg-cielo px-4 py-3" style={{ borderLeftColor: NIVELES[nv].fondo }}>
       <p className="text-[15px] font-semibold text-tinta-2">{titulo}</p>
       <p className="text-[19px] font-bold">{valor}</p>
       <p className="text-[14px] text-tinta-2">{nota}</p>

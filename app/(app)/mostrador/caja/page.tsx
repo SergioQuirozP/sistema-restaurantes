@@ -5,7 +5,7 @@ import { inicioPara } from "@/lib/navegacion";
 import { textoCierre, type ResumenTurno } from "@/lib/mostrador/caja";
 import { Encabezado } from "@/components/ui";
 import { Pestanas } from "@/components/pestanas";
-import { PanelCaja, type VentaTurno } from "./panel";
+import { PanelCaja, type PlatoTurno, type VentaTurno } from "./panel";
 
 export const metadata = { title: "Mostrador · Caja" };
 
@@ -36,20 +36,29 @@ export default async function Pagina() {
     };
     if (!abierto) {
       const t = ultimo ? (await texto(ultimo.id)).texto : null;
-      return { resumen: null, ventas: [] as VentaTurno[], ultimo: ultimo ? { ...ultimo, texto: t } : null, motivos: motivos.map((m) => m.texto), textoTurno: null };
+      return { resumen: null, ventas: [] as VentaTurno[], platosTurno: [] as PlatoTurno[], ultimo: ultimo ? { ...ultimo, texto: t } : null, motivos: motivos.map((m) => m.texto), textoTurno: null };
     }
     const [{ resumen, texto: textoTurno }, ventas] = await Promise.all([
       texto(abierto.id),
       c.q<VentaTurno>(
         `select p.id, p.numero, p.estado, p.total, ch.nombre as canal, m.numero as mesa, coalesce(p.cobrado_en, p.anulado_en) as en,
                 (select string_agg(mp.nombre, ' + ' order by pg.creado_en) from pagos pg join medios_pago mp on mp.id = pg.medio_pago_id where pg.pedido_id = p.id) as medios,
-                p.anulado_motivo
+                p.anulado_motivo,
+                (select string_agg(i.cantidad || '× ' || i.nombre, ', ' order by i.creado_en) from pedido_items i where i.pedido_id = p.id and i.estado = 'activo') as platos
            from pedidos p join canales ch on ch.id = p.canal_id left join mesas m on m.id = p.mesa_id
           where p.turno_id = $1 order by p.cobrado_en desc nulls last`,
         [abierto.id],
       ),
     ]);
-    return { resumen, ventas, ultimo: ultimo ? { ...ultimo, texto: null } : null, motivos: motivos.map((m) => m.texto), textoTurno };
+    // Recuento de lo consumido en el turno, plato por plato.
+    const platosTurno = await c.q<PlatoTurno>(
+      `select i.producto_id, max(i.nombre) as nombre, sum(i.cantidad)::int as cantidad, sum(i.subtotal) as total
+         from pedido_items i join pedidos p on p.id = i.pedido_id
+        where p.turno_id = $1 and p.estado = 'cobrado' and i.estado = 'activo'
+        group by i.producto_id order by sum(i.cantidad) desc, max(i.nombre)`,
+      [abierto.id],
+    );
+    return { resumen, ventas, platosTurno, ultimo: ultimo ? { ...ultimo, texto: null } : null, motivos: motivos.map((m) => m.texto), textoTurno };
   });
   return (
     <div>

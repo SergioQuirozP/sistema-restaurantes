@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ShoppingBasket } from "lucide-react";
 import { registrarCompra, type ResultadoCompra } from "@/app/acciones/carta";
 import { Hoja } from "@/components/hoja";
-import { Aviso, Boton, Campo, Entrada, Selector } from "@/components/ui";
+import { Aviso, Boton, Campo, Entrada, Selector, cx } from "@/components/ui";
 import { cantidadLegible, costoPorUnidadGrande, sol } from "@/lib/formato";
 
 export interface InsumoCompra {
@@ -101,6 +101,8 @@ function FormCompra({
   const [cantidad, setCantidad] = useState("");
   const [precio, setPrecio] = useState("");
   const [factura, setFactura] = useState(false);
+  const [credito, setCredito] = useState(false);
+  const [pagaEl, setPagaEl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pendiente, iniciar] = useTransition();
 
@@ -119,8 +121,9 @@ function FormCompra({
   function guardar() {
     setError(null);
     if (!insumoId) return setError("Elige el insumo que compraste.");
+    if (credito && !pagaEl) return setError("Elige la fecha en que vas a pagar.");
     iniciar(async () => {
-      const r = await registrarCompra({ insumoId, proveedorId: proveedor || null, cantidad, precio, conFactura: factura });
+      const r = await registrarCompra({ insumoId, proveedorId: proveedor || null, cantidad, precio, conFactura: factura, pagaEl: credito ? pagaEl : null });
       if (!r.ok) return setError(r.error);
       onListo(r.datos!);
       router.refresh();
@@ -194,6 +197,31 @@ function FormCompra({
           <span className="block text-[15px] text-tinta-2">Si tu local usa crédito fiscal, con factura se descuenta el IGV (18 %). Compra de mercado sin factura: no se descuenta nada.</span>
         </span>
       </label>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 font-semibold">¿Cómo la pagas?</legend>
+        <div role="radiogroup" className="grid grid-cols-2 gap-2">
+          {[
+            { v: false, t: "Ya la pagué" },
+            { v: true, t: "La pago después" },
+          ].map((o) => (
+            <button
+              key={o.t}
+              type="button"
+              role="radio"
+              aria-checked={credito === o.v}
+              onClick={() => setCredito(o.v)}
+              className={cx("presionable min-h-12 rounded-full font-semibold", credito === o.v ? "bg-luvio text-white" : "bg-white text-tinta-2")}
+            >
+              {o.t}
+            </button>
+          ))}
+        </div>
+        {credito && (
+          <Campo etiqueta="Fecha en que vas a pagar" htmlFor="c-paga" ayuda="Queda en Proveedores → Por pagar y como recordatorio en el Calendario.">
+            <Entrada id="c-paga" type="date" value={pagaEl} onChange={(e) => setPagaEl(e.target.value)} />
+          </Campo>
+        )}
+      </fieldset>
       {error && <Aviso tono="mal">{error}</Aviso>}
       <Boton onClick={guardar} disabled={pendiente} className="w-full">
         {pendiente ? "Guardando…" : "Guardar compra"}

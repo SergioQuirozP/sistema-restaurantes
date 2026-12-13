@@ -17,15 +17,22 @@ test.describe("Listo para demos: simular un día en operación", () => {
     // Análisis del negocio: resultados del mes, mapa de calor e ingeniería de menú con 4 semanas de historial.
     await page.getByRole("link", { name: "Análisis del negocio" }).click();
     await expect(page.getByRole("heading", { name: /Resultados de / })).toBeVisible();
-    await expect(page.getByText("Ganancia real del mes")).toBeVisible();
+    await expect(page.getByRole("table", { name: /Estado de resultados/ })).toBeVisible();
     await expect(page.getByText("Punto de equilibrio")).toBeVisible();
     await expect(page.getByText("Tu día más flojo")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Estrellas" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Para revisar" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Tus estrellas" })).toBeVisible();
+    await expect(page.getByText("Hora fuerte").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Se venden poco y dejan poco" })).toBeVisible();
+
+    // Pagos a proveedores al crédito (uno vencido) en Proveedores.
+    await page.goto("/proveedores");
+    await expect(page.getByRole("heading", { name: "Por pagar" })).toBeVisible();
+    await expect(page.getByText(/Vencido hace 2 días/)).toBeVisible();
 
     // Caja abierta con S/ 150 y el resumen para WhatsApp.
     await page.goto("/mostrador/caja");
     await expect(page.getByText("Empezó con S/ 150.00")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Platos vendidos en el turno" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Enviar por WhatsApp/ })).toHaveAttribute("href", /wa\.me\/\?text=.*Ventas%20totales/);
 
     // Cocina: una pendiente y una en preparación.
