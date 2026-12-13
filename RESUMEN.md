@@ -93,6 +93,14 @@ Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir c
 - **Despensa**: columna "Stock actual" con aviso bajo el mínimo y "Registrar compra" (suma al stock; si el precio cambió, actualiza el costo con la misma regla de IGV y avisa qué platos se afectan). Tabla `compras`, función `registrar_compra`.
 - **WhatsApp**: "Pedir por WhatsApp" en Proveedores (con lo que está bajo el mínimo ya escrito) y "Enviar por WhatsApp / Copiar texto" con el resumen de caja (ventas por medio, diferencia, ganancia estimada solo para el admin, anulaciones).
 - Pruebas: 79 unitarias y 25 de punta a punta. En producción, "Simular día" respondió en 0.9 s al primer clic.
+## Stock automático, pagos a proveedores y análisis más claro (13 de diciembre de 2026)
+
+- **Stock por venta:** al cobrar un pedido, el trigger `pedidos_mover_stock` descuenta los insumos de la receta (directos, sub-recetas a cualquier nivel, combos y empaque del canal), en la unidad de uso del insumo. Si se anula un pedido cobrado, el stock vuelve. `simular_dia` no gasta stock.
+- **Compras al crédito:** `registrar_compra` acepta una fecha de pago; queda en Despensa → Proveedores → **Por pagar** y como recordatorio en el Calendario. `marcar_compra_pagada` (solo admin) la cierra y queda en la bitácora. Inicio avisa los pagos pendientes y vencidos. La simulación crea 2 pagos de ejemplo (uno vencido).
+- **Caja:** tabla "Platos vendidos en el turno" (cantidad y total por plato) y cada pedido muestra sus platos.
+- **Análisis:** estado de resultados en tabla (cada gasto fijo en su fila), mapa de calor naranja (flojo) / azul (normal) / verde (fuerte) con leyenda, y la clasificación de platos en 4 tarjetas con "Qué hacer" en vez del gráfico.
+- Migración `20261213000700_stock_y_pagos`. Prueba: `tests/unit/stock-pagos.test.ts`.
+
 ## Análisis del negocio (13 de diciembre de 2026)
 
 - Inicio tiene dos pestañas: **Resumen** y **Análisis del negocio** (`/inicio/analisis`, solo admin y soporte). Función `analisis_negocio`.
