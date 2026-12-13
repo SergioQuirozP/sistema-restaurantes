@@ -26,7 +26,7 @@ describe("Listo para demos", () => {
     const [estado] = await bd.como("admin", (c) =>
       c.q<{ turno: string; cobrados: number; mesas: number; canales: number; medios: number; activas: { estado: string; estacion_id: string }[] }>(
         `select (select monto_inicial::text from turnos_caja where restaurante_id = $1 and estado = 'abierto') as turno,
-                (select count(*)::int from pedidos where restaurante_id = $1 and estado = 'cobrado') as cobrados,
+                (select count(*)::int from pedidos where restaurante_id = $1 and estado = 'cobrado' and turno_id is not null) as cobrados,
                 (select count(*)::int from pedidos where restaurante_id = $1 and estado = 'abierto' and mesa_id is not null) as mesas,
                 (select count(distinct canal_codigo)::int from pedidos where restaurante_id = $1 and estado = 'cobrado') as canales,
                 (select count(distinct medio_codigo)::int from pagos where restaurante_id = $1) as medios,
@@ -44,7 +44,7 @@ describe("Listo para demos", () => {
 
     // Inicio lee las ventas reales del día.
     const [{ v }] = await bd.como("admin", (c) =>
-      c.q<{ v: { pedidos: number; ingresos: string; ganancia: string } }>("select resumen_ventas($1, current_date - 2, current_date + 2) as v", [R]),
+      c.q<{ v: { pedidos: number; ingresos: string; ganancia: string } }>("select resumen_ventas($1, dia_operacion_actual($1), dia_operacion_actual($1)) as v", [R]),
     );
     expect(v.pedidos).toBe(28);
     expect(Number(v.ganancia)).toBeGreaterThan(0);
@@ -54,11 +54,17 @@ describe("Listo para demos", () => {
     await bd.como("admin", (c) => c.q("select simular_dia($1)", [R]));
     const [n] = await bd.como("admin", (c) =>
       c.q<{ cobrados: number; turnos: number }>(
-        "select (select count(*)::int from pedidos where restaurante_id = $1 and estado = 'cobrado') as cobrados, (select count(*)::int from turnos_caja where restaurante_id = $1) as turnos",
+        "select (select count(*)::int from pedidos where restaurante_id = $1 and estado = 'cobrado' and turno_id is not null) as cobrados, (select count(*)::int from turnos_caja where restaurante_id = $1) as turnos",
         [R],
       ),
     );
     expect(n).toEqual({ cobrados: 28, turnos: 1 });
+    // Y 4 semanas de historial (sin caja) para el análisis del negocio, sin duplicarse.
+    const [{ hist }] = await bd.como("admin", (c) =>
+      c.q<{ hist: number }>("select count(*)::int as hist from pedidos where restaurante_id = $1 and estado = 'cobrado' and turno_id is null", [R]),
+    );
+    expect(hist).toBeGreaterThan(600);
+    expect(hist).toBeLessThan(1200);
   });
 
   it("cobra con factura y valida el RUC", async () => {

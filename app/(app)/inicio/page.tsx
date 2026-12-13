@@ -9,6 +9,7 @@ import { costeoReal, type FilaReal } from "@/lib/datos/cache";
 import { hoyLima, pctCorto as pct, sol } from "@/lib/formato";
 import { claseTono, cx, type Tono } from "@/components/ui";
 import { MetasDelMes, type DatoMeta } from "./metas";
+import { PestanasInicio } from "./pestanas";
 
 export const metadata: Metadata = { title: "Inicio" };
 
@@ -121,10 +122,11 @@ export default async function PaginaInicio({ searchParams }: PageProps<"/inicio"
 
   return (
     <>
-      <header className="entrada mb-6 sm:mb-8">
+      <header className="entrada mb-5">
         <h1 className="text-[28px] leading-[1.1] font-bold tracking-[-0.025em] sm:text-[32px]">Hola, {primerNombre}</h1>
         <p className="mt-1 text-[18px] text-tinta-2">Así va tu local {periodo.id === "hoy" ? "hoy" : periodo.id === "semana" ? "esta semana" : "este mes"}.</p>
       </header>
+      <PestanasInicio activa="resumen" />
 
       <nav aria-label="Periodo" className="mb-5 flex gap-2 overflow-x-auto pb-1">
         {PERIODOS.map((p) => (

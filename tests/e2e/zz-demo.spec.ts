@@ -14,6 +14,15 @@ test.describe("Listo para demos: simular un día en operación", () => {
     await expect(page.getByText("Lo más vendido")).toBeVisible();
     await expect(page.getByText("Abierta", { exact: false }).first()).toBeVisible();
 
+    // Análisis del negocio: resultados del mes, mapa de calor e ingeniería de menú con 4 semanas de historial.
+    await page.getByRole("link", { name: "Análisis del negocio" }).click();
+    await expect(page.getByRole("heading", { name: /Resultados de / })).toBeVisible();
+    await expect(page.getByText("Ganancia real del mes")).toBeVisible();
+    await expect(page.getByText("Punto de equilibrio")).toBeVisible();
+    await expect(page.getByText("Tu día más flojo")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Estrellas" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Para revisar" })).toBeVisible();
+
     // Caja abierta con S/ 150 y el resumen para WhatsApp.
     await page.goto("/mostrador/caja");
     await expect(page.getByText("Empezó con S/ 150.00")).toBeVisible();
