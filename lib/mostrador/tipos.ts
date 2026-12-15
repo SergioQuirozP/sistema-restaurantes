@@ -44,12 +44,14 @@ export interface MesaPos {
   numero: string;
   zona: string;
   capacidad: number;
-  pedido: { id: string; numero: number; total: number; abierto_en: string } | null;
+  pedido: { id: string; numero: number; total: number; abierto_en: string; cuenta_pedida: boolean } | null;
 }
 export interface MedioPos {
   codigo: string;
   nombre: string;
   requiere_codigo: boolean;
+  /** Lo que el cliente necesita para pagar. Ej.: "Yape al 987 654 321". */
+  datos_cobro: string | null;
 }
 export interface LineaPedido {
   id: string;
@@ -74,6 +76,8 @@ export interface PedidoAbierto {
   total: number;
   creado_en: string;
   creado_por: string;
+  para_nombre: string | null;
+  cuenta_pedida: boolean;
   lineas: LineaPedido[];
 }
 export interface DatosPos {

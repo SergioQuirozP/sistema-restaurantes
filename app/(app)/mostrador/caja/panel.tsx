@@ -40,6 +40,7 @@ export function PanelCaja({
   esAdmin,
   textoTurno,
   apertura = null,
+  cuentas = [],
 }: {
   resumen: ResumenTurno | null;
   ventas: VentaTurno[];
@@ -49,6 +50,7 @@ export function PanelCaja({
   esAdmin: boolean;
   textoTurno: string | null;
   apertura?: { total: number; listas: number; rehacer: number } | null;
+  cuentas?: { id: string; numero: number; mesa: string; total: string; desde: string }[];
 }) {
   const router = useRouter();
   const [pendiente, iniciar] = useTransition();
@@ -107,6 +109,20 @@ export function PanelCaja({
   return (
     <div className="flex flex-col gap-5">
       {aviso && <Aviso tono={aviso.tono}>{aviso.texto}</Aviso>}
+      {cuentas.length > 0 && (
+        <div role="status" className="flex flex-col gap-2 rounded-[22px] border border-atento/30 bg-atento-suave px-4 py-3.5 sm:px-5">
+          <p className="font-bold text-atento">{cuentas.length === 1 ? "1 mesa pidió la cuenta" : `${cuentas.length} mesas pidieron la cuenta`}</p>
+          <ul className="flex flex-wrap gap-2">
+            {cuentas.map((m) => (
+              <li key={m.id}>
+                <a href={`/mostrador/pedido?canal=mesas&pedido=${m.id}`} className="presionable inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold text-tinta hover:shadow-[0_0_0_2px_var(--color-atento)]">
+                  Mesa {m.mesa} · <span className="tabular-nums">{sol(m.total)}</span> · desde {hora(m.desde)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <Dato titulo="Efectivo en caja" valor={sol(efectivo?.esperado ?? 0)} detalle={`Empezó con ${sol(resumen.monto_inicial)}`} fuerte />
         <Dato titulo="Vendido en este turno" valor={sol(resumen.ventas)} detalle={`${resumen.pedidos} pedidos${resumen.anulados ? ` · ${resumen.anulados} anulados` : ""}`} />

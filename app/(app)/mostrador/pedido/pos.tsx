@@ -3,12 +3,12 @@
 import { useEffect, useId, useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Minus, Plus, Search, Trash2, Printer, ChefHat, Ban, MessageSquareText, X, Wallet } from "lucide-react";
+import { Minus, Plus, Search, Trash2, Printer, ChefHat, Ban, MessageSquareText, X, Wallet, HandCoins, ClipboardCheck, UserRound } from "lucide-react";
 import { Boton, Entrada, Campo, Selector, Aviso, cx, claseBoton } from "@/components/ui";
 import { Hoja } from "@/components/hoja";
 import { sol } from "@/lib/formato";
-import { cobrarPedido, guardarPedido, anularItem, anularPedido, cambiarCantidad, type ComprobanteForm } from "@/app/acciones/mostrador";
-import { GRUPOS_CANAL, type DatosPos, type ExtraPos, type GrupoCanal, type LineaBorrador, type ProductoPos } from "@/lib/mostrador/tipos";
+import { cobrarPedido, guardarPedido, anularItem, anularPedido, cambiarCantidad, pedirCuenta, type ComprobanteForm } from "@/app/acciones/mostrador";
+import { GRUPOS_CANAL, type DatosPos, type ExtraPos, type GrupoCanal, type LineaBorrador, type LineaPedido, type ProductoPos } from "@/lib/mostrador/tipos";
 
 /** Campo con id propio: el hijo recibe el id para enlazar la etiqueta. */
 export function CampoF({ etiqueta, ayuda, children }: { etiqueta: string; ayuda?: string; children: (p: { id: string }) => ReactNode }) {
@@ -63,12 +63,15 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
   const [cobrando, setCobrando] = useState(false);
   const [anulando, setAnulando] = useState<{ tipo: "item" | "pedido"; id: string; texto: string } | null>(null);
   const [aviso, setAviso] = useState<{ tono: "bien" | "mal"; texto: string; ticket?: string } | null>(null);
+  const [repaso, setRepaso] = useState<"enviar" | "cobrar" | null>(null);
+  const [cliente, setCliente] = useState(pedido?.para_nombre ?? "");
 
   // Al cambiar de pedido (navegación) se limpia el borrador.
   const [pedidoVisto, setPedidoVisto] = useState(pedido?.id ?? null);
   if ((pedido?.id ?? null) !== pedidoVisto) {
     setPedidoVisto(pedido?.id ?? null);
     setBorrador([]);
+    setCliente(pedido?.para_nombre ?? "");
     if (pedido) {
       setGrupo(grupoDePedido);
       setCanalCodigo(pedido.canal_codigo);
@@ -134,11 +137,20 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
   function enviarCocina() {
     if (!canal) return;
     iniciar(async () => {
-      const r = await guardarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), enviar: true });
+      const r = await guardarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), enviar: true, cliente: grupo === "mesas" ? undefined : cliente });
       if (!r.ok) return setAviso({ tono: "mal", texto: r.error });
       setBorrador([]);
       setAviso({ tono: "bien", texto: r.mensaje ?? "Enviado a cocina." });
       ir({ canal: grupo, pedido: r.datos!.id });
+      router.refresh();
+    });
+  }
+
+  function avisarCuenta(pedir: boolean) {
+    if (!pedido) return;
+    iniciar(async () => {
+      const r = await pedirCuenta(pedido.id, pedir);
+      setAviso(r.ok ? { tono: "bien", texto: r.mensaje ?? "Listo.", ticket: pedir ? `/imprimir/ticket/${pedido.id}` : undefined } : { tono: "mal", texto: r.error });
       router.refresh();
     });
   }
@@ -250,7 +262,7 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                       pedido?.id === a.id ? "bg-luvio text-white" : "bg-white text-tinta hover:bg-luvio-suave",
                     )}
                   >
-                    N.º {a.numero} · {a.canal} · {sol(a.total)}
+                    N.º {a.numero}{a.para_nombre ? ` · ${a.para_nombre}` : ""} · {a.canal} · {sol(a.total)}
                   </button>
                 ))}
                 {pedido && (
@@ -333,6 +345,18 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
               )}
             </header>
 
+            {grupo !== "mesas" && (
+              <label className="relative">
+                <span className="sr-only">A nombre de (opcional)</span>
+                <UserRound className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-tinta-3" aria-hidden />
+                <Entrada value={cliente} maxLength={60} onChange={(e) => setCliente(e.target.value)} placeholder="A nombre de (opcional). Ej.: Pepe" className="min-h-11 pl-11 text-[16px]" />
+              </label>
+            )}
+            {pedido?.cuenta_pedida && (
+              <p className="flex items-center gap-2 rounded-[16px] bg-atento-suave px-3 py-2 text-[15px] font-semibold text-atento">
+                <HandCoins className="size-5" aria-hidden /> Esta mesa pidió la cuenta
+              </p>
+            )}
             {!hayAlgo ? (
               <p className="rounded-[20px] bg-white/60 px-4 py-8 text-center text-tinta-2">Toca un plato de la carta para agregarlo.</p>
             ) : (
@@ -379,13 +403,13 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
 
             <div className="flex flex-col gap-2.5">
               {(grupo === "mesas" || !datos.puedeCobrar) && (
-                <Boton onClick={enviarCocina} disabled={pendiente || !sinEnviar} variante={datos.puedeCobrar ? "secundario" : "principal"} className="w-full">
+                <Boton onClick={() => (borrador.length ? setRepaso("enviar") : enviarCocina())} disabled={pendiente || !sinEnviar} variante={datos.puedeCobrar ? "secundario" : "principal"} className="w-full">
                   <ChefHat className="size-5" aria-hidden /> {pendiente ? "Enviando…" : "Enviar a cocina"}
                 </Boton>
               )}
               {datos.puedeCobrar && (
                 <Boton
-                  onClick={() => (datos.cajaAbierta ? setCobrando(true) : setAviso({ tono: "mal", texto: "La caja está cerrada. Ábrela en la pestaña Caja para poder cobrar." }))}
+                  onClick={() => (datos.cajaAbierta ? setRepaso("cobrar") : setAviso({ tono: "mal", texto: "La caja está cerrada. Ábrela en la pestaña Caja para poder cobrar." }))}
                   disabled={pendiente || total <= 0}
                   className="w-full"
                 >
@@ -393,8 +417,13 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
                 </Boton>
               )}
               {grupo !== "mesas" && datos.puedeCobrar && sinEnviar && (
-                <Boton onClick={enviarCocina} disabled={pendiente} variante="fantasma" className="w-full">
+                <Boton onClick={() => setRepaso("enviar")} disabled={pendiente} variante="fantasma" className="w-full">
                   <ChefHat className="size-5" aria-hidden /> Enviar a cocina y cobrar después
+                </Boton>
+              )}
+              {pedido && grupo === "mesas" && !sinEnviar && (
+                <Boton onClick={() => avisarCuenta(!pedido.cuenta_pedida)} disabled={pendiente} variante={pedido.cuenta_pedida ? "fantasma" : "secundario"} className="w-full">
+                  <HandCoins className="size-5" aria-hidden /> {pedido.cuenta_pedida ? "Quitar aviso de cuenta" : "Pidió la cuenta"}
                 </Boton>
               )}
               {pedido && (
@@ -431,17 +460,34 @@ export function Pos({ datos, grupoInicial, canalInicial, mesaInicial }: { datos:
           }}
         />
       )}
+      {repaso && canal && (
+        <HojaRepaso
+          accion={repaso}
+          titulo={`${canal.nombre}${mesa ? ` · Mesa ${mesa.numero}` : ""}${grupo !== "mesas" && cliente.trim() ? ` · ${cliente.trim()}` : ""}`}
+          guardadas={activas}
+          nuevas={borrador}
+          total={total}
+          onCerrar={() => setRepaso(null)}
+          onSeguir={() => {
+            const a = repaso;
+            setRepaso(null);
+            if (a === "enviar") enviarCocina();
+            else setCobrando(true);
+          }}
+        />
+      )}
       {cobrando && canal && (
         <HojaCobro
           total={total}
           medios={datos.medios}
           onCerrar={() => setCobrando(false)}
           onCobrar={async (pagos, comprobante) => {
-            const r = await cobrarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), pagos, comprobante });
+            const r = await cobrarPedido({ pedidoId: pedido?.id, canalId: canal.id, mesaId: grupo === "mesas" ? mesaId : null, items: itemsParaGuardar(), pagos, comprobante, cliente: grupo === "mesas" ? undefined : cliente });
             if (!r.ok) return r.error;
             setCobrando(false);
             setBorrador([]);
             setMesaId(null);
+            setCliente("");
             setAviso({
               tono: "bien",
               texto: `Pedido N.º ${r.datos!.numero} cobrado: ${sol(r.datos!.total)}.${r.datos!.vuelto > 0 ? ` Vuelto: ${sol(r.datos!.vuelto)}.` : ""}`,
@@ -511,6 +557,11 @@ function PlanoMesas({ datos, ahora, onElegir }: { datos: DatosPos; ahora: number
   if (!datos.mesas.length) return <Aviso tono="atento">No hay mesas. El admin las crea en Configuración → Mesas y estaciones.</Aviso>;
   return (
     <div className="flex flex-col gap-6">
+      <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-tinta-2" aria-label="Qué significa cada color">
+        <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full border border-cielo-2 bg-white" /> Libre</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-luvio" /> Ocupada</li>
+        <li className="flex items-center gap-2"><span aria-hidden className="size-3.5 rounded-full bg-atento" /> Pidió la cuenta</li>
+      </ul>
       {zonas.map((z) => (
         <section key={z} aria-label={z}>
           <h2 className="mb-3 text-[18px] font-bold">{z}</h2>
@@ -519,19 +570,24 @@ function PlanoMesas({ datos, ahora, onElegir }: { datos: DatosPos; ahora: number
               .filter((m) => m.zona === z)
               .map((m) => {
                 const min = m.pedido ? minutosDesde(m.pedido.abierto_en, ahora) : 0;
+                const cuenta = m.pedido?.cuenta_pedida;
                 return (
                   <li key={m.id}>
                     <button
                       onClick={() => onElegir(m)}
                       className={cx(
                         "presionable flex min-h-28 w-full flex-col justify-between rounded-[24px] p-4 text-left",
-                        m.pedido ? "bg-luvio text-white shadow-[0_12px_28px_-14px_rgba(31,79,224,.8)]" : "bg-white text-tinta hover:shadow-[0_0_0_2px_var(--color-luvio)]",
+                        cuenta
+                          ? "bg-atento text-white shadow-[0_12px_28px_-14px_rgba(166,90,0,.7)]"
+                          : m.pedido
+                            ? "bg-luvio text-white shadow-[0_12px_28px_-14px_rgba(31,79,224,.8)]"
+                            : "bg-white text-tinta hover:shadow-[0_0_0_2px_var(--color-luvio)]",
                       )}
                     >
                       <span className="text-[22px] font-bold">Mesa {m.numero}</span>
                       {m.pedido ? (
                         <span className="text-[15px] font-semibold" suppressHydrationWarning>
-                          Ocupada · {tiempo(min)}
+                          {cuenta ? "Pidió la cuenta" : "Ocupada"} · {tiempo(min)}
                           <br />
                           <span className="tabular-nums">{sol(m.pedido.total)}</span>
                         </span>
@@ -739,6 +795,12 @@ function HojaCobro({
                 ))}
               </div>
             )}
+            {medio?.datos_cobro && p.medio !== "efectivo" && (
+              <p className="rounded-[16px] bg-luvio-suave px-4 py-3 text-[17px] font-semibold text-luvio-hondo [overflow-wrap:anywhere]">
+                <span className="block text-[13px] font-semibold tracking-wide text-tinta-2 uppercase">Datos para el cliente</span>
+                {medio.datos_cobro}
+              </p>
+            )}
             {pagos.length > 1 && (
               <button onClick={() => setPagos((ps) => ps.filter((_, k) => k !== i))} className="presionable self-start rounded-full px-2 text-[15px] font-semibold text-mal">
                 Quitar este pago
@@ -762,6 +824,60 @@ function HojaCobro({
       <Boton onClick={cobrar} disabled={ocupado} className="w-full">
         {ocupado ? "Cobrando…" : `Confirmar cobro de ${sol(total)}`}
       </Boton>
+    </Hoja>
+  );
+}
+
+/** Repaso del pedido antes de enviarlo o cobrarlo: se le lee al cliente para confirmar. */
+function HojaRepaso({
+  accion,
+  titulo,
+  guardadas,
+  nuevas,
+  total,
+  onCerrar,
+  onSeguir,
+}: {
+  accion: "enviar" | "cobrar";
+  titulo: string;
+  guardadas: LineaPedido[];
+  nuevas: LineaBorrador[];
+  total: number;
+  onCerrar: () => void;
+  onSeguir: () => void;
+}) {
+  const lineas = [
+    ...guardadas.map((l) => ({ k: l.id, cantidad: l.cantidad, nombre: l.nombre, extras: l.modificadores.map((m) => m.nombre), nota: l.nota, subtotal: l.subtotal, nuevo: false })),
+    ...nuevas.map((l) => ({ k: l.clave, cantidad: l.cantidad, nombre: l.nombre, extras: l.modificadores.map((m) => m.nombre), nota: l.nota, subtotal: l.precio_unitario * l.cantidad, nuevo: true })),
+  ];
+  return (
+    <Hoja titulo="Repasa el pedido con el cliente" descripcion={titulo} onCerrar={onCerrar}>
+      <ul className="flex flex-col divide-y divide-tinta/8 rounded-[20px] bg-white/80 px-4">
+        {lineas.map((l) => (
+          <li key={l.k} className="flex items-start gap-3 py-3">
+            <span className="min-w-9 text-[18px] font-bold tabular-nums">{l.cantidad}×</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[18px] font-semibold break-words">{l.nombre}</p>
+              {l.extras.length > 0 && <p className="text-[15px] text-tinta-2">{l.extras.join(", ")}</p>}
+              {l.nota && <p className="text-[15px] font-semibold text-atento">Nota: {l.nota}</p>}
+              {!l.nuevo && <p className="text-[13px] font-semibold text-tinta-3">Ya estaba en el pedido</p>}
+            </div>
+            <span className="pt-0.5 font-semibold tabular-nums">{sol(l.subtotal)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-baseline justify-between px-1">
+        <span className="text-[18px] font-semibold">Total</span>
+        <span className="text-[28px] font-bold tabular-nums">{sol(total)}</span>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row-reverse">
+        <Boton onClick={onSeguir} className="flex-1">
+          <ClipboardCheck className="size-5" aria-hidden /> {accion === "enviar" ? "Está bien, enviar a cocina" : "Está bien, cobrar"}
+        </Boton>
+        <Boton variante="secundario" onClick={onCerrar} className="flex-1">
+          Corregir
+        </Boton>
+      </div>
     </Hoja>
   );
 }

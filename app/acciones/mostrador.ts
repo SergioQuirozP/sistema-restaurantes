@@ -64,6 +64,7 @@ export async function guardarPedido(datos: {
   canalId: string;
   mesaId?: string | null;
   nota?: string | null;
+  cliente?: string | null;
   items: LineaBorrador[];
   enviar: boolean;
 }): Promise<Resultado<{ id: string; numero: number }>> {
@@ -84,12 +85,30 @@ export async function guardarPedido(datos: {
       for (const i of items) {
         await c.q("select agregar_item($1, $2, $3, $4::uuid[], $5)", [pedido.id, i.producto_id, i.cantidad, i.modificadores, i.nota]);
       }
+      if (datos.cliente !== undefined) await c.q("select nombrar_pedido($1, $2)", [pedido.id, cliente(datos.cliente)]);
       if (datos.enviar) await c.q("select enviar_cocina($1)", [pedido.id]);
       const [p] = await c.q<{ id: string; numero: number }>("select id, numero from pedidos where id = $1", [pedido.id]);
       return p;
     });
     invalidarDatos();
     return { ok: true, datos: r, mensaje: datos.enviar ? `Pedido ${r.numero} enviado a cocina.` : `Pedido ${r.numero} guardado.` };
+  } catch (e) {
+    return manejar(e);
+  }
+}
+
+function cliente(v: unknown): string | null {
+  const t = String(v ?? "").trim();
+  if (t.length > 60) throw new ErrorDato("Usa como máximo 60 letras para el nombre del cliente.");
+  return t || null;
+}
+
+/** El mozo avisa que la mesa pidió la cuenta (o quita el aviso). */
+export async function pedirCuenta(pedidoId: string, pedir: boolean): Promise<Resultado> {
+  try {
+    await consultar((c) => c.q("select pedir_cuenta($1, $2)", [id(pedidoId, "pedido"), Boolean(pedir)]));
+    invalidarDatos();
+    return { ok: true, mensaje: pedir ? "Listo: la caja ya sabe que esta mesa pidió la cuenta." : "Se quitó el aviso de la cuenta." };
   } catch (e) {
     return manejar(e);
   }
@@ -103,6 +122,7 @@ export async function cobrarPedido(datos: {
   items: LineaBorrador[];
   pagos: PagoForm[];
   comprobante?: ComprobanteForm | null;
+  cliente?: string | null;
 }): Promise<Resultado<{ id: string; numero: number; total: number; vuelto: number }>> {
   try {
     const items = lineas(datos.items);
@@ -131,6 +151,7 @@ export async function cobrarPedido(datos: {
         ]);
         pid = p.id;
       }
+      if (datos.cliente !== undefined) await c.q("select nombrar_pedido($1, $2)", [pid, cliente(datos.cliente)]);
       for (const i of items) {
         await c.q("select agregar_item($1, $2, $3, $4::uuid[], $5)", [pid, i.producto_id, i.cantidad, i.modificadores, i.nota]);
       }

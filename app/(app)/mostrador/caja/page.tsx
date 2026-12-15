@@ -53,6 +53,13 @@ export default async function Pagina() {
         [abierto.id],
       ),
     ]);
+    // Mesas que pidieron la cuenta: la caja las ve primero.
+    const cuentas = await c.q<{ id: string; numero: number; mesa: string; total: string; desde: string }>(
+      `select p.id, p.numero, m.numero as mesa, p.total, p.cuenta_pedida_en as desde
+         from pedidos p join mesas m on m.id = p.mesa_id
+        where p.restaurante_id = $1 and p.estado = 'abierto' and p.cuenta_pedida_en is not null order by p.cuenta_pedida_en`,
+      [rid],
+    );
     // Recuento de lo consumido en el turno, plato por plato.
     const platosTurno = await c.q<PlatoTurno>(
       `select i.producto_id, max(i.nombre) as nombre, sum(i.cantidad)::int as cantidad, sum(i.subtotal) as total
@@ -61,7 +68,7 @@ export default async function Pagina() {
         group by i.producto_id order by sum(i.cantidad) desc, max(i.nombre)`,
       [abierto.id],
     );
-    return { resumen, ventas, platosTurno, ultimo: ultimo ? { ...ultimo, texto: null } : null, motivos: motivos.map((m) => m.texto), textoTurno };
+    return { cuentas, resumen, ventas, platosTurno, ultimo: ultimo ? { ...ultimo, texto: null } : null, motivos: motivos.map((m) => m.texto), textoTurno };
   });
   return (
     <div>

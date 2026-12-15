@@ -16,8 +16,16 @@ test.describe("Mostrador: caja, pedido, cocina y cierre", () => {
     await page.getByRole("button", { name: /^Inca Kola 500 ml/ }).click();
     await page.getByRole("button", { name: /^Inca Kola 500 ml/ }).click();
     await expect(page.getByLabel(/Agregar uno de Inca Kola/)).toBeVisible();
+    await page.getByPlaceholder(/A nombre de/).fill("Pepe");
     await page.getByRole("button", { name: /^Cobrar S\// }).click();
     const hoja = page.getByRole("dialog");
+    // Repaso del pedido antes de cobrar.
+    await expect(hoja.getByText(/Para llevar · Pepe/)).toBeVisible();
+    await hoja.getByRole("button", { name: "Está bien, cobrar" }).click();
+    // Datos para que el cliente pague por Yape.
+    await hoja.getByRole("radio", { name: /Yape/ }).click();
+    await expect(hoja.getByText(/Yape al 987 654 321/)).toBeVisible();
+    await hoja.getByRole("radio", { name: /Efectivo/ }).click();
     await hoja.getByLabel("Recibe (S/)").fill("20");
     await expect(hoja.getByText(/Vuelto: S\/ 11\.00/)).toBeVisible();
     await hoja.getByRole("button", { name: /Confirmar cobro/ }).click();

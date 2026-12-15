@@ -432,3 +432,5 @@ update public.insumos set stock_actual = round(stock_minimo * case when abs(hash
  where es_ejemplo and stock_actual = 0 and stock_minimo > 0 and restaurante_id = '11111111-1111-4111-8111-111111111111';
 -- Lista inicial de tareas de apertura y cierre.
 select private.sembrar_tareas_base('11111111-1111-4111-8111-111111111111');
+-- Datos de Yape, Plin y transferencia de ejemplo (ficticios).
+select private.sembrar_datos_cobro_ejemplo('11111111-1111-4111-8111-111111111111');

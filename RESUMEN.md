@@ -93,6 +93,14 @@ Pruebas: 66 unitarias y 21 de punta a punta, más el recorrido completo (abrir c
 - **Despensa**: columna "Stock actual" con aviso bajo el mínimo y "Registrar compra" (suma al stock; si el precio cambió, actualiza el costo con la misma regla de IGV y avisa qué platos se afectan). Tabla `compras`, función `registrar_compra`.
 - **WhatsApp**: "Pedir por WhatsApp" en Proveedores (con lo que está bajo el mínimo ya escrito) y "Enviar por WhatsApp / Copiar texto" con el resumen de caja (ventas por medio, diferencia, ganancia estimada solo para el admin, anulaciones).
 - Pruebas: 79 unitarias y 25 de punta a punta. En producción, "Simular día" respondió en 0.9 s al primer clic.
+## Mostrador: cuenta pedida, cobrar después con nombre, datos de pago y repaso (15 de diciembre de 2026)
+
+- **Mesa "pidió la cuenta"** (`pedir_cuenta`): la mesa se pinta ámbar en el mapa (con leyenda de colores) y la Caja muestra la lista de mesas que la pidieron.
+- **Cobrar después**: en mostrador y delivery el pedido puede ir "a nombre de" un cliente (`nombrar_pedido`, columna `para_nombre`); el nombre sale en los pedidos abiertos, el ticket y la comanda.
+- **Datos para que te paguen**: cada medio de pago tiene `datos_cobro` (ej.: "Yape al 987 654 321"), editable en Configuración, y se muestra al cajero al elegir ese medio.
+- **Repaso del pedido**: antes de enviar a cocina o cobrar, una hoja lista todo el pedido para leérselo al cliente ("Está bien" / "Corregir").
+- Migración `20261215000100_mostrador_cuenta`. Prueba: `tests/unit/mostrador-cuenta.test.ts`.
+
 ## Tareas del equipo y fichas de receta (13 de diciembre de 2026)
 
 - **Mostrador → Tareas** (`/mostrador/tareas`): listas de apertura y cierre por área (cocina, barra, salón, baños, caja, almacén), cada tarea con su estándar "Cómo se hace". Cualquiera del equipo marca (`marcar_tarea`); el admin aprueba o manda a rehacer con nota (`revisar_tarea`, queda en la bitácora). El admin edita la lista en la misma pantalla. Lista inicial: `private.sembrar_tareas_base`.

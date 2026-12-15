@@ -38,6 +38,7 @@ test.describe("Listo para demos: simular un día en operación", () => {
     // Caja abierta con S/ 150 y el resumen para WhatsApp.
     await page.goto("/mostrador/caja");
     await expect(page.getByText("Empezó con S/ 150.00")).toBeVisible();
+    await expect(page.getByText("1 mesa pidió la cuenta")).toBeVisible();
     await expect(page.getByRole("heading", { name: "Platos vendidos en el turno" })).toBeVisible();
     await expect(page.getByRole("link", { name: /Enviar por WhatsApp/ })).toHaveAttribute("href", /wa\.me\/\?text=.*Ventas%20totales/);
 
@@ -48,7 +49,8 @@ test.describe("Listo para demos: simular un día en operación", () => {
 
     // Mesas: 3 ocupadas con su tiempo.
     await page.goto("/mostrador/pedido?canal=mesas");
-    await expect(page.getByText(/Ocupada · /)).toHaveCount(3);
+    await expect(page.getByText(/Ocupada · /)).toHaveCount(2);
+    await expect(page.getByText(/Pidió la cuenta · /)).toHaveCount(1);
 
     // Cobro con factura.
     await page.goto("/mostrador/pedido?canal=para_llevar");
@@ -56,6 +58,7 @@ test.describe("Listo para demos: simular un día en operación", () => {
     await page.getByRole("button", { name: /^Inca Kola 500 ml/ }).click();
     await page.getByRole("button", { name: /^Cobrar S\// }).click();
     const hoja = page.getByRole("dialog");
+    await hoja.getByRole("button", { name: "Está bien, cobrar" }).click();
     await hoja.getByRole("radio", { name: "Factura" }).click();
     await hoja.getByLabel("RUC").fill("20601234567");
     await hoja.getByLabel("Razón social").fill("Inversiones Sabor SAC");

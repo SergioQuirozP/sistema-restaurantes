@@ -9,9 +9,9 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const d = await consultar(async (c, ctx) => {
-    const [p] = await c.q<{ numero: number; estado: string; total: string; canal: string; mesa: string | null; creado_en: string; cobrado_en: string | null; cobrado_por_nombre: string | null; creado_por_nombre: string; tasa: string; dia: string; comprobante_tipo: "nota_venta" | "boleta" | "factura"; cliente_doc: string | null; cliente_nombre: string | null }>(
+    const [p] = await c.q<{ numero: number; estado: string; total: string; canal: string; mesa: string | null; creado_en: string; cobrado_en: string | null; cobrado_por_nombre: string | null; creado_por_nombre: string; tasa: string; dia: string; comprobante_tipo: "nota_venta" | "boleta" | "factura"; cliente_doc: string | null; cliente_nombre: string | null; para_nombre: string | null }>(
       `select p.numero, p.estado, p.total, ch.nombre as canal, m.numero as mesa, p.creado_en, p.cobrado_en, p.cobrado_por_nombre, p.creado_por_nombre,
-              p.comprobante_tipo, p.cliente_doc, p.cliente_nombre,
+              p.comprobante_tipo, p.cliente_doc, p.cliente_nombre, p.para_nombre,
               public.tasa_total_vigente(p.restaurante_id, p.dia_operacion) as tasa, p.dia_operacion as dia
          from pedidos p join canales ch on ch.id = p.canal_id left join mesas m on m.id = p.mesa_id
         where p.id = $1 and p.restaurante_id = $2`,
@@ -54,6 +54,7 @@ export default async function Ticket({ params }: PageProps<"/imprimir/ticket/[id
         </>
       )}
       <p>Pedido N.º {p.numero} · {p.canal}{p.mesa ? ` · Mesa ${p.mesa}` : ""}</p>
+      {p.para_nombre && <p className="font-bold">A nombre de: {p.para_nombre}</p>}
       <p>{fechaYHora(p.cobrado_en ?? p.creado_en)}</p>
       <p>Atendió: {p.cobrado_por_nombre ?? p.creado_por_nombre}</p>
       <hr />

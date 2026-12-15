@@ -139,6 +139,7 @@ export const TABLAS: Record<string, DefTabla> = {
       { campo: "nombre", etiqueta: "Nombre", tipo: "texto", requerido: true, ayuda: "Ej.: Tarjeta (POS Niubiz)", enLista: true, ancho: "medio" },
       { campo: "comision_pct", etiqueta: "Comisión", tipo: "pct", min: 0, max: 100, ayuda: "Lo que te descuenta el banco o la app. Ej.: 3.44", enLista: true, ancho: "corto" },
       { campo: "requiere_codigo_operacion", etiqueta: "Pide código de operación", tipo: "bool", ayuda: "Para Yape y Plin: el cajero anota el número de operación.", enLista: true },
+      { campo: "datos_cobro", etiqueta: "Datos para que te paguen", tipo: "texto", ayuda: "Se le muestran al cajero al cobrar. Ej.: Yape al 987 654 321 a nombre de Pollería Rosita", ancho: "largo" },
       { campo: "orden", etiqueta: "Orden", tipo: "entero", min: 0, max: 999, ayuda: "Posición en las listas.", ancho: "corto" },
     ],
   },

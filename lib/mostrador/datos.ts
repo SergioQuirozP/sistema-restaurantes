@@ -33,20 +33,21 @@ export async function datosPos(pedidoId: string | null): Promise<DatosPos> {
         "select id, grupo_id, nombre, precio_extra from modificadores where restaurante_id = $1 and activo order by orden, nombre",
         [rid],
       ),
-      c.q<{ id: string; numero: string; zona: string; capacidad: number; pedido_id: string | null; pedido_numero: number | null; total: string | null; abierto_en: string | null }>(
-        `select m.id, m.numero, z.nombre as zona, m.capacidad, p.id as pedido_id, p.numero as pedido_numero, p.total, p.creado_en as abierto_en
+      c.q<{ id: string; numero: string; zona: string; capacidad: number; pedido_id: string | null; pedido_numero: number | null; total: string | null; abierto_en: string | null; cuenta_pedida: boolean | null }>(
+        `select m.id, m.numero, z.nombre as zona, m.capacidad, p.id as pedido_id, p.numero as pedido_numero, p.total, p.creado_en as abierto_en, (p.cuenta_pedida_en is not null) as cuenta_pedida
            from mesas m join zonas z on z.id = m.zona_id
            left join pedidos p on p.mesa_id = m.id and p.estado = 'abierto'
           where m.restaurante_id = $1 and m.activo order by z.orden, z.nombre, length(m.numero), m.numero`,
         [rid],
       ),
-      c.q<{ codigo: string; nombre: string; requiere_codigo_operacion: boolean }>(
-        "select codigo, nombre, requiere_codigo_operacion from medios_pago where restaurante_id = $1 and activo and codigo <> 'liquidacion_app' order by orden, nombre",
+      c.q<{ codigo: string; nombre: string; requiere_codigo_operacion: boolean; datos_cobro: string | null }>(
+        "select codigo, nombre, requiere_codigo_operacion, datos_cobro from medios_pago where restaurante_id = $1 and activo and codigo <> 'liquidacion_app' order by orden, nombre",
         [rid],
       ),
       c.q<{ texto: string }>("select texto from motivos where restaurante_id = $1 and activo and tipo = 'anulacion' order by orden, texto", [rid]),
-      c.q<{ id: string; numero: number; canal_id: string; canal_codigo: string; canal: string; mesa_id: string | null; mesa: string | null; total: string; creado_en: string; creado_por: string }>(
-        `select p.id, p.numero, p.canal_id, p.canal_codigo, ch.nombre as canal, p.mesa_id, m.numero as mesa, p.total, p.creado_en, p.creado_por_nombre as creado_por
+      c.q<{ id: string; numero: number; canal_id: string; canal_codigo: string; canal: string; mesa_id: string | null; mesa: string | null; total: string; creado_en: string; creado_por: string; para_nombre: string | null; cuenta_pedida: boolean }>(
+        `select p.id, p.numero, p.canal_id, p.canal_codigo, ch.nombre as canal, p.mesa_id, m.numero as mesa, p.total, p.creado_en, p.creado_por_nombre as creado_por,
+                p.para_nombre, (p.cuenta_pedida_en is not null) as cuenta_pedida
            from pedidos p join canales ch on ch.id = p.canal_id left join mesas m on m.id = p.mesa_id
           where p.restaurante_id = $1 and p.estado = 'abierto' order by p.creado_en`,
         [rid],
@@ -130,9 +131,9 @@ export async function datosPos(pedidoId: string | null): Promise<DatosPos> {
         numero: m.numero,
         zona: m.zona,
         capacidad: m.capacidad,
-        pedido: m.pedido_id ? { id: m.pedido_id, numero: m.pedido_numero!, total: Number(m.total), abierto_en: m.abierto_en! } : null,
+        pedido: m.pedido_id ? { id: m.pedido_id, numero: m.pedido_numero!, total: Number(m.total), abierto_en: m.abierto_en!, cuenta_pedida: Boolean(m.cuenta_pedida) } : null,
       })),
-      medios: medios.map((m) => ({ codigo: m.codigo, nombre: m.nombre, requiere_codigo: m.requiere_codigo_operacion })),
+      medios: medios.map((m) => ({ codigo: m.codigo, nombre: m.nombre, requiere_codigo: m.requiere_codigo_operacion, datos_cobro: m.datos_cobro })),
       motivos: motivos.map((m) => m.texto),
       abiertos: abiertos.map((a) => ({ ...a, total: Number(a.total) })),
       pedido,
